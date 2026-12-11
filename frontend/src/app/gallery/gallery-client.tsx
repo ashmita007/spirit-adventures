@@ -103,7 +103,7 @@ export default function GalleryClient({ initialImages }: GalleryClientProps) {
           <div
             role="tablist"
             aria-label="Filter photos"
-            className="no-scrollbar -mx-4 mb-6 flex snap-x items-center gap-2 overflow-x-auto px-4 py-2 sm:mx-0 sm:mb-8 sm:flex-wrap sm:px-0"
+            className="no-scrollbar -mx-4 mb-6 flex snap-x items-center gap-2.5 overflow-x-auto px-4 py-3 sm:mx-0 sm:mb-8 sm:flex-wrap sm:px-0"
           >
             {categories.map((cat) => {
               const active = selected === cat;
@@ -115,15 +115,15 @@ export default function GalleryClient({ initialImages }: GalleryClientProps) {
                   aria-selected={active}
                   onClick={() => choose(cat)}
                   className={cn(
-                    "relative min-h-11 flex-shrink-0 snap-start rounded-full border px-5 text-xs font-semibold uppercase tracking-wide transition-colors active:scale-[0.97]",
-                    active ? "border-brand-navy text-white" : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
+                    "relative min-h-11 flex-shrink-0 snap-start rounded-full px-5 text-xs font-bold uppercase tracking-wide transition-colors active:scale-[0.97]",
+                    active ? "text-[#ffd60a]" : "sa-3d-btn sa-3d-light"
                   )}
                 >
                   {active && (
                     <motion.span
                       layoutId="gallery-pill"
                       aria-hidden="true"
-                      className="absolute inset-0 rounded-full bg-brand-navy"
+                      className="sa-3d-active-pill absolute inset-0 rounded-full"
                       transition={{ type: "spring", stiffness: 420, damping: 34 }}
                     />
                   )}
@@ -176,7 +176,7 @@ export default function GalleryClient({ initialImages }: GalleryClientProps) {
                   {img.trip_slug && (
                     <Link
                       href={`/trips/${img.trip_slug}`}
-                      className="pointer-events-auto mt-2 inline-flex min-h-9 items-center gap-1 rounded-full bg-white px-3 text-xs font-bold text-brand-navy transition hover:bg-brand-sky"
+                      className="sa-3d-btn sa-3d-light pointer-events-auto mt-2 inline-flex min-h-9 items-center gap-1 px-3 text-xs"
                     >
                       View trip <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
                     </Link>
@@ -194,7 +194,7 @@ export default function GalleryClient({ initialImages }: GalleryClientProps) {
             <button
               type="button"
               onClick={() => setCount((c) => c + STEP)}
-              className="inline-flex min-h-11 items-center rounded-full border border-slate-300 bg-white px-6 text-sm font-bold text-brand-navy transition hover:-translate-y-0.5 hover:border-brand-navy active:translate-y-0 active:scale-[0.98]"
+              className="sa-3d-btn sa-3d-light inline-flex min-h-11 items-center px-6 text-sm"
             >
               Show more photos ({left} left)
             </button>

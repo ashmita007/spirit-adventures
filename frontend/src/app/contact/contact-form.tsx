@@ -42,13 +42,13 @@ export default function ContactForm() {
 
   if (submitted) {
     return (
-      <div className="bg-brand-light rounded-3xl p-10 text-center space-y-4 border border-slate-100">
-        <div className="w-16 h-16 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto">
+      <div className="sa-3d-card p-10 text-center space-y-4">
+        <div className="sa-3d-icon w-16 h-16 text-emerald-600 flex items-center justify-center mx-auto">
           <CheckCircle2 className="w-8 h-8" />
         </div>
         <h3 className="font-display font-bold text-2xl text-brand-navy">Message Received!</h3>
         <p className="text-slate-600 text-sm max-w-md mx-auto leading-relaxed">
-          Thank you for reaching out. We'll reply on WhatsApp or by phone, usually the same day.
+          Thank you for reaching out. We&apos;ll reply on WhatsApp or by phone, usually the same day.
         </p>
         <button
           onClick={() => {
@@ -58,7 +58,7 @@ export default function ContactForm() {
             setPhone("");
             setMessage("");
           }}
-          className="mt-4 px-6 py-2.5 rounded-full bg-brand-navy text-white text-xs font-semibold uppercase tracking-wide hover:bg-brand-ocean transition"
+          className="sa-3d-btn sa-3d-navy mt-4 px-6 py-3 text-xs uppercase tracking-wide"
         >
           Send Another Message
         </button>
@@ -67,7 +67,7 @@ export default function ContactForm() {
   }
 
   return (
-    <div className="bg-white rounded-3xl p-5 sm:p-10 border border-slate-200 shadow-sm space-y-6">
+    <div className="sa-3d-card p-5 sm:p-10 space-y-6">
       <div>
         <h3 className="font-display font-bold text-2xl text-brand-navy uppercase tracking-tight">
           Send us a message
@@ -98,7 +98,7 @@ export default function ContactForm() {
               value={fullName}
               onChange={(e) => setFullName(e.target.value)}
               placeholder="e.g. Vikram Singhania"
-              className="w-full pl-10 pr-4 py-3 rounded-xl border border-slate-200 text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-brand-ocean focus:border-transparent transition"
+              className="sa-3d-input w-full pl-10 pr-4 py-3 rounded-2xl text-base sm:text-sm transition"
             />
           </div>
         </div>
@@ -119,7 +119,7 @@ export default function ContactForm() {
                 value={phone}
                 onChange={(e) => setPhone(e.target.value)}
                 placeholder="+91 98765 43210"
-                className="w-full pl-10 pr-4 py-3 rounded-xl border border-slate-200 text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-brand-ocean focus:border-transparent transition"
+                className="sa-3d-input w-full pl-10 pr-4 py-3 rounded-2xl text-base sm:text-sm transition"
               />
             </div>
           </div>
@@ -138,7 +138,7 @@ export default function ContactForm() {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="vikram@example.com"
-                className="w-full pl-10 pr-4 py-3 rounded-xl border border-slate-200 text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-brand-ocean focus:border-transparent transition"
+                className="sa-3d-input w-full pl-10 pr-4 py-3 rounded-2xl text-base sm:text-sm transition"
               />
             </div>
           </div>
@@ -155,7 +155,7 @@ export default function ContactForm() {
               value={message}
               onChange={(e) => setMessage(e.target.value)}
               placeholder="e.g. Gokarna for 4 friends, second week of December"
-              className="w-full px-4 py-3 rounded-xl border border-slate-200 text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-brand-ocean focus:border-transparent transition resize-none"
+              className="sa-3d-input w-full px-4 py-3 rounded-2xl text-base sm:text-sm transition resize-none"
             />
           </div>
         </div>
@@ -163,7 +163,7 @@ export default function ContactForm() {
         <button
           type="submit"
           disabled={loading}
-          className="w-full flex items-center justify-center gap-2 whitespace-nowrap min-h-12 py-4 px-6 rounded-2xl bg-brand-ocean hover:bg-brand-ocean-light text-white font-bold text-sm uppercase tracking-wide transition duration-300 shadow-lg hover:shadow-cyan-500/20 disabled:opacity-60"
+          className="sa-3d-btn sa-3d-primary w-full flex items-center justify-center gap-2 whitespace-nowrap min-h-12 py-4 px-6 text-sm uppercase tracking-wide disabled:opacity-60"
         >
           {loading ? (
             <span>Sending…</span>

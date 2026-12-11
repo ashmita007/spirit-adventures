@@ -516,4 +516,420 @@ input::-webkit-date-and-time-value {
   }
 }
 
+/* ==========================================================================
+   3D TACTILE DESIGN SYSTEM (Inspired by kashiiupdatez, tuned to Spirit
+   Adventures: Marine Navy #062B49, Ocean #0A6FAE, Sky #38BDF8, Ice #EFF8FD)
+   ========================================================================== */
+@layer components {
+  .sa-3d-btn {
+    border-radius: 9999px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    cursor: pointer;
+    transition: transform 140ms cubic-bezier(0.22, 1, 0.36, 1), filter 160ms ease;
+  }
+
+  @media (hover: hover) {
+    .sa-3d-btn:hover:not(:disabled) {
+      transform: translateY(-2px);
+    }
+  }
+
+  .sa-3d-btn:active:not(:disabled) {
+    transform: translateY(2px) scale(0.985);
+  }
+
+  .sa-3d-btn:focus-visible {
+    outline: 2.5px solid #0A6FAE;
+    outline-offset: 3px;
+  }
+
+  /* Primary Ocean Cobalt 3D Tactile Pill */
+  .sa-3d-primary {
+    background-image: linear-gradient(180deg, #148ad4 0%, #0A6FAE 100%);
+    border: 2.5px solid #064a78;
+    color: #ffffff;
+    text-shadow: 0 1.5px 0 rgba(4, 24, 43, 0.68);
+    box-shadow:
+      inset 0 2px 0 rgba(255, 255, 255, 0.38),
+      inset 0 -2px 0 rgba(4, 24, 43, 0.28),
+      0 3px 0 #064a78,
+      0 8px 18px -6px rgba(10, 111, 174, 0.36);
+  }
+  @media (hover: hover) {
+    .sa-3d-primary:hover:not(:disabled) {
+      background-image: linear-gradient(180deg, #0b3d64 0%, #062B49 100%);
+      border-color: #03192b;
+      color: #7dd3fc;
+      box-shadow:
+        inset 0 2px 0 rgba(255, 255, 255, 0.22),
+        inset 0 -2px 0 rgba(0, 0, 0, 0.42),
+        0 4px 0 #03192b,
+        0 12px 24px -8px rgba(6, 43, 73, 0.44);
+    }
+  }
+  .sa-3d-primary:active:not(:disabled) {
+    box-shadow:
+      inset 0 2px 0 rgba(255, 255, 255, 0.20),
+      inset 0 -1px 0 rgba(0, 0, 0, 0.35),
+      0 1px 0 #03192b;
+  }
+
+  /* Midnight Navy 3D Tactile Pill */
+  .sa-3d-navy {
+    background-image: linear-gradient(180deg, #0d4570 0%, #062B49 100%);
+    border: 2.5px solid #03192b;
+    color: #ffffff;
+    text-shadow: 0 1.5px 0 rgba(2, 16, 29, 0.85);
+    box-shadow:
+      inset 0 2px 0 rgba(255, 255, 255, 0.22),
+      inset 0 -2px 0 rgba(0, 0, 0, 0.42),
+      0 3px 0 #03192b,
+      0 8px 18px -6px rgba(6, 43, 73, 0.35);
+  }
+  .sa-3d-navy:focus-visible {
+    outline-color: #38BDF8;
+  }
+  @media (hover: hover) {
+    .sa-3d-navy:hover:not(:disabled) {
+      background-image: linear-gradient(180deg, #148ad4 0%, #0A6FAE 100%);
+      border-color: #064a78;
+      color: #ffffff;
+      box-shadow:
+        inset 0 2px 0 rgba(255, 255, 255, 0.36),
+        inset 0 -2px 0 rgba(4, 24, 43, 0.28),
+        0 4px 0 #064a78,
+        0 12px 24px -8px rgba(10, 111, 174, 0.40);
+    }
+  }
+  .sa-3d-navy:active:not(:disabled) {
+    box-shadow:
+      inset 0 2px 0 rgba(255, 255, 255, 0.16),
+      0 1px 0 #03192b;
+  }
+
+  /* Ice Chalk Neutral 3D Tactile Pill */
+  .sa-3d-light {
+    background-image: linear-gradient(180deg, #ffffff 0%, #e5f1fa 100%);
+    border: 2.5px solid #bdd4e7;
+    color: #062B49;
+    text-shadow: 0 1px 0 rgba(255, 255, 255, 0.94);
+    box-shadow:
+      inset 0 2px 0 rgba(255, 255, 255, 0.98),
+      inset 0 -2px 0 rgba(6, 43, 73, 0.07),
+      0 3px 0 #a8c4dc,
+      0 6px 14px -6px rgba(6, 43, 73, 0.16);
+  }
+  @media (hover: hover) {
+    .sa-3d-light:hover:not(:disabled) {
+      background-image: linear-gradient(180deg, #ffffff 0%, #d4eeff 100%);
+      border-color: #0A6FAE;
+      color: #062B49;
+      box-shadow:
+        inset 0 2px 0 rgba(255, 255, 255, 0.98),
+        inset 0 -2px 0 rgba(10, 111, 174, 0.10),
+        0 4px 0 #0A6FAE,
+        0 10px 20px -8px rgba(10, 111, 174, 0.24);
+    }
+  }
+  .sa-3d-light:active:not(:disabled) {
+    box-shadow:
+      inset 0 2px 0 rgba(255, 255, 255, 0.8),
+      0 1px 0 #b2cadf;
+  }
+
+  /* Dark-Surface Frosted 3D Tactile Pill (high contrast over hero video/navy) */
+  .sa-3d-glass {
+    background-image: linear-gradient(180deg, rgba(11, 61, 100, 0.84) 0%, rgba(6, 43, 73, 0.92) 100%);
+    border: 2px solid rgba(125, 211, 252, 0.42);
+    color: #ffffff;
+    text-shadow: 0 1px 0 rgba(2, 16, 29, 0.78);
+    box-shadow:
+      inset 0 1.5px 0 rgba(255, 255, 255, 0.26),
+      inset 0 -2px 0 rgba(2, 16, 29, 0.42),
+      0 3px 0 rgba(2, 16, 29, 0.58),
+      0 10px 20px -8px rgba(0, 0, 0, 0.38);
+  }
+  .sa-3d-glass:focus-visible {
+    outline-color: #38BDF8;
+  }
+  @media (hover: hover) {
+    .sa-3d-glass:hover:not(:disabled) {
+      background-image: linear-gradient(180deg, #7dd3fc 0%, #38BDF8 100%);
+      border-color: #0284c7;
+      color: #062B49;
+      text-shadow: 0 1px 0 rgba(255, 255, 255, 0.65);
+      box-shadow:
+        inset 0 2px 0 rgba(255, 255, 255, 0.72),
+        inset 0 -2px 0 rgba(3, 105, 161, 0.22),
+        0 4px 0 #0284c7,
+        0 12px 24px -8px rgba(56, 189, 248, 0.42);
+    }
+  }
+  .sa-3d-glass:active:not(:disabled) {
+    box-shadow:
+      inset 0 1.5px 0 rgba(255, 255, 255, 0.2),
+      0 1px 0 rgba(2, 16, 29, 0.58);
+  }
+
+  /* WhatsApp / Success Green 3D Pill (WCAG AA >= 5:1 white on <= #15803d) */
+  .sa-3d-wa {
+    background-image: linear-gradient(180deg, #1ea851 0%, #15803d 100%);
+    border: 2.5px solid #14532d;
+    color: #ffffff;
+    text-shadow: 0 1.5px 0 rgba(20, 83, 45, 0.75);
+    box-shadow:
+      inset 0 2px 0 rgba(255, 255, 255, 0.36),
+      inset 0 -2px 0 rgba(20, 83, 45, 0.30),
+      0 3px 0 #14532d,
+      0 10px 22px -6px rgba(21, 128, 61, 0.40);
+  }
+  @media (hover: hover) {
+    .sa-3d-wa:hover:not(:disabled) {
+      background-image: linear-gradient(180deg, #22c55e 0%, #166534 100%);
+      border-color: #052e16;
+      box-shadow:
+        inset 0 2px 0 rgba(255, 255, 255, 0.40),
+        inset 0 -2px 0 rgba(5, 46, 22, 0.35),
+        0 4px 0 #052e16,
+        0 14px 26px -8px rgba(21, 128, 61, 0.48);
+    }
+  }
+  .sa-3d-wa:active:not(:disabled) {
+    box-shadow:
+      inset 0 2px 0 rgba(255, 255, 255, 0.22),
+      0 1px 0 #14532d;
+  }
+
+  /* Sky Cyan 3D Pill (Navy text for >= 7:1 contrast) */
+  .sa-3d-sky {
+    background-image: linear-gradient(180deg, #7dd3fc 0%, #38BDF8 100%);
+    border: 2.5px solid #0284c7;
+    color: #062B49;
+    text-shadow: 0 1px 0 rgba(255, 255, 255, 0.65);
+    box-shadow:
+      inset 0 2px 0 rgba(255, 255, 255, 0.72),
+      inset 0 -2px 0 rgba(3, 105, 161, 0.22),
+      0 3px 0 #0284c7,
+      0 8px 18px -6px rgba(56, 189, 248, 0.36);
+  }
+  @media (hover: hover) {
+    .sa-3d-sky:hover:not(:disabled) {
+      background-image: linear-gradient(180deg, #ffffff 0%, #e0f2fe 100%);
+      border-color: #0A6FAE;
+      color: #062B49;
+      box-shadow:
+        inset 0 2px 0 #ffffff,
+        inset 0 -2px 0 rgba(10, 111, 174, 0.12),
+        0 4px 0 #0A6FAE,
+        0 12px 24px -8px rgba(56, 189, 248, 0.42);
+    }
+  }
+
+  /* Canary Gold Accent 3D Pill (Navy text for >= 10:1 contrast) */
+  .sa-3d-gold {
+    background-image: linear-gradient(180deg, #ffe552 0%, #ffd60a 100%);
+    border: 2.5px solid #ca8a04;
+    color: #062B49;
+    text-shadow: 0 1px 0 rgba(255, 255, 255, 0.72);
+    box-shadow:
+      inset 0 2px 0 rgba(255, 255, 255, 0.78),
+      inset 0 -2px 0 rgba(161, 98, 7, 0.24),
+      0 3px 0 #a16207,
+      0 8px 18px -6px rgba(202, 138, 4, 0.36);
+  }
+  @media (hover: hover) {
+    .sa-3d-gold:hover:not(:disabled) {
+      background-image: linear-gradient(180deg, #0d4570 0%, #062B49 100%);
+      border-color: #03192b;
+      color: #ffd60a;
+      text-shadow: 0 1.5px 0 rgba(2, 16, 29, 0.85);
+      box-shadow:
+        inset 0 2px 0 rgba(255, 255, 255, 0.24),
+        inset 0 -2px 0 rgba(0, 0, 0, 0.42),
+        0 4px 0 #03192b,
+        0 12px 24px -8px rgba(6, 43, 73, 0.42);
+    }
+  }
+  .sa-3d-gold:active:not(:disabled) {
+    box-shadow:
+      inset 0 2px 0 rgba(255, 255, 255, 0.3),
+      0 1px 0 #a16207;
+  }
+
+  /* Active Pill Surface (Dark Navy + Canary Gold glow, matching kashiiupdatez) */
+  .sa-3d-active-pill {
+    background-image: linear-gradient(180deg, #0d4570 0%, #062B49 100%);
+    border: 2.5px solid #03192b;
+    box-shadow:
+      inset 0 2px 0 rgba(255, 255, 255, 0.24),
+      inset 0 -2px 0 rgba(0, 0, 0, 0.44),
+      0 2px 0 #03192b;
+  }
+
+  /* Recessed 3D Pill Tray for Tablists & Nav Groups */
+  .sa-3d-tray {
+    background-image: linear-gradient(180deg, #e2eef8 0%, #f4f9fd 100%);
+    border: 2px solid #bed4e8;
+    box-shadow:
+      inset 0 2px 4px rgba(6, 43, 73, 0.08),
+      0 1px 0 rgba(255, 255, 255, 0.96);
+  }
+  .sa-3d-tray-dark {
+    background-image: linear-gradient(180deg, rgba(4, 24, 43, 0.78) 0%, rgba(6, 43, 73, 0.64) 100%);
+    border: 2px solid rgba(125, 211, 252, 0.28);
+    box-shadow:
+      inset 0 2px 4px rgba(0, 0, 0, 0.36),
+      0 1px 0 rgba(255, 255, 255, 0.12);
+  }
+
+  /* Extruded 3D Card Surfaces (strong kashiiupdatez-style bevel + thick lip) */
+  .sa-3d-card {
+    border-radius: 22px;
+    background-image: linear-gradient(180deg, #ffffff 0%, #eef6fc 100%);
+    border: 2.5px solid #c2d7e8;
+    box-shadow:
+      inset 0 2px 0 rgba(255, 255, 255, 0.98),
+      inset 0 -6px 0 #d5e8f7,
+      0 7px 0 #a3c2dc,
+      0 20px 36px -12px rgba(6, 43, 73, 0.24);
+  }
+
+  .sa-3d-card-dark {
+    border-radius: 24px;
+    background-image: linear-gradient(180deg, #0b3d64 0%, #062B49 100%);
+    border: 2.5px solid #03192b;
+    box-shadow:
+      inset 0 2px 0 rgba(255, 255, 255, 0.16),
+      inset 0 -6px 0 #041d32,
+      0 7px 0 #03192b,
+      0 22px 42px -14px rgba(2, 16, 29, 0.48);
+  }
+
+  .sa-3d-card-interactive {
+    transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  @media (hover: hover) {
+    .sa-3d-card-interactive:hover {
+      transform: translateY(-4px);
+    }
+  }
+  .sa-3d-card-interactive:active {
+    transform: translateY(1px);
+  }
+  .sa-3d-card-interactive:focus-visible {
+    outline: 2.5px solid #0A6FAE;
+    outline-offset: 3px;
+  }
+
+  /* 3D Search Pill Container */
+  .sa-3d-search-pill {
+    background-image: linear-gradient(180deg, #ffffff 0%, #eff7fd 100%);
+    border: 2.5px solid #c2d7e8;
+    box-shadow:
+      inset 0 2px 0 rgba(255, 255, 255, 0.98),
+      inset 0 -4px 0 #dcebf7,
+      0 6px 0 #05223b,
+      0 24px 48px -12px rgba(2, 16, 29, 0.55);
+  }
+
+  /* 3D Recessed Inputs, Textareas & Custom Select Triggers */
+  .sa-3d-input {
+    border: 2px solid #c6daea;
+    background-image: linear-gradient(180deg, #f4f9fd 0%, #ffffff 100%);
+    box-shadow:
+      inset 0 2px 4px rgba(6, 43, 73, 0.06),
+      0 1px 0 rgba(255, 255, 255, 0.95);
+  }
+  .sa-3d-input:focus,
+  .sa-3d-input:focus-visible {
+    border-color: #0A6FAE;
+    outline: 2px solid transparent;
+    box-shadow:
+      inset 0 2px 3px rgba(6, 43, 73, 0.04),
+      0 0 0 3px rgba(56, 189, 248, 0.42);
+  }
+
+  .sa-3d-input-dark {
+    border: 2px solid rgba(125, 211, 252, 0.32);
+    background-color: rgba(2, 16, 29, 0.48);
+    box-shadow:
+      inset 0 2px 4px rgba(0, 0, 0, 0.38),
+      0 1px 0 rgba(255, 255, 255, 0.08);
+  }
+  .sa-3d-input-dark:focus,
+  .sa-3d-input-dark:focus-visible {
+    border-color: #38BDF8;
+    outline: 2px solid transparent;
+    box-shadow:
+      inset 0 2px 4px rgba(0, 0, 0, 0.32),
+      0 0 0 3px rgba(56, 189, 248, 0.42);
+  }
+
+  /* 3D Beveled Badges, Pills & Icon Monograms */
+  .sa-3d-badge {
+    border-radius: 9999px;
+    border-width: 2px;
+    border-style: solid;
+    box-shadow:
+      inset 0 1.5px 0 rgba(255, 255, 255, 0.78),
+      inset 0 -1.5px 0 rgba(6, 43, 73, 0.12),
+      0 2px 0 rgba(6, 43, 73, 0.14);
+  }
+
+  .sa-3d-icon {
+    border-radius: 16px;
+    border: 2px solid #c2d7e8;
+    background-image: linear-gradient(180deg, #ffffff 0%, #e1f1fb 100%);
+    box-shadow:
+      inset 0 2px 0 rgba(255, 255, 255, 0.96),
+      inset 0 -2px 0 rgba(6, 43, 73, 0.08),
+      0 3px 0 #b5cde2;
+  }
+
+  .sa-3d-icon-dark {
+    border-radius: 16px;
+    border: 2px solid #064a78;
+    background-image: linear-gradient(180deg, #148ad4 0%, #0A6FAE 100%);
+    color: #ffffff;
+    box-shadow:
+      inset 0 2px 0 rgba(255, 255, 255, 0.36),
+      inset 0 -3px 0 rgba(4, 24, 43, 0.35),
+      0 3px 0 #041e34;
+  }
+
+  /* Dimensional 3D Display Typography (large display headings >= 1.875rem) */
+  .sa-3d-title-dark {
+    text-shadow:
+      0 1px 0 rgba(255, 255, 255, 0.22),
+      0 2.5px 0 #041e34,
+      0 4.5px 0 #02111f,
+      0 10px 22px rgba(0, 0, 0, 0.52);
+  }
+
+  .sa-3d-title-accent {
+    text-shadow:
+      0 1px 0 #e0f2fe,
+      0 2.5px 0 #0369a1,
+      0 4.5px 0 #02111f,
+      0 10px 22px rgba(0, 0, 0, 0.52);
+  }
+
+  .sa-3d-title-light {
+    text-shadow:
+      0 1px 0 rgba(255, 255, 255, 0.98),
+      0 2.5px 0 #d5e4f1,
+      0 5px 12px rgba(6, 43, 73, 0.12);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sa-3d-btn:hover,
+  .sa-3d-btn:active,
+  .sa-3d-card-interactive:hover,
+  .sa-3d-card-interactive:active {
+    transform: none !important;
+  }
+}
+
 

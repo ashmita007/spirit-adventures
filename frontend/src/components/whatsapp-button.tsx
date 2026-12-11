@@ -35,22 +35,22 @@ export default function WhatsAppButton() {
     <div className={`${onTripPage ? "hidden lg:flex" : "hidden md:flex"} fixed bottom-[calc(5.75rem+env(safe-area-inset-bottom))] right-4 sm:bottom-7 sm:right-7 z-40 flex-col items-end pointer-events-none select-none`}>
       {/* Interactive Popping Tooltip / Badge */}
       {showTooltip && isPopped && (
-        <div className="pointer-events-auto mb-2 hidden sm:flex items-center space-x-2 bg-white/95 backdrop-blur-md text-slate-800 px-3.5 py-2 rounded-2xl shadow-xl border border-emerald-100 text-xs font-semibold animate-bounce-subtle duration-1000">
+        <div className="pointer-events-auto mb-2.5 hidden sm:flex items-center space-x-2 sa-3d-card !rounded-full px-4 py-2 text-xs font-bold text-brand-navy">
           <span className="w-2 h-2 rounded-full bg-emerald-500 animate-ping" />
           <a
             href={whatsappHref}
             target="_blank"
             rel="noopener noreferrer"
-            className="hover:text-emerald-600 transition flex items-center space-x-1"
+            className="hover:text-emerald-700 transition flex items-center space-x-1"
           >
             <span>Need Help? Chat on WhatsApp</span>
           </a>
           <button
             onClick={() => setShowTooltip(false)}
-            className="text-slate-400 hover:text-slate-700 p-0.5 ml-1 rounded-full"
+            className="sa-3d-btn sa-3d-light p-1 ml-1 text-slate-600"
             aria-label="Close message"
           >
-            <X className="w-3.5 h-3.5" />
+            <X className="w-3 h-3" />
           </button>
         </div>
       )}
@@ -65,7 +65,7 @@ export default function WhatsAppButton() {
           target="_blank"
           rel="noopener noreferrer"
           aria-label="Chat with Spirit Adventures on WhatsApp"
-          className="group relative flex items-center justify-center w-13 h-13 sm:w-15 sm:h-15 rounded-full bg-gradient-to-tr from-[#1EBE5D] via-[#25D366] to-[#45E87D] text-white shadow-2xl hover:shadow-[#25D366]/60 transition duration-300 hover:scale-110 active:scale-95 border-2 border-white/80"
+          className="group relative sa-3d-btn sa-3d-wa flex items-center justify-center w-13 h-13 sm:w-15 sm:h-15"
         >
           {/* Authentic WhatsApp SVG Logo */}
           <svg
@@ -77,7 +77,7 @@ export default function WhatsAppButton() {
           </svg>
 
           {/* Online Notification Indicator Dot */}
-          <span className="absolute top-1 right-1 w-3.5 h-3.5 bg-green-200 border-2 border-[#25D366] rounded-full" />
+          <span className="absolute top-1 right-1 w-3.5 h-3.5 bg-green-200 border-2 border-[#15803d] rounded-full" />
         </a>
       </div>
     </div>

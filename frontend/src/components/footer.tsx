@@ -34,7 +34,7 @@ export default function Footer({ social = socialLinks() }: { social?: SocialLink
           {/* Brand Col */}
           <div className="space-y-4">
             <Link href="/" className="inline-flex items-center group">
-              <div className="bg-white px-4 py-2 rounded-xl shadow-xs border border-white/20 flex items-center justify-center transition-transform group-hover:scale-105">
+              <div className="bg-gradient-to-b from-white to-[#edf6fc] px-4 py-2 rounded-2xl border-2 border-[#c2d7e8] shadow-[inset_0_2px_0_rgba(255,255,255,0.98),0_3px_0_#9cb8d1,0_10px_20px_-8px_rgba(2,16,29,0.5)] flex items-center justify-center transition-transform group-hover:-translate-y-0.5">
                 <img src="/images/logo.png" alt="Spirit Adventures" width={564} height={149} loading="lazy" className="h-8 w-auto object-contain" />
               </div>
             </Link>
@@ -49,7 +49,7 @@ export default function Footer({ social = socialLinks() }: { social?: SocialLink
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="Instagram"
-                className="w-10 h-10 rounded-full bg-white/5 hover:bg-brand-ocean text-white flex items-center justify-center transition-colors"
+                className="sa-3d-btn sa-3d-glass w-10 h-10 flex items-center justify-center"
               >
                 <Instagram className="w-4 h-4" />
               </a>
@@ -58,7 +58,7 @@ export default function Footer({ social = socialLinks() }: { social?: SocialLink
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="YouTube"
-                className="w-10 h-10 rounded-full bg-white/5 hover:bg-brand-ocean text-white flex items-center justify-center transition-colors"
+                className="sa-3d-btn sa-3d-glass w-10 h-10 flex items-center justify-center"
               >
                 <Youtube className="w-4 h-4" />
               </a>
@@ -67,7 +67,7 @@ export default function Footer({ social = socialLinks() }: { social?: SocialLink
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="WhatsApp"
-                className="w-10 h-10 rounded-full bg-white/5 hover:bg-emerald-600 text-white flex items-center justify-center transition-colors"
+                className="sa-3d-btn sa-3d-wa w-10 h-10 flex items-center justify-center"
               >
                 <MessageCircle className="w-4 h-4" />
               </a>
@@ -111,10 +111,10 @@ export default function Footer({ social = socialLinks() }: { social?: SocialLink
                   </a>
                 </li>
               ))}
-              <li className="pt-2">
+              <li className="pt-3">
                 <Link
                   href="/contact"
-                  className="inline-block text-xs uppercase font-semibold tracking-wide text-brand-sky hover:underline"
+                  className="sa-3d-btn sa-3d-sky inline-flex min-h-10 items-center px-5 py-2 text-xs uppercase tracking-wide"
                 >
                   Plan a custom trip
                 </Link>
@@ -132,22 +132,24 @@ export default function Footer({ social = socialLinks() }: { social?: SocialLink
                   href={mapOpenUrl(o)}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="group block overflow-hidden rounded-xl border border-white/10 bg-white/5 hover:border-brand-sky/60 transition"
+                  className="group block sa-3d-card-dark sa-3d-card-interactive !rounded-2xl"
                   aria-label={`Open the ${o.city} office in Google Maps`}
                 >
-                  <div className="relative h-32 w-full">
-                    <iframe
-                      title={`Map of the Spirit Adventures ${o.city} office`}
-                      src={mapEmbedUrl(o)}
-                      loading="lazy"
-                      tabIndex={-1}
-                      referrerPolicy="no-referrer-when-downgrade"
-                      className="pointer-events-none absolute inset-0 h-full w-full border-0"
-                    />
-                  </div>
-                  <div className="flex items-center justify-between px-3 py-2 text-xs">
-                    <span className="font-semibold text-white">{o.city} office</span>
-                    <span className="text-brand-sky group-hover:underline">Directions →</span>
+                  <div className="overflow-hidden rounded-[14px]">
+                    <div className="relative h-32 w-full">
+                      <iframe
+                        title={`Map of the Spirit Adventures ${o.city} office`}
+                        src={mapEmbedUrl(o)}
+                        loading="lazy"
+                        tabIndex={-1}
+                        referrerPolicy="no-referrer-when-downgrade"
+                        className="pointer-events-none absolute inset-0 h-full w-full border-0"
+                      />
+                    </div>
+                    <div className="flex items-center justify-between px-3 py-2.5 text-xs">
+                      <span className="font-semibold text-white">{o.city} office</span>
+                      <span className="text-brand-sky font-bold group-hover:underline">Directions →</span>
+                    </div>
                   </div>
                 </a>
               ))}

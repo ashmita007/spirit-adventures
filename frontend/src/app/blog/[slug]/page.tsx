@@ -58,18 +58,18 @@ export default async function BlogPostDetailPage({ params }: BlogPageProps) {
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 pt-6">
         <Link
           href="/blog"
-          className="inline-flex items-center space-x-2 text-xs font-bold uppercase tracking-wide text-brand-ocean hover:text-brand-navy transition mb-6"
+          className="sa-3d-btn sa-3d-light inline-flex items-center space-x-2 px-4 py-2 text-xs uppercase tracking-wide mb-6"
         >
-          <ArrowLeft className="w-4 h-4" />
+          <ArrowLeft className="w-4 h-4 text-brand-ocean" />
           <span>Back to All Stories</span>
         </Link>
 
         <div className="space-y-4">
-          <span className="px-3 py-1 rounded-full bg-brand-light text-brand-ocean text-xs font-bold border border-brand-ocean/20 inline-block">
+          <span className="sa-3d-badge border-[#c2d7e8] bg-gradient-to-b from-white to-[#e7f2fa] px-3 py-1 text-brand-ocean text-xs font-bold inline-block">
             {post.category}
           </span>
 
-          <h1 data-anim="heading" className="[perspective:800px] font-display font-black text-3xl sm:text-4xl md:text-5xl text-brand-navy uppercase tracking-tight leading-tight">
+          <h1 data-anim="heading" className="sa-3d-title-light [perspective:800px] font-display font-black text-3xl sm:text-4xl md:text-5xl text-brand-navy uppercase tracking-tight leading-tight">
             {post.title}
           </h1>
 
@@ -108,7 +108,7 @@ export default async function BlogPostDetailPage({ params }: BlogPageProps) {
         </div>
 
         {/* Footer CTA Box */}
-        <div className="mt-16 p-8 rounded-3xl bg-brand-light border border-slate-200/80 text-center space-y-4">
+        <div className="sa-3d-card mt-16 p-8 text-center space-y-4">
           <h3 className="font-display font-bold text-xl text-brand-navy">
             Ready to experience this firsthand?
           </h3>
@@ -118,7 +118,7 @@ export default async function BlogPostDetailPage({ params }: BlogPageProps) {
           <div className="pt-2 flex justify-center gap-4">
             <Link
               href="/trips"
-              className="px-6 py-3 rounded-full bg-brand-ocean hover:bg-brand-ocean-light text-white text-xs font-bold uppercase tracking-wide transition shadow-md"
+              className="sa-3d-btn sa-3d-primary px-6 py-3 text-xs uppercase tracking-wide"
             >
               Browse Upcoming Treks
             </Link>

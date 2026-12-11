@@ -35,14 +35,14 @@ export default function OfficeMaps() {
             <h2
               id={`${uid}-title`}
               data-anim="heading"
-              className="[perspective:800px] mt-1 font-display text-3xl font-black tracking-tight text-brand-navy sm:text-4xl"
+              className="sa-3d-title-light [perspective:800px] mt-1 font-display text-3xl font-black tracking-tight text-brand-navy sm:text-4xl"
             >
               Our {OFFICES.length > 1 ? "offices" : "office"}
             </h2>
           </div>
 
           {OFFICES.length > 1 && (
-            <div role="tablist" aria-label="Choose an office" className="inline-flex self-start rounded-full border border-slate-200 bg-white p-1 shadow-sm sm:self-auto">
+            <div role="tablist" aria-label="Choose an office" className="sa-3d-tray inline-flex self-start rounded-full p-1.5 sm:self-auto">
               {OFFICES.map((o, i) => {
                 const active = i === index;
                 return (
@@ -56,14 +56,14 @@ export default function OfficeMaps() {
                     onClick={() => setIndex(i)}
                     className={cn(
                       "relative min-h-11 rounded-full px-5 text-sm font-bold transition-colors active:scale-[0.97]",
-                      active ? "text-white" : "text-slate-600 hover:text-brand-navy"
+                      active ? "text-[#ffd60a]" : "text-brand-navy/80 hover:text-brand-navy"
                     )}
                   >
                     {active && (
                       <motion.span
                         layoutId={`${uid}-pill`}
                         aria-hidden="true"
-                        className="absolute inset-0 rounded-full bg-brand-navy shadow-[inset_0_1px_0_rgba(255,255,255,0.15)]"
+                        className="sa-3d-active-pill absolute inset-0 rounded-full"
                         transition={{ type: "spring", stiffness: 420, damping: 34 }}
                       />
                     )}
@@ -79,7 +79,7 @@ export default function OfficeMaps() {
           id={`${uid}-panel`}
           role={OFFICES.length > 1 ? "tabpanel" : undefined}
           aria-labelledby={OFFICES.length > 1 ? `${uid}-tab-${index}` : undefined}
-          className="grid overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-[0_24px_60px_-36px_rgba(6,43,73,0.45)] lg:grid-cols-12"
+          className="sa-3d-card grid overflow-hidden lg:grid-cols-12"
         >
           {/* Info panel */}
           <div className="relative flex flex-col bg-brand-navy p-6 text-white sm:p-8 lg:col-span-5">
@@ -130,12 +130,12 @@ export default function OfficeMaps() {
                         onChange={(e) => setFrom(e.target.value)}
                         placeholder={office.city === "Bengaluru" ? "e.g. Silk Board" : "e.g. Ameerpet Metro"}
                         autoComplete="street-address"
-                        className="min-h-11 w-full rounded-xl border border-white/15 bg-white/10 pl-10 pr-3 text-base text-white placeholder:text-slate-400 focus:border-transparent focus:outline-none focus:ring-2 focus:ring-brand-sky sm:text-sm"
+                        className="sa-3d-input-dark min-h-11 w-full rounded-full pl-10 pr-3 text-base text-white placeholder:text-slate-400 sm:text-sm"
                       />
                     </div>
                     <button
                       type="submit"
-                      className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl bg-brand-sky px-5 text-sm font-bold text-brand-navy transition hover:-translate-y-0.5 hover:bg-white active:translate-y-0 active:scale-[0.98]"
+                      className="sa-3d-btn sa-3d-sky inline-flex min-h-11 items-center justify-center gap-1.5 px-5 text-sm"
                     >
                       <Navigation className="h-4 w-4" aria-hidden="true" /> Get directions
                     </button>

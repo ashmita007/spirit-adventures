@@ -7,7 +7,6 @@ import { cn, formatCurrency } from "@/lib/utils";
 import { whatsappUrl } from "@/lib/whatsapp";
 import OfferCountdown from "@/components/offer-countdown";
 import { festivalLook } from "@/lib/festivals";
-import { STICKER_EDGE } from "@/components/motion/spotlight";
 import Celebrate from "@/components/celebrate";
 
 function niceDate(iso: string) {
@@ -59,13 +58,9 @@ export default function OfferCard({
     <Celebrate festival={offer.festival} className="h-full">
     <Wrapper
       className={cn(
-        "group relative isolate flex h-full flex-col overflow-hidden rounded-[1.75rem] bg-brand-navy text-white",
+        "group relative isolate flex h-full flex-col overflow-hidden sa-3d-card-dark sa-3d-card-interactive !rounded-[1.75rem] text-white",
         feature && "md:flex-row",
-        "shadow-[inset_0_1px_0_rgba(255,255,255,0.14),0_18px_40px_-22px_rgba(11,23,54,0.65)]",
-        "transition-[transform,box-shadow] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] active:scale-[0.98]",
-        "hover:-translate-y-0.5 hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.22),0_28px_60px_-24px_rgba(2,132,199,0.45)]",
-        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-sky focus-visible:ring-offset-2",
-        look ? look.ring : "ring-1 ring-inset ring-white/10"
+        look && look.ring
       )}
     >
       {/* Poster: shown whole and never covered by our text, because owners often upload
@@ -100,19 +95,19 @@ export default function OfferCard({
 
         <div className="absolute inset-x-0 top-0 flex items-start justify-between gap-2 p-3 sm:p-4">
           <div className="flex flex-wrap gap-1.5">
-            <span className="rounded-full bg-black/45 px-2.5 py-1 text-[10px] font-black uppercase tracking-[0.14em] ring-1 ring-inset ring-white/20">
+            <span className="sa-3d-badge border-white/25 bg-brand-navy/85 px-2.5 py-1 text-[10px] font-black uppercase tracking-[0.14em]">
               {look ? `${look.emoji} ` : ""}
               {offer.kind === "EVENT" ? "Event" : "Offer"}
             </span>
             {badge && (
               <span
                 style={look ? { backgroundImage: look.accent } : undefined}
-                className={`-rotate-3 rounded-full bg-gradient-to-r from-rose-500 to-orange-400 px-2.5 py-1 text-[10px] font-black uppercase tracking-[0.12em] transition-transform duration-300 group-hover:rotate-2 group-hover:scale-110 ${STICKER_EDGE}`}>
+                className="-rotate-3 sa-3d-badge border-rose-800 bg-gradient-to-b from-rose-500 to-orange-500 px-2.5 py-1 text-[10px] font-black uppercase tracking-[0.12em] text-white transition-transform duration-300 group-hover:rotate-2 group-hover:scale-105">
                 {badge}
               </span>
             )}
           </div>
-          <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-black/45 ring-1 ring-inset ring-white/20 transition duration-500 group-hover:rotate-45 group-hover:bg-white group-hover:text-brand-navy">
+          <span className="sa-3d-btn sa-3d-glass grid h-10 w-10 shrink-0 place-items-center transition-transform duration-300 group-hover:rotate-45">
             <ArrowUpRight className="h-4 w-4" />
           </span>
         </div>
@@ -166,7 +161,7 @@ export default function OfferCard({
               <span className="text-sm font-semibold text-slate-200/80">{offer.trip_title || "Ask us for the price"}</span>
             )}
           </div>
-          <span className="inline-flex min-h-11 shrink-0 items-center rounded-full bg-white px-5 text-[11px] font-black uppercase tracking-[0.12em] text-brand-navy shadow-[inset_0_-2px_0_rgba(0,0,0,0.08)] transition group-hover:bg-brand-sky group-hover:text-white">
+          <span className="sa-3d-btn sa-3d-sky inline-flex min-h-11 shrink-0 items-center px-5 text-[11px] font-black uppercase tracking-[0.12em]">
             {offer.cta_label || (t.external ? "Enquire" : "Book now")}
           </span>
         </div>

@@ -63,7 +63,7 @@ export default function OffersSection({ offers, theme }: { offers: Promotion[]; 
             <p data-anim="fade-up" className={cn("mb-3 text-[11px] font-extrabold uppercase tracking-[0.22em]", festive ? "text-sky-200/80" : "text-brand-ocean")}>
               {look ? look.kicker : "Limited time"}
             </p>
-            <h2 id="offers-heading" data-anim="heading" className="[perspective:800px] font-display text-[2rem] font-black leading-[1.05] tracking-[-0.035em] text-balance sm:text-5xl lg:text-6xl">
+            <h2 id="offers-heading" data-anim="heading" className={cn("[perspective:800px] font-display text-[2rem] font-black leading-[1.05] tracking-[-0.035em] text-balance sm:text-5xl lg:text-6xl", festive ? "sa-3d-title-dark" : "sa-3d-title-light")}>
               {look ? look.title : "Events & offers"}{" "}
               <span className={cn("font-serif font-normal italic", look ? look.italicColor : "text-slate-400")}>
                 {look ? look.titleItalic : "worth packing for."}
@@ -73,8 +73,8 @@ export default function OffersSection({ offers, theme }: { offers: Promotion[]; 
           <Link
             href="/offers"
             className={cn(
-              "hidden shrink-0 items-center gap-2 rounded-full px-5 py-3 text-xs font-extrabold uppercase tracking-[0.12em] transition active:scale-[0.97] sm:inline-flex",
-              festive ? "bg-white/10 ring-1 ring-inset ring-white/15 hover:bg-white/15" : "bg-white shadow-sm ring-1 ring-slate-200 hover:ring-slate-300"
+              "sa-3d-btn hidden shrink-0 items-center gap-2 px-5 py-3 text-xs font-extrabold uppercase tracking-[0.12em] sm:inline-flex",
+              festive ? "sa-3d-glass" : "sa-3d-light"
             )}
           >
             All offers <ArrowRight className="h-4 w-4" />
@@ -86,8 +86,8 @@ export default function OffersSection({ offers, theme }: { offers: Promotion[]; 
           ref={rail}
           data-anim="stagger"
           className={cn(
-            "-mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-2 no-scrollbar scroll-px-4",
-            "md:mx-0 md:grid md:snap-none md:gap-5 md:overflow-visible md:px-0 md:pb-0",
+            "-mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pt-2 pb-4 no-scrollbar scroll-px-4",
+            "md:mx-0 md:grid md:snap-none md:gap-5 md:overflow-visible md:px-0 md:pt-0 md:pb-2",
             rest.length <= 1 ? "md:grid-cols-1" : "md:grid-cols-2",
             rest.length >= 3 && "lg:grid-cols-3"
           )}
@@ -115,8 +115,8 @@ export default function OffersSection({ offers, theme }: { offers: Promotion[]; 
           <Link
             href="/offers"
             className={cn(
-              "inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full px-5 text-xs font-black uppercase tracking-[0.12em] active:scale-[0.97]",
-              festive ? "bg-white text-brand-navy" : "bg-brand-navy text-white"
+              "sa-3d-btn inline-flex min-h-11 shrink-0 items-center gap-1.5 px-5 text-xs font-black uppercase tracking-[0.12em]",
+              festive ? "sa-3d-sky" : "sa-3d-navy"
             )}
           >
             All {offers.length > shown.length ? offers.length : ""} offers <ArrowRight className="h-4 w-4" />

@@ -6,10 +6,10 @@ import { ArrowUpRight } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const TONES = {
-  white: "bg-white text-brand-navy",
-  sky: "bg-brand-sky text-brand-navy",
-  sun: "bg-amber-300 text-brand-navy",
-  coral: "bg-rose-400 text-white",
+  white: "bg-gradient-to-b from-white to-[#e7f2fa] text-brand-navy border-2 border-[#c2d7e8] shadow-[inset_0_2px_0_rgba(255,255,255,0.96),0_3px_0_#9cb8d1,0_10px_20px_-8px_rgba(2,20,40,0.55)]",
+  sky: "bg-gradient-to-b from-[#7dd3fc] to-[#38BDF8] text-brand-navy border-2 border-[#0284c7] shadow-[inset_0_2px_0_rgba(255,255,255,0.75),0_3px_0_#0284c7,0_10px_20px_-8px_rgba(2,20,40,0.55)]",
+  sun: "bg-gradient-to-b from-[#fde047] to-[#f59e0b] text-brand-navy border-2 border-[#b45309] shadow-[inset_0_2px_0_rgba(255,255,255,0.78),0_3px_0_#b45309,0_10px_20px_-8px_rgba(2,20,40,0.55)]",
+  coral: "bg-gradient-to-b from-[#fb7185] to-[#e11d48] text-white border-2 border-[#9f1239] shadow-[inset_0_2px_0_rgba(255,255,255,0.45),0_3px_0_#9f1239,0_10px_20px_-8px_rgba(2,20,40,0.55)]",
 } as const;
 
 /**
@@ -46,7 +46,7 @@ export function Sticker({
   const sticker = (
     <span
       className={cn(
-        "inline-flex select-none items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 py-1.5 font-display text-xs font-black uppercase tracking-wide shadow-[0_0_0_3px_#fff,0_10px_20px_-8px_rgba(2,20,40,0.6)] sm:text-sm",
+        "inline-flex select-none items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 py-1.5 font-display text-xs font-black uppercase tracking-wide sm:text-sm",
         TONES[tone]
       )}
     >
@@ -102,7 +102,7 @@ export function SpinSticker({ href, label, className }: { href: string; label: s
       rel="noopener noreferrer"
       aria-label={label}
       className={cn(
-        "group relative grid h-28 w-28 place-items-center rounded-full bg-amber-300 text-brand-navy shadow-[0_0_0_4px_#fff,0_18px_30px_-12px_rgba(2,20,40,0.7)] sm:h-32 sm:w-32",
+        "group relative grid h-28 w-28 place-items-center rounded-full bg-gradient-to-b from-[#fde047] to-[#f59e0b] text-brand-navy border-[3px] border-[#b45309] shadow-[inset_0_2px_0_rgba(255,255,255,0.78),0_5px_0_#b45309,0_18px_30px_-12px_rgba(2,20,40,0.7)] sm:h-32 sm:w-32",
         className
       )}
       initial={reduce ? false : { opacity: 0, scale: 0.4, rotate: -40 }}
@@ -127,7 +127,7 @@ export function SpinSticker({ href, label, className }: { href: string; label: s
           </textPath>
         </text>
       </svg>
-      <span className="grid h-11 w-11 place-items-center rounded-full bg-brand-navy text-white transition-transform duration-300 group-hover:rotate-45">
+      <span className="grid h-11 w-11 place-items-center rounded-full sa-3d-navy text-white transition-transform duration-300 group-hover:rotate-45">
         <ArrowUpRight className="h-5 w-5" aria-hidden="true" />
       </span>
     </motion.a>

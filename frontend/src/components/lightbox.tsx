@@ -39,7 +39,7 @@ export default function Lightbox({
       <button
         onClick={onClose}
         aria-label="Close Lightbox"
-        className="absolute top-5 right-5 z-10 p-3 rounded-full bg-white/10 hover:bg-white/20 text-white transition-colors"
+        className="sa-3d-btn sa-3d-glass absolute top-5 right-5 z-10 p-3"
       >
         <X className="w-6 h-6" />
       </button>
@@ -49,7 +49,7 @@ export default function Lightbox({
         <button
           onClick={onPrev}
           aria-label="Previous image"
-          className="absolute left-4 sm:left-8 top-1/2 -translate-y-1/2 z-10 p-3 rounded-full bg-white/10 hover:bg-white/20 text-white transition-colors"
+          className="sa-3d-btn sa-3d-glass absolute left-4 sm:left-8 top-1/2 -translate-y-1/2 z-10 p-3"
         >
           <ChevronLeft className="w-6 h-6" />
         </button>
@@ -91,7 +91,7 @@ export default function Lightbox({
         <button
           onClick={onNext}
           aria-label="Next image"
-          className="absolute right-4 sm:right-8 top-1/2 -translate-y-1/2 z-10 p-3 rounded-full bg-white/10 hover:bg-white/20 text-white transition-colors"
+          className="sa-3d-btn sa-3d-glass absolute right-4 sm:right-8 top-1/2 -translate-y-1/2 z-10 p-3"
         >
           <ChevronRight className="w-6 h-6" />
         </button>

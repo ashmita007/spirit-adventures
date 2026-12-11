@@ -73,13 +73,13 @@ export default function Navbar() {
                 onClick={() => setMobileMenuOpen(true)}
                 aria-label="Open Navigation Menu"
                 aria-expanded={mobileMenuOpen}
-                className="md:hidden p-2 rounded-xl text-white hover:bg-white/10 transition-colors"
+                className="md:hidden sa-3d-btn sa-3d-light p-2.5 text-brand-navy"
               >
-                <Menu className="w-6 h-6" />
+                <Menu className="w-5 h-5" />
               </button>
 
               <NextLink href="/" aria-label="Spirit Adventures home" className="flex items-center group">
-                <div className="bg-white px-3 py-1 sm:px-3.5 sm:py-1.5 rounded-xl shadow-xs border border-white/30 flex items-center justify-center transition-transform duration-500 group-hover:scale-105 group-hover:-rotate-2">
+                <div className="bg-gradient-to-b from-white to-[#edf6fc] px-3 py-1 sm:px-3.5 sm:py-1.5 rounded-2xl border-2 border-[#c2d7e8] shadow-[inset_0_2px_0_rgba(255,255,255,0.98),0_3px_0_#9cb8d1,0_8px_16px_-6px_rgba(2,16,29,0.45)] flex items-center justify-center transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:-rotate-1">
                   <img
                     src="/images/logo.png"
                     alt="Spirit Adventures"
@@ -92,8 +92,8 @@ export default function Navbar() {
               </NextLink>
             </div>
 
-            {/* Center Desktop Links */}
-            <nav className="hidden lg:flex items-center space-x-1 bg-white/10 backdrop-blur-md p-1.5 rounded-full border border-white/15">
+            {/* Center Desktop Links — individual 3D tactile pill buttons matching kashiiupdatez */}
+            <nav className="hidden lg:flex items-center space-x-1.5">
               {navLinks.map((link) => {
                 const isActive = pathname === link.href;
                 return (
@@ -101,10 +101,10 @@ export default function Navbar() {
                     key={link.name}
                     href={link.href}
                     className={cn(
-                      "text-xs font-semibold px-4 py-1.5 rounded-full transition duration-200 flex items-center space-x-1.5",
+                      "sa-3d-btn text-xs px-3.5 py-2 flex items-center space-x-1.5",
                       isActive
-                        ? "bg-brand-ocean text-white shadow-md font-bold"
-                        : "text-white/90 hover:text-white hover:bg-white/15"
+                        ? "sa-3d-navy !text-[#ffd60a]"
+                        : "sa-3d-light"
                     )}
                   >
                     <span>{link.name}</span>
@@ -115,7 +115,7 @@ export default function Navbar() {
 
             {/* Right: both office numbers, labelled by city */}
             <div className="flex items-center">
-              <div className="hidden sm:flex flex-col rounded-2xl bg-white/10 backdrop-blur-md border border-white/15 px-3 py-1.5 shadow-md">
+              <div className="hidden sm:flex flex-col rounded-2xl sa-3d-tray-dark backdrop-blur-md px-3.5 py-1.5">
                 {PHONES.map((ph) => (
                   <a
                     key={ph.tel}
@@ -124,22 +124,22 @@ export default function Navbar() {
                     className="group flex items-center gap-2 leading-tight py-0.5 text-white"
                   >
                     <Phone className="w-3 h-3 text-brand-sky" aria-hidden="true" />
-                    <span className="w-[62px] text-[10px] font-bold uppercase tracking-wider text-white/70 group-hover:text-white">{ph.city}</span>
+                    <span className="w-[62px] text-[10px] font-bold uppercase tracking-wider text-white/75 group-hover:text-white">{ph.city}</span>
                     <span className="text-xs font-bold tabular-nums group-hover:text-brand-sky transition-colors">{ph.display}</span>
                   </a>
                 ))}
               </div>
 
-              {/* Phones: one call chip per city */}
+              {/* Phones: crisp 3D call pills per city */}
               <div className="flex sm:hidden items-center gap-1.5">
                 {PHONES.map((ph) => (
                   <a
                     key={ph.tel}
                     href={`tel:${ph.tel}`}
                     aria-label={`Call ${ph.city} office ${ph.display}`}
-                    className="flex items-center gap-1 rounded-full bg-white/10 border border-white/20 backdrop-blur-md px-2.5 py-1.5 text-[10px] font-bold uppercase tracking-wide text-white active:scale-95 transition"
+                    className="sa-3d-btn sa-3d-light flex items-center gap-1 px-3 py-1.5 text-[10px] uppercase tracking-wide"
                   >
-                    <Phone className="w-3 h-3 text-brand-sky" aria-hidden="true" />
+                    <Phone className="w-3 h-3 text-brand-ocean" aria-hidden="true" />
                     <span>{ph.city === "Bengaluru" ? "BLR" : ph.city === "Hyderabad" ? "HYD" : ph.city.slice(0, 3)}</span>
                   </a>
                 ))}
@@ -169,14 +169,14 @@ export default function Navbar() {
                 </NextLink>
                 <button
                   onClick={() => setMobileMenuOpen(false)}
-                  className="p-2 rounded-lg text-slate-500 hover:bg-slate-100"
+                  className="sa-3d-btn sa-3d-light p-2.5 text-brand-navy"
                   aria-label="Close Navigation"
                 >
-                  <X className="w-5 h-5" />
+                  <X className="w-4 h-4" />
                 </button>
               </div>
 
-              <div className="mt-6 flex flex-col space-y-1">
+              <div className="mt-6 flex flex-col space-y-2">
                 {navLinks.map((link) => {
                   const Icon = link.icon;
                   const isActive = pathname === link.href;
@@ -185,13 +185,13 @@ export default function Navbar() {
                       key={link.name}
                       href={link.href}
                       className={cn(
-                        "flex items-center space-x-3 px-3.5 py-3 rounded-xl text-sm font-medium transition-colors",
+                        "sa-3d-btn flex items-center space-x-3 px-4 py-3 text-sm",
                         isActive
-                          ? "bg-brand-light text-brand-ocean font-semibold"
-                          : "text-slate-700 hover:bg-slate-50 hover:text-brand-navy"
+                          ? "sa-3d-navy !text-[#ffd60a]"
+                          : "sa-3d-light"
                       )}
                     >
-                      <Icon className={cn("w-5 h-5", isActive ? "text-brand-ocean" : "text-slate-400")} />
+                      <Icon className={cn("w-4 h-4", isActive ? "text-[#ffd60a]" : "text-brand-ocean")} />
                       <span>{link.name}</span>
                     </NextLink>
                   );
@@ -204,7 +204,7 @@ export default function Navbar() {
                 href={whatsappUrl(pageMessage(pathname))}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex items-center justify-center space-x-2 w-full py-3 px-4 rounded-xl bg-emerald-600 text-white font-medium text-sm shadow-sm hover:bg-emerald-700 transition"
+                className="sa-3d-btn sa-3d-wa flex items-center justify-center space-x-2 w-full py-3 px-4 text-sm"
               >
                 <MessageCircle className="w-4 h-4" />
                 <span>WhatsApp Expert</span>
@@ -214,9 +214,9 @@ export default function Navbar() {
                 <a
                   key={ph.tel}
                   href={`tel:${ph.tel}`}
-                  className="flex items-center justify-center space-x-2 w-full py-3 px-4 rounded-xl border border-slate-200 text-brand-navy font-medium text-sm hover:bg-slate-50 transition"
+                  className="sa-3d-btn sa-3d-light flex items-center justify-center space-x-2 w-full py-3 px-4 text-sm"
                 >
-                  <Phone className="w-4 h-4" />
+                  <Phone className="w-4 h-4 text-brand-ocean" />
                   <span className="text-slate-500 text-xs font-bold uppercase">{ph.city}</span>
                   <span>{ph.display}</span>
                 </a>

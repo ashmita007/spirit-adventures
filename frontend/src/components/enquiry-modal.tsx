@@ -87,18 +87,18 @@ export default function EnquiryModal({ isOpen, onClose, selectedTrip }: EnquiryM
       <div className="fixed inset-0 bg-black/70 backdrop-blur-sm transition-opacity" onClick={handleReset} />
 
       {/* Modal Card */}
-      <div className="relative w-full max-w-lg max-h-[92dvh] flex flex-col bg-white rounded-t-3xl sm:rounded-3xl shadow-2xl overflow-hidden z-10 animate-fade-in border border-slate-100">
+      <div className="relative w-full max-w-lg max-h-[92dvh] flex flex-col sa-3d-card rounded-b-none sm:rounded-b-[24px] overflow-hidden z-10 animate-fade-in">
         {/* Grab handle (phones) */}
         <div aria-hidden className="sm:hidden absolute top-2 left-1/2 -translate-x-1/2 z-20 h-1 w-10 rounded-full bg-white/40" />
         {/* Header with Navy accent */}
-        <div className="bg-brand-navy px-5 pt-6 pb-4 sm:p-6 text-white relative shrink-0">
+        <div className="bg-gradient-to-b from-[#0b3d64] to-[#062B49] px-5 pt-6 pb-4 sm:p-6 text-white relative shrink-0 border-b-2 border-[#03192b]">
           <button
             onClick={handleReset}
             type="button"
-            className="absolute top-4 right-4 sm:top-5 sm:right-5 p-2.5 rounded-full bg-white/10 hover:bg-white/20 text-white transition-colors"
+            className="sa-3d-btn sa-3d-glass absolute top-4 right-4 sm:top-5 sm:right-5 p-2.5"
             aria-label="Close enquiry form"
           >
-            <X className="w-5 h-5" />
+            <X className="w-4 h-4" />
           </button>
 
           <p className="hidden sm:block text-[11px] font-semibold text-brand-sky mb-2">
@@ -131,7 +131,7 @@ export default function EnquiryModal({ isOpen, onClose, selectedTrip }: EnquiryM
               <button
                 type="button"
                 onClick={handleReset}
-                className="mt-4 px-8 py-3 rounded-full bg-brand-navy hover:bg-brand-ocean text-white font-semibold text-xs uppercase tracking-wide transition-colors shadow-md"
+                className="sa-3d-btn sa-3d-navy mt-4 px-8 py-3 text-xs uppercase tracking-wide"
               >
                 Done
               </button>
@@ -159,7 +159,7 @@ export default function EnquiryModal({ isOpen, onClose, selectedTrip }: EnquiryM
                     onChange={(e) => setFullName(e.target.value)}
                     placeholder="e.g. Aditi Sharma"
                     autoComplete="name"
-                    className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-brand-ocean focus:border-transparent transition"
+                    className="sa-3d-input w-full pl-10 pr-4 py-2.5 rounded-2xl text-base sm:text-sm transition"
                   />
                 </div>
               </div>
@@ -181,7 +181,7 @@ export default function EnquiryModal({ isOpen, onClose, selectedTrip }: EnquiryM
                       placeholder="10-digit mobile number"
                       autoComplete="tel"
                       inputMode="tel"
-                      className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-brand-ocean focus:border-transparent transition"
+                      className="sa-3d-input w-full pl-10 pr-4 py-2.5 rounded-2xl text-base sm:text-sm transition"
                     />
                   </div>
                 </div>
@@ -201,7 +201,7 @@ export default function EnquiryModal({ isOpen, onClose, selectedTrip }: EnquiryM
                       placeholder="aditi@example.com"
                       autoComplete="email"
                       inputMode="email"
-                      className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-brand-ocean focus:border-transparent transition"
+                      className="sa-3d-input w-full pl-10 pr-4 py-2.5 rounded-2xl text-base sm:text-sm transition"
                     />
                   </div>
                 </div>
@@ -221,7 +221,7 @@ export default function EnquiryModal({ isOpen, onClose, selectedTrip }: EnquiryM
                       min={new Date().toISOString().slice(0, 10)}
                       value={travelDate}
                       onChange={(e) => setTravelDate(e.target.value)}
-                      className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-brand-ocean focus:border-transparent transition"
+                      className="sa-3d-input w-full pl-10 pr-4 py-2.5 rounded-2xl text-base sm:text-sm transition"
                     />
                   </div>
                 </div>
@@ -240,7 +240,7 @@ export default function EnquiryModal({ isOpen, onClose, selectedTrip }: EnquiryM
                       max={30}
                       value={travelersCount}
                       onChange={(e) => setTravelersCount(parseInt(e.target.value) || 1)}
-                      className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-brand-ocean focus:border-transparent transition"
+                      className="sa-3d-input w-full pl-10 pr-4 py-2.5 rounded-2xl text-base sm:text-sm transition"
                     />
                   </div>
                 </div>
@@ -257,7 +257,7 @@ export default function EnquiryModal({ isOpen, onClose, selectedTrip }: EnquiryM
                   value={message}
                   onChange={(e) => setMessage(e.target.value)}
                   placeholder="Group size, fitness level, pickup city…"
-                  className="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-brand-ocean focus:border-transparent transition resize-none"
+                  className="sa-3d-input w-full px-4 py-2.5 rounded-2xl text-base sm:text-sm transition resize-none"
                 />
               </div>
 
@@ -265,7 +265,7 @@ export default function EnquiryModal({ isOpen, onClose, selectedTrip }: EnquiryM
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full mt-4 flex items-center justify-center gap-2 whitespace-nowrap min-h-12 py-3.5 px-6 rounded-2xl bg-brand-ocean hover:bg-brand-ocean-light text-white font-semibold text-sm uppercase tracking-wide transition duration-300 shadow-lg hover:shadow-cyan-500/20 disabled:opacity-60"
+                className="sa-3d-btn sa-3d-primary w-full mt-4 flex items-center justify-center gap-2 whitespace-nowrap min-h-12 py-3.5 px-6 text-sm uppercase tracking-wide disabled:opacity-60"
               >
                 {loading ? (
                   <span>Sending…</span>

@@ -8,7 +8,7 @@ const PHOTO_RAFTING =
 const PHOTO_COORG =
   "https://res.cloudinary.com/xvxaicfe/image/upload/f_auto,q_auto/v1790341327/spirit_adventures/shorts/coorg_mist_poster.jpg";
 
-const TILE = "rounded-3xl border border-slate-200/80 bg-white p-6 sm:p-7 shadow-[inset_0_1px_0_rgba(255,255,255,0.9)]";
+const TILE = "sa-3d-card p-6 sm:p-7";
 
 function Point({
   icon: Icon,
@@ -23,7 +23,9 @@ function Point({
 }) {
   return (
     <div className={`${TILE} flex flex-col ${className}`}>
-      <Icon className="h-6 w-6 text-brand-ocean" aria-hidden="true" />
+      <span className="sa-3d-icon flex h-11 w-11 items-center justify-center text-brand-ocean">
+        <Icon className="h-5 w-5" aria-hidden="true" />
+      </span>
       <h3 className="mt-5 font-display text-lg font-bold leading-snug text-brand-navy">{title}</h3>
       <p className="mt-2 text-[15px] leading-6 text-slate-600">{children}</p>
     </div>
@@ -37,13 +39,13 @@ function Point({
  */
 export default function WhyUs() {
   return (
-    <section aria-labelledby="why-us-title" className="relative border-t border-slate-200/60 bg-slate-50 py-14 sm:py-24">
+    <section aria-labelledby="why-us-title" className="relative border-t border-slate-200/60 bg-[#eef5fb] py-14 sm:py-24">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="mb-8 grid gap-4 sm:mb-12 lg:grid-cols-12 lg:items-end">
           <h2
             id="why-us-title"
             data-anim="heading"
-            className="[perspective:800px] font-display text-3xl font-black uppercase tracking-tight text-brand-navy sm:text-5xl lg:col-span-7"
+            className="sa-3d-title-light [perspective:800px] font-display text-3xl font-black uppercase tracking-tight text-brand-navy sm:text-5xl lg:col-span-7"
           >
             Why <Small>travel with</Small> us
           </h2>
@@ -52,9 +54,9 @@ export default function WhyUs() {
           </p>
         </div>
 
-        <div data-anim="stagger" className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-12 lg:auto-rows-[minmax(14rem,auto)]">
+        <div data-anim="stagger" className="grid grid-cols-2 gap-4 sm:gap-5 lg:grid-cols-12 lg:auto-rows-[minmax(14rem,auto)]">
           {/* Lead photograph */}
-          <div className="group relative col-span-2 aspect-[4/3] overflow-hidden rounded-3xl bg-slate-200 lg:col-span-6 lg:row-span-2 lg:aspect-auto">
+          <div className="group relative col-span-2 aspect-[4/3] overflow-hidden sa-3d-card lg:col-span-6 lg:row-span-2 lg:aspect-auto">
             <Image
               src={PHOTO_RAFTING}
               alt="A Spirit Adventures group rafting on the Kali river in Dandeli"
@@ -66,7 +68,7 @@ export default function WhyUs() {
 
           {/* Group size, set large */}
           <div className={`${TILE} col-span-2 flex flex-col justify-between gap-6 lg:col-span-6`}>
-            <p className="font-display text-[4.5rem] font-black leading-none tracking-[-0.04em] text-brand-navy sm:text-[6rem]">
+            <p className="sa-3d-title-light font-display text-[4.5rem] font-black leading-none tracking-[-0.04em] text-brand-navy sm:text-[6rem]">
               12–14
             </p>
             <div className="max-w-md">
@@ -82,8 +84,10 @@ export default function WhyUs() {
           </Point>
 
           {/* Safety, the one dark tile */}
-          <div className="col-span-2 flex flex-col rounded-3xl bg-brand-navy p-6 text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.12)] sm:col-span-1 sm:p-7 lg:col-span-3">
-            <ShieldCheck className="h-6 w-6 text-brand-sky" aria-hidden="true" />
+          <div className="sa-3d-card-dark col-span-2 flex flex-col p-6 text-white sm:col-span-1 sm:p-7 lg:col-span-3">
+            <span className="sa-3d-icon-dark flex h-11 w-11 items-center justify-center">
+              <ShieldCheck className="h-5 w-5" aria-hidden="true" />
+            </span>
             <h3 className="mt-5 font-display text-lg font-bold leading-snug">Medical and safety protocols</h3>
             <p className="mt-2 text-[15px] leading-6 text-slate-300">
               Oxygen cylinders, pulse oximeters, satellite communication and fixed acclimatisation days.
@@ -94,7 +98,7 @@ export default function WhyUs() {
             Captains from the region who know the quieter waterfalls, stargazing ridges and village life.
           </Point>
 
-          <div className="group relative col-span-2 aspect-[4/3] overflow-hidden rounded-3xl bg-slate-200 sm:col-span-1 sm:aspect-auto sm:min-h-[14rem] lg:col-span-3">
+          <div className="group relative col-span-2 aspect-[4/3] overflow-hidden sa-3d-card sm:col-span-1 sm:aspect-auto sm:min-h-[14rem] lg:col-span-3">
             <Image
               src={PHOTO_COORG}
               alt="Morning mist over the Coorg hills"

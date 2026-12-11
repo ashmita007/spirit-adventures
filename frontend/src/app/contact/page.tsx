@@ -21,20 +21,21 @@ export default async function ContactPage() {
   const email = process.env.NEXT_PUBLIC_EMAIL || "info@spiritadventures.in";
 
   return (
-    <div className="min-h-dvh bg-white pb-20">
+    <div className="min-h-dvh bg-[#eef5fb] pb-20">
       <PageHero
         eyebrow="Get in Touch"
         title="Connect With Our Team"
         subtitle={<>Have questions about upcoming weekend getaways, combo packages, or customized group departures?</>}
         image="https://res.cloudinary.com/xvxaicfe/image/upload/f_auto,q_auto/v1790341329/spirit_adventures/shorts/ooty_train_poster.jpg"
         crumbs={[{ label: "Contact" }]}
+        edge="text-[#eef5fb]"
       />
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-12">
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 lg:gap-12">
           {/* Direct Channels */}
           <div data-anim="fade-up" className="space-y-6 sm:space-y-8">
-            <div className="bg-brand-navy rounded-3xl p-6 sm:p-8 text-white space-y-6 shadow-xl">
+            <div className="sa-3d-card-dark p-6 sm:p-8 text-white space-y-6">
               <h3 className="font-display font-bold text-xl uppercase tracking-wide text-brand-sky">
                 Contact details
               </h3>
@@ -44,11 +45,11 @@ export default async function ContactPage() {
                   href={whatsappUrl(pageMessage("/contact"))}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex items-center space-x-3 p-3.5 min-h-14 rounded-2xl bg-white/10 active:scale-[0.98] hover:bg-emerald-600 transition text-slate-200 hover:text-white"
+                  className="sa-3d-btn sa-3d-wa !rounded-2xl flex items-center space-x-3 p-3.5 min-h-14 text-white"
                 >
-                  <MessageCircle className="w-5 h-5 text-emerald-400" />
+                  <MessageCircle className="w-5 h-5 text-white shrink-0" />
                   <div>
-                    <span className="text-[10px] font-bold text-slate-400 block">WhatsApp Expert</span>
+                    <span className="text-[10px] font-bold text-emerald-100 block">WhatsApp Expert</span>
                     <span className="font-semibold">{whatsappNumber}</span>
                   </div>
                 </a>
@@ -57,11 +58,11 @@ export default async function ContactPage() {
                   <a
                     key={ph.city}
                     href={`tel:${ph.tel}`}
-                    className="flex items-center space-x-3 p-3.5 min-h-14 rounded-2xl bg-white/10 active:scale-[0.98] hover:bg-brand-ocean transition text-slate-200 hover:text-white"
+                    className="sa-3d-btn sa-3d-glass !rounded-2xl flex items-center space-x-3 p-3.5 min-h-14"
                   >
-                    <Phone className="w-5 h-5 text-brand-sky" />
+                    <Phone className="w-5 h-5 text-brand-sky shrink-0" />
                     <div>
-                      <span className="text-[10px] font-bold text-slate-400 block">{ph.city} phone</span>
+                      <span className="text-[10px] font-bold text-sky-200/80 block">{ph.city} phone</span>
                       <span className="font-semibold">{ph.display}</span>
                     </div>
                   </a>
@@ -69,11 +70,11 @@ export default async function ContactPage() {
 
                 <a
                   href={`mailto:${email}`}
-                  className="flex items-center space-x-3 p-3.5 min-h-14 rounded-2xl bg-white/10 active:scale-[0.98] hover:bg-brand-ocean transition text-slate-200 hover:text-white"
+                  className="sa-3d-btn sa-3d-glass !rounded-2xl flex items-center space-x-3 p-3.5 min-h-14"
                 >
-                  <Mail className="w-5 h-5 text-brand-sky" />
+                  <Mail className="w-5 h-5 text-brand-sky shrink-0" />
                   <div>
-                    <span className="text-[10px] font-bold text-slate-400 block">Email Inquiries</span>
+                    <span className="text-[10px] font-bold text-sky-200/80 block">Email Inquiries</span>
                     <span className="font-semibold break-all">{email}</span>
                   </div>
                 </a>
@@ -96,7 +97,7 @@ export default async function ContactPage() {
             </div>
 
             {/* Social Links */}
-            <div className="p-6 rounded-3xl bg-brand-light border border-slate-100 flex items-center justify-between">
+            <div className="sa-3d-card p-6 flex items-center justify-between">
               <span className="text-xs font-bold text-brand-navy">Follow The Trails</span>
               <div className="flex items-center space-x-3">
                 <a
@@ -104,7 +105,7 @@ export default async function ContactPage() {
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label="Instagram"
-                  className="w-11 h-11 rounded-full bg-white text-brand-navy hover:bg-brand-ocean hover:text-white flex items-center justify-center transition shadow-sm"
+                  className="sa-3d-btn sa-3d-light w-11 h-11 flex items-center justify-center"
                 >
                   <Instagram className="w-5 h-5" />
                 </a>
@@ -113,7 +114,7 @@ export default async function ContactPage() {
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label="YouTube"
-                  className="w-11 h-11 rounded-full bg-white text-brand-navy hover:bg-brand-ocean hover:text-white flex items-center justify-center transition shadow-sm"
+                  className="sa-3d-btn sa-3d-light w-11 h-11 flex items-center justify-center"
                 >
                   <Youtube className="w-5 h-5" />
                 </a>

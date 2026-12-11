@@ -36,13 +36,14 @@ export default async function TripsPage({ searchParams }: TripsPageProps) {
   ]);
 
   return (
-    <div className="min-h-dvh bg-white pb-20">
+    <div className="min-h-dvh bg-[#eef5fb] pb-20">
       <PageHero
         eyebrow="All packages"
         title="Explore Packages & Adventures"
         subtitle={<>From snowy Himalayan ridge lines to deep Sahyadri canyons and coastal cliff walks. Filter by category, difficulty, destination, or search directly.</>}
         image="https://res.cloudinary.com/xvxaicfe/image/upload/f_auto,q_auto/v1790341328/spirit_adventures/shorts/chikmagalur_peak_poster.jpg"
         crumbs={[{ label: "Trips" }]}
+        edge="text-[#eef5fb]"
       />
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-8">

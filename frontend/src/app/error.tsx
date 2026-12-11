@@ -34,7 +34,7 @@ export default function GlobalErrorPage({
         <div className="pt-2 flex flex-col sm:flex-row items-center justify-center gap-3">
           <button
             onClick={() => reset()}
-            className="w-full sm:w-auto inline-flex items-center justify-center space-x-2 px-6 py-3 rounded-xl bg-brand-ocean hover:bg-brand-ocean-light text-white text-xs font-bold uppercase tracking-wide transition shadow-md hover:scale-105 active:scale-95 cursor-pointer"
+            className="sa-3d-btn sa-3d-primary w-full sm:w-auto inline-flex items-center justify-center space-x-2 px-6 py-3 text-xs uppercase tracking-wide"
           >
             <RefreshCw className="w-4 h-4" />
             <span>Try Again</span>
@@ -42,7 +42,7 @@ export default function GlobalErrorPage({
 
           <Link
             href="/"
-            className="w-full sm:w-auto inline-flex items-center justify-center space-x-2 px-6 py-3 rounded-xl bg-brand-light hover:bg-slate-100 text-brand-navy text-xs font-bold uppercase tracking-wide transition border border-slate-200"
+            className="sa-3d-btn sa-3d-light w-full sm:w-auto inline-flex items-center justify-center space-x-2 px-6 py-3 text-xs uppercase tracking-wide"
           >
             <Home className="w-4 h-4" />
             <span>Return to Home</span>

@@ -101,11 +101,11 @@ export default function RouteMap({ destinations }: { destinations: Destination[]
   const byHub = HUBS.map((h) => ({ hub: h.name, list: routes.filter((r) => r.hub === h.name) })).filter((g) => g.list.length);
 
   return (
-    <section ref={ref} aria-labelledby="route-title" className="overflow-hidden rounded-[32px] bg-brand-navy text-white">
+    <section ref={ref} aria-labelledby="route-title" className="sa-3d-card-dark overflow-hidden !rounded-[32px] text-white">
       <div className="grid gap-8 p-5 sm:p-8 lg:grid-cols-12 lg:gap-10 lg:p-12">
         <div className="lg:col-span-5">
           <p className="text-[11px] font-extrabold uppercase tracking-[0.18em] text-brand-sky">{routes.length} places from 3 cities</p>
-          <h2 id="route-title" data-anim="heading" data-no-drift className="[perspective:800px] mt-1 font-display text-3xl font-black uppercase tracking-tight sm:text-5xl">
+          <h2 id="route-title" data-anim="heading" data-no-drift className="sa-3d-title-dark [perspective:800px] mt-1 font-display text-3xl font-black uppercase tracking-tight sm:text-5xl">
             Where <Small>we</Small> go
           </h2>
           <p className="mt-3 max-w-md text-[15px] leading-7 text-slate-300">
@@ -127,8 +127,8 @@ export default function RouteMap({ destinations }: { destinations: Destination[]
                         onFocus={() => setHover(r.dest.slug)}
                         onBlur={() => setHover(null)}
                         className={cn(
-                          "inline-flex min-h-9 items-center rounded-full border px-3 text-xs font-semibold transition",
-                          hover === r.dest.slug ? "border-amber-300 bg-amber-300 text-brand-navy" : "border-white/15 bg-white/5 text-white hover:border-white/40"
+                          "sa-3d-btn inline-flex min-h-9 items-center px-3.5 text-xs",
+                          hover === r.dest.slug ? "sa-3d-gold" : "sa-3d-glass"
                         )}
                       >
                         {r.dest.name}

@@ -82,7 +82,7 @@ export default async function HomePage() {
 
         {/* Office map(s) with directions */}
         {show("maps") && (
-          <div className="bg-white">
+          <div className="bg-[#eef5fb]">
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-16 sm:pb-24">
               <OfficeMaps />
             </div>
@@ -116,7 +116,7 @@ export default async function HomePage() {
               <Sticker tone="sky" rotate={4} delay={0.1}>📍 Hyderabad · Bengaluru · Chennai</Sticker>
             </div>
 
-            <h2 data-anim="heading" className="[perspective:800px] font-display font-black text-3xl sm:text-5xl md:text-6xl uppercase tracking-tight leading-[1.08]">
+            <h2 data-anim="heading" className="sa-3d-title-dark [perspective:800px] font-display font-black text-3xl sm:text-5xl md:text-6xl uppercase tracking-tight leading-[1.08]">
               Leave <Small>the noise</Small> behind.
               <br />
               <span>
@@ -132,7 +132,7 @@ export default async function HomePage() {
               <Link
                 data-magnetic
                 href="/trips"
-                className="w-full sm:w-auto inline-flex items-center justify-center space-x-2 px-9 py-4 rounded-full bg-brand-ocean hover:bg-brand-ocean-light text-white font-bold text-sm uppercase tracking-wide transition duration-300 shadow-xl hover:shadow-cyan-500/25 hover:scale-[1.03] active:scale-[0.98]"
+                className="sa-3d-btn sa-3d-primary w-full sm:w-auto inline-flex items-center justify-center space-x-2 px-9 py-4 text-sm uppercase tracking-wide"
               >
                 <span>Explore All Trips</span>
                 <ArrowRight className="w-4 h-4" />
@@ -141,9 +141,9 @@ export default async function HomePage() {
               <Link
                 data-magnetic
                 href="/contact"
-                className="w-full sm:w-auto inline-flex items-center justify-center space-x-2 px-9 py-4 rounded-full bg-white/10 hover:bg-white/20 text-white font-bold text-sm uppercase tracking-wide transition duration-300 border border-white/25 hover:scale-[1.03] active:scale-[0.98]"
+                className="sa-3d-btn sa-3d-gold w-full sm:w-auto inline-flex items-center justify-center space-x-2 px-9 py-4 text-sm uppercase tracking-wide"
               >
-                <Compass className="w-4 h-4 text-brand-sky" />
+                <Compass className="w-4 h-4" />
                 <span>Talk to an Expert</span>
               </Link>
             </div>

@@ -156,9 +156,9 @@ export default function ItineraryTimeline({ days }: { days: TripItinerary[] }) {
         <nav
           aria-label="Days of this trip"
           style={{ top: stickyTop }}
-          className="sticky z-20 -mx-4 mb-6 border-y border-slate-200/80 bg-white/90 px-4 py-2.5 backdrop-blur-md sm:mx-0 sm:rounded-2xl sm:border sm:px-3 sm:shadow-[0_8px_30px_-18px_rgba(6,43,73,0.35)]"
+          className="sa-3d-tray sticky z-20 -mx-4 mb-6 px-4 py-2.5 backdrop-blur-md sm:mx-0 sm:rounded-full sm:px-3"
         >
-          <div ref={railRef} className="relative overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          <div ref={railRef} className="relative overflow-x-auto py-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
             <ol className="relative flex min-w-max items-center gap-1">
               {model.map((d, i) => {
                 const isActive = i === active;
@@ -184,15 +184,15 @@ export default function ItineraryTimeline({ days }: { days: TripItinerary[] }) {
                       aria-current={isActive ? "step" : undefined}
                       aria-label={`Day ${d.num}: ${d.title}`}
                       className={cn(
-                        "relative flex min-h-11 items-center gap-2 rounded-full px-3 text-sm font-bold transition-colors active:scale-[0.97]",
-                        isActive ? "text-white" : done ? "text-brand-ocean hover:bg-sky-50" : "text-slate-600 hover:bg-slate-100"
+                        "relative flex min-h-11 items-center gap-2 rounded-full px-3.5 text-sm font-bold transition-colors active:scale-[0.97]",
+                        isActive ? "text-[#ffd60a]" : done ? "text-brand-ocean hover:bg-sky-100/70" : "text-brand-navy/80 hover:bg-white"
                       )}
                     >
                       {isActive && (
                         <motion.span
                           layoutId={`${uid}-chip`}
                           aria-hidden="true"
-                          className="absolute inset-0 rounded-full bg-brand-navy shadow-[inset_0_1px_0_rgba(255,255,255,0.15),0_6px_16px_-6px_rgba(6,43,73,0.6)]"
+                          className="sa-3d-active-pill absolute inset-0 rounded-full"
                           transition={{ type: "spring", stiffness: 420, damping: 34 }}
                         />
                       )}
@@ -244,11 +244,11 @@ export default function ItineraryTimeline({ days }: { days: TripItinerary[] }) {
                 viewport={{ once: true, margin: "0px 0px -60px 0px" }}
                 transition={{ duration: 0.5, ease: EASE }}
                 aria-labelledby={`${d.anchor}-title`}
-                className="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-[inset_0_1px_0_rgba(255,255,255,0.9),0_20px_44px_-30px_rgba(6,43,73,0.45)]"
+                className="sa-3d-card overflow-hidden"
               >
                 {/* Day header */}
-                <header className="relative flex gap-4 border-b border-slate-100 bg-gradient-to-br from-brand-light via-white to-white p-4 sm:gap-5 sm:p-6">
-                  <div className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-brand-navy text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.18),0_10px_22px_-10px_rgba(6,43,73,0.7)] sm:h-16 sm:w-16">
+                <header className="relative flex gap-4 border-b border-slate-200/70 bg-gradient-to-br from-brand-light via-white to-white p-4 sm:gap-5 sm:p-6">
+                  <div className="sa-3d-icon-dark grid h-14 w-14 shrink-0 place-items-center sm:h-16 sm:w-16">
                     <span className="text-center leading-none">
                       <span className="block text-[10px] font-bold uppercase tracking-[0.18em] text-brand-sky">Day</span>
                       <span className="mt-0.5 block font-display text-2xl font-black tabular-nums sm:text-[1.7rem]">
@@ -272,7 +272,7 @@ export default function ItineraryTimeline({ days }: { days: TripItinerary[] }) {
                           return (
                             <div
                               key={k}
-                              className="inline-flex min-h-8 items-center gap-1.5 rounded-full bg-white px-3 py-1 text-xs text-slate-600 ring-1 ring-inset ring-slate-200"
+                              className="sa-3d-badge inline-flex min-h-8 items-center gap-1.5 border-[#c6daea] bg-gradient-to-b from-white to-[#edf6fc] px-3 py-1 text-xs text-brand-navy"
                             >
                               {Icon && <Icon className="h-3.5 w-3.5 text-brand-ocean" aria-hidden="true" />}
                               <dt className="font-medium text-slate-500">{k}</dt>
@@ -367,17 +367,17 @@ export default function ItineraryTimeline({ days }: { days: TripItinerary[] }) {
                 )}
 
                 {next && (
-                  <div className="border-t border-slate-100 px-4 py-3 sm:px-6">
+                  <div className="border-t border-slate-200/70 px-4 py-3 sm:px-6">
                     <button
                       type="button"
                       onClick={() => goTo(i + 1)}
-                      className="group/next flex min-h-11 w-full items-center justify-between gap-3 rounded-xl px-2 text-left text-sm font-semibold text-brand-navy transition hover:bg-slate-50 active:scale-[0.99]"
+                      className="sa-3d-btn sa-3d-light group/next flex min-h-11 w-full items-center justify-between gap-3 px-4 py-2 text-left text-sm"
                     >
                       <span className="min-w-0 truncate">
                         <span className="text-slate-500">Next: Day {next.num} · </span>
                         {next.title}
                       </span>
-                      <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-brand-navy text-white transition-transform duration-300 group-hover/next:translate-y-0.5">
+                      <span className="sa-3d-navy grid h-8 w-8 shrink-0 place-items-center rounded-full transition-transform duration-300 group-hover/next:translate-y-0.5">
                         <ArrowDown className="h-4 w-4" aria-hidden="true" />
                       </span>
                     </button>

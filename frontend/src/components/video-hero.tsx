@@ -227,63 +227,85 @@ export default function VideoHero({ onPlanTripClick, words, subtitle, videos }: 
         </div>
 
         {/* Impactful Heading */}
-        <h1 data-hero-item="title" style={{ ["--hi" as string]: 0 }} className="font-display font-black text-[2.6rem] sm:text-5xl md:text-7xl lg:text-8xl tracking-tight text-white uppercase leading-[1.08] drop-shadow-2xl text-balance">
+        <h1 data-hero-item="title" style={{ ["--hi" as string]: 0 }} className="sa-3d-title-dark font-display font-black text-[2.6rem] sm:text-5xl md:text-7xl lg:text-8xl tracking-tight text-white uppercase leading-[1.08] text-balance">
           FIND <Small>your next</Small>
           <br />
-          <RollingWord words={words?.length ? words : DEFAULT_WORDS} className="text-brand-sky" />
+          <RollingWord words={words?.length ? words : DEFAULT_WORDS} className="text-brand-sky sa-3d-title-accent" />
         </h1>
 
         {/* Concise Subtitle */}
-        <p data-hero-item style={{ ["--hi" as string]: 1 }} className="mt-3 sm:mt-4 text-sm sm:text-base md:text-lg text-slate-200/90 max-w-xl font-normal leading-relaxed text-balance drop-shadow">
+        <p data-hero-item style={{ ["--hi" as string]: 1 }} className="mt-3 sm:mt-4 text-sm sm:text-base md:text-lg text-slate-100/95 max-w-xl font-normal leading-relaxed text-balance drop-shadow">
           {subtitle || DEFAULT_SUBTITLE}
         </p>
 
-        {/* 4. Responsive Search Bar for Mobile & Desktop with Destination Suggestions */}
-        <div data-hero-item style={{ ["--hi" as string]: 2 }} ref={searchContainerRef} className="relative z-30 w-full max-w-xl mt-6 sm:mt-8">
-          <form
-            onSubmit={handleSearchSubmit}
-            className="relative flex items-center bg-white/95 rounded-full p-1.5 sm:p-2 shadow-2xl border border-white/40 focus-within:ring-2 focus-within:ring-brand-sky focus-within:bg-white transition duration-300 z-30"
-          >
-            <div className="pl-3 sm:pl-4 text-slate-400">
-              <Search className="w-5 h-5 text-brand-ocean" />
-            </div>
-
-            <input
-              type="text"
-              value={searchQuery}
-              onFocus={() => setIsFocused(true)}
-              onChange={(e) => {
-                setSearchQuery(e.target.value);
-                setIsFocused(true);
-              }}
-              placeholder="Search treks, rafting, places…"
-              aria-label="Search adventures"
-              className="w-full min-w-0 bg-transparent px-3 py-3 sm:py-2 text-base sm:text-sm text-brand-navy placeholder:text-slate-400 focus:outline-none focus-visible:shadow-none font-medium"
-            />
-
-            {searchQuery && (
-              <button
-                type="button"
-                onClick={() => setSearchQuery("")}
-                className="p-2.5 text-slate-400 hover:text-slate-600 rounded-full mr-1 transition cursor-pointer"
-                aria-label="Clear search"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            )}
-
-            <button
-              type="submit"
-              className="flex-shrink-0 inline-flex items-center space-x-1.5 px-5 sm:px-6 py-2.5 sm:py-3 rounded-full bg-brand-ocean hover:bg-brand-navy text-white text-xs sm:text-sm font-bold tracking-wide transition duration-200 shadow-md active:scale-95 cursor-pointer"
+        {/* 4. 3D Search & Quick-Pick Console (inspired by kashiiupdatez hero console) */}
+        <div data-hero-item style={{ ["--hi" as string]: 2 }} ref={searchContainerRef} className="relative z-30 w-full max-w-2xl mt-5 sm:mt-8">
+          <div className="sa-3d-card !rounded-[24px] p-2.5 sm:p-3.5 text-left">
+            <form
+              onSubmit={handleSearchSubmit}
+              className="sa-3d-input relative flex items-center rounded-full p-1 sm:p-1.5 transition duration-300 z-30"
             >
-              <span>Search</span>
-              <ArrowRight className="w-3.5 h-3.5 hidden sm:inline" />
-            </button>
-          </form>
+              <div className="pl-3 sm:pl-3.5 text-slate-400">
+                <Search className="w-4 h-4 sm:w-5 sm:h-5 text-brand-ocean" />
+              </div>
+
+              <input
+                type="text"
+                value={searchQuery}
+                onFocus={() => setIsFocused(true)}
+                onChange={(e) => {
+                  setSearchQuery(e.target.value);
+                  setIsFocused(true);
+                }}
+                placeholder="Search treks, rafting, places…"
+                aria-label="Search adventures"
+                className="w-full min-w-0 bg-transparent px-2.5 sm:px-3 py-2 text-base sm:text-sm text-brand-navy placeholder:text-slate-400 focus:outline-none focus-visible:shadow-none font-medium"
+              />
+
+              {searchQuery && (
+                <button
+                  type="button"
+                  onClick={() => setSearchQuery("")}
+                  className="sa-3d-btn sa-3d-light p-2 mr-1 text-slate-600"
+                  aria-label="Clear search"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              )}
+
+              <button
+                type="submit"
+                className="sa-3d-btn sa-3d-primary flex-shrink-0 inline-flex items-center space-x-1.5 min-h-[42px] px-4 sm:px-6 py-2 text-xs sm:text-sm tracking-wide"
+              >
+                <span>Search</span>
+                <ArrowRight className="w-3.5 h-3.5 hidden sm:inline" />
+              </button>
+            </form>
+
+            {/* Quick-Pick 3D Pills inside the console (swipeable on mobile, wrapped on desktop) */}
+            <div className="mt-2.5 flex items-center gap-2 overflow-x-auto no-scrollbar py-1.5 px-0.5 sm:flex-wrap sm:justify-center">
+              <Link
+                href="/trips"
+                className="sa-3d-btn sa-3d-navy !text-[#ffd60a] shrink-0 text-xs px-3.5 py-1.5"
+              >
+                All Trips
+              </Link>
+              {POPULAR_TAGS.map((tag) => (
+                <button
+                  key={tag}
+                  type="button"
+                  onClick={() => handleQuickTagClick(tag)}
+                  className="sa-3d-btn sa-3d-light shrink-0 text-xs px-3.5 py-1.5"
+                >
+                  {tag}
+                </button>
+              ))}
+            </div>
+          </div>
 
           {/* Destination Autocomplete Suggestions Dropdown */}
           {isFocused && matchingDestinations.length > 0 && (
-            <div className="absolute top-full left-0 right-0 mt-2 max-h-[min(22rem,45dvh)] overflow-y-auto overscroll-contain bg-slate-950 border border-white/15 rounded-3xl p-3 shadow-2xl z-40 text-left animate-in fade-in slide-in-from-top-2 duration-200">
+            <div className="sa-3d-card-dark absolute top-full left-0 right-0 mt-3 max-h-[min(22rem,45dvh)] overflow-y-auto overscroll-contain !rounded-3xl p-3 z-40 text-left animate-in fade-in slide-in-from-top-2 duration-200">
               <div className="px-3 py-1.5 text-[10px] font-bold text-slate-400 flex items-center justify-between">
                 <span>Destinations & Regions</span>
                 <span className="text-brand-sky">Direct Match</span>
@@ -328,40 +350,25 @@ export default function VideoHero({ onPlanTripClick, words, subtitle, videos }: 
               )}
             </div>
           )}
-
-          {/* Quick Trending Tags */}
-          <div className="mt-3 -mx-4 px-4 min-w-0 flex items-center gap-2 overflow-x-auto no-scrollbar sm:mx-0 sm:px-0 sm:flex-wrap sm:justify-center">
-            <span className="shrink-0 text-[11px] text-slate-300 font-medium mr-1">Trending:</span>
-            {POPULAR_TAGS.map((tag) => (
-              <button
-                key={tag}
-                type="button"
-                onClick={() => handleQuickTagClick(tag)}
-                className="shrink-0 text-xs sm:text-[11px] px-3.5 py-2 sm:px-2.5 sm:py-0.5 rounded-full bg-white/10 hover:bg-white/20 text-sky-200 border border-white/15 transition hover:text-white cursor-pointer"
-              >
-                {tag}
-              </button>
-            ))}
-          </div>
         </div>
 
         {/* Mobile-First Action Buttons */}
-        <div data-hero-item style={{ ["--hi" as string]: 3 }} className="mt-6 sm:mt-8 flex flex-col sm:flex-row items-center gap-3 w-full max-w-md sm:max-w-none sm:w-auto">
+        <div data-hero-item style={{ ["--hi" as string]: 3 }} className="mt-5 sm:mt-7 grid grid-cols-2 sm:flex sm:flex-row items-center gap-3 w-full max-w-md sm:max-w-none sm:w-auto">
           <Link
             data-magnetic
             href="/trips"
-            className="w-full sm:w-auto inline-flex items-center justify-center space-x-2 px-7 py-3.5 sm:py-3.5 rounded-full bg-brand-ocean hover:bg-brand-ocean-light text-white font-semibold text-xs sm:text-sm tracking-wide shadow-xl hover:shadow-cyan-500/25 transition duration-300 active:scale-[0.98]"
+            className="sa-3d-btn sa-3d-primary w-full sm:w-auto inline-flex items-center justify-center space-x-2 min-h-[46px] px-4 sm:px-7 py-3 text-xs sm:text-sm tracking-wide"
           >
-            <span>Explore All Trips</span>
-            <ArrowRight className="w-4 h-4" />
+            <span>Explore Trips</span>
+            <ArrowRight className="w-4 h-4 shrink-0" />
           </Link>
 
           <Link
             data-magnetic
             href="/contact"
-            className="w-full sm:w-auto inline-flex items-center justify-center space-x-2 px-7 py-3.5 sm:py-3.5 rounded-full bg-white/10 hover:bg-white/20 border border-white/25 text-white font-semibold text-xs sm:text-sm tracking-wide transition duration-300 active:scale-[0.98]"
+            className="sa-3d-btn sa-3d-gold w-full sm:w-auto inline-flex items-center justify-center space-x-2 min-h-[46px] px-4 sm:px-7 py-3 text-xs sm:text-sm tracking-wide"
           >
-            <Compass className="w-4 h-4 text-brand-sky" />
+            <Compass className="w-4 h-4 shrink-0" />
             <span>Custom Plan</span>
           </Link>
         </div>

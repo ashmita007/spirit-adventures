@@ -16,13 +16,14 @@ export default async function DestinationsPage() {
   const destinations = await getDestinations();
 
   return (
-    <div className="min-h-dvh bg-white pb-20">
+    <div className="min-h-dvh bg-[#eef5fb] pb-20">
       <PageHero
         eyebrow="Sacred Lands & Wild Trails"
         title="Explore Destinations"
         subtitle={<>From the high alpine passes of the Himalayas to the dramatic basalt cliffs of the Western Ghats and coastal trails.</>}
         image="https://res.cloudinary.com/xvxaicfe/image/upload/f_auto,q_auto/v1790341327/spirit_adventures/shorts/coorg_mist_poster.jpg"
         crumbs={[{ label: "Destinations" }]}
+        edge="text-[#eef5fb]"
       />
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-12">

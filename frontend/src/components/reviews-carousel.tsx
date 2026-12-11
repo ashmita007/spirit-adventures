@@ -71,13 +71,13 @@ export default function ReviewsCarousel({ reviews }: ReviewsCarouselProps) {
         <div data-anim="stagger" className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
           
           {/* Left Column: Compact Trust & Google Rating Bento Card */}
-          <div className="lg:col-span-4 flex flex-col justify-between bg-white rounded-3xl p-6 sm:p-7 border border-slate-200/80 shadow-sm hover:shadow-md transition-shadow relative overflow-hidden">
+          <div className="lg:col-span-4 flex flex-col justify-between sa-3d-card p-6 sm:p-7 relative overflow-hidden">
             <div className="absolute top-0 right-0 w-32 h-32 bg-gradient-to-br from-brand-sky/10 to-transparent rounded-bl-full pointer-events-none" />
 
             <div>
               {/* Badge */}
 
-              <h2 className="font-display font-black text-2xl sm:text-3xl text-brand-navy uppercase tracking-tight leading-tight">
+              <h2 className="sa-3d-title-light font-display font-black text-2xl sm:text-3xl text-brand-navy uppercase tracking-tight leading-tight">
                 Loved <Small>by</Small> <span data-count="500" data-count-suffix="+">500+</span> Adventurers
               </h2>
               
@@ -86,8 +86,8 @@ export default function ReviewsCarousel({ reviews }: ReviewsCarouselProps) {
               </p>
 
               {/* Google Super Rating Display */}
-              <div className="mt-5 p-4 rounded-2xl bg-slate-50 border border-slate-200/70 flex items-center space-x-3.5">
-                <div className="w-11 h-11 rounded-xl bg-white border border-slate-200/80 flex items-center justify-center p-2 shadow-2xs flex-shrink-0">
+              <div className="mt-5 p-4 rounded-2xl sa-3d-input flex items-center space-x-3.5">
+                <div className="sa-3d-icon w-11 h-11 flex items-center justify-center p-2 flex-shrink-0">
                   <svg viewBox="0 0 24 24" className="w-full h-full">
                     <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
                     <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
@@ -110,7 +110,7 @@ export default function ReviewsCarousel({ reviews }: ReviewsCarouselProps) {
               href="https://maps.app.goo.gl/4N6qZD9KAyb6pBA19"
               target="_blank"
               rel="noopener noreferrer"
-              className="mt-5 w-full inline-flex items-center justify-center space-x-2 px-4 py-2.5 rounded-2xl bg-brand-navy hover:bg-brand-ocean text-white text-xs font-bold transition shadow-sm hover:scale-[1.02] active:scale-[0.98]"
+              className="sa-3d-btn sa-3d-navy mt-5 w-full inline-flex items-center justify-center space-x-2 px-4 py-3 text-xs"
             >
               <span>View Google Reviews</span>
               <ExternalLink className="w-3.5 h-3.5" />
@@ -118,20 +118,20 @@ export default function ReviewsCarousel({ reviews }: ReviewsCarouselProps) {
           </div>
 
           {/* Right Column: Trending Infinite Dual-Track Horizontal Marquee */}
-          <div className="lg:col-span-8 relative overflow-hidden rounded-3xl py-1">
+          <div className="lg:col-span-8 relative overflow-hidden rounded-3xl py-2.5">
             {/* Gradient Edge Masks for High-End Fade Effect */}
             <div className="pointer-events-none absolute left-0 top-0 bottom-0 w-12 sm:w-20 bg-gradient-to-r from-slate-50 via-slate-50/80 to-transparent z-20" />
             <div className="pointer-events-none absolute right-0 top-0 bottom-0 w-12 sm:w-20 bg-gradient-to-l from-slate-50 via-slate-50/80 to-transparent z-20" />
 
             {/* Track 1: Moving Left */}
-            <div className="animate-marquee-left flex space-x-4 mb-4">
+            <div className="animate-marquee-left flex space-x-4 pb-3 pt-1">
               {marqueeList1.map((review, idx) => (
                 <ReviewCardCompact key={`row1-${review.id}-${idx}`} review={review} hidden={idx >= track1.length} />
               ))}
             </div>
 
             {/* Track 2: Moving Right */}
-            <div className="animate-marquee-right flex space-x-4">
+            <div className="animate-marquee-right flex space-x-4 pb-2 pt-1">
               {marqueeList2.map((review, idx) => (
                 <ReviewCardCompact key={`row2-${review.id}-${idx}`} review={review} hidden={idx >= track2.length} />
               ))}
@@ -146,14 +146,14 @@ export default function ReviewsCarousel({ reviews }: ReviewsCarouselProps) {
 
 function ReviewCardCompact({ review, hidden = false }: { review: Review; hidden?: boolean }) {
   return (
-    <div aria-hidden={hidden || undefined} className="w-[320px] sm:w-[350px] flex-shrink-0 bg-white/90 hover:bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/80 hover:border-brand-sky/60 shadow-2xs hover:shadow-lg transition duration-300 hover:-translate-y-1 backdrop-blur-xs flex flex-col justify-between">
+    <div aria-hidden={hidden || undefined} className="sa-3d-card !rounded-2xl w-[320px] sm:w-[350px] flex-shrink-0 p-4 sm:p-5 flex flex-col justify-between">
       <div>
         {/* Top: Stars + Trip Title Badge */}
         <div className="flex items-center justify-between gap-2 mb-2.5">
           <StarRow count={review.rating || 5} />
 
           {review.trip_title && (
-            <div className="inline-flex items-center space-x-1 px-2 py-0.5 rounded-full bg-brand-light text-brand-ocean text-[10px] font-bold border border-brand-sky/20 truncate max-w-[160px]">
+            <div className="sa-3d-badge inline-flex items-center space-x-1 px-2.5 py-0.5 bg-gradient-to-b from-white to-[#e7f2fa] text-brand-ocean text-[10px] font-bold border-[#c2d7e8] truncate max-w-[160px]">
               <MapPin className="w-2.5 h-2.5 text-brand-ocean flex-shrink-0" />
               <span className="truncate">{review.trip_title}</span>
             </div>
@@ -196,8 +196,8 @@ function ReviewCardCompact({ review, hidden = false }: { review: Review; hidden?
           </div>
         </div>
 
-        <div className="flex items-center space-x-1 text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200/70">
-          <CheckCircle className="w-3 h-3 text-emerald-600" />
+        <div className="sa-3d-badge flex items-center space-x-1 text-[10px] font-bold text-emerald-800 bg-gradient-to-b from-emerald-50 to-emerald-100 px-2.5 py-0.5 border-emerald-300">
+          <CheckCircle className="w-3 h-3 text-emerald-700" />
           <span>Verified</span>
         </div>
       </div>

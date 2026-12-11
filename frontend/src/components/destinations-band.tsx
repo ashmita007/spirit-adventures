@@ -21,7 +21,7 @@ export default function DestinationsBand({ destinations }: { destinations: Desti
         <Link
           href={`/destinations/${d.slug}`}
           tabIndex={copy > 0 ? -1 : undefined}
-          className="group/dest px-5 font-display text-4xl font-black uppercase tracking-tight text-white/90 transition-colors hover:text-brand-sky sm:px-8 sm:text-6xl lg:text-7xl"
+          className="sa-3d-title-dark group/dest px-5 font-display text-4xl font-black uppercase tracking-tight text-white/95 transition-colors hover:text-brand-sky sm:px-8 sm:text-6xl lg:text-7xl"
         >
           {d.name}
         </Link>
@@ -44,7 +44,7 @@ export default function DestinationsBand({ destinations }: { destinations: Desti
         type="button"
         onClick={() => setPaused((p) => !p)}
         aria-label={paused ? "Play destination names" : "Pause destination names"}
-        className="absolute bottom-2 right-3 grid h-11 w-11 place-items-center rounded-full text-white/60 transition hover:bg-white/10 hover:text-white motion-reduce:hidden"
+        className="sa-3d-btn sa-3d-glass absolute bottom-2 right-3 grid h-11 w-11 place-items-center motion-reduce:hidden"
       >
         {paused ? <Play className="h-4 w-4" aria-hidden="true" /> : <Pause className="h-4 w-4" aria-hidden="true" />}
       </button>

@@ -21,8 +21,8 @@ const POPULAR = [
 export default function NotFound() {
   return (
     <div className="min-h-[75dvh] flex items-center justify-center bg-white px-4 pt-28 pb-16">
-      <div className="max-w-md w-full text-center space-y-6">
-        <div className="w-20 h-20 mx-auto rounded-3xl bg-brand-light border border-brand-sky/30 flex items-center justify-center text-brand-ocean shadow-lg">
+      <div className="sa-3d-card max-w-md w-full text-center space-y-6 p-8">
+        <div className="sa-3d-icon w-20 h-20 mx-auto flex items-center justify-center text-brand-ocean">
           <Compass aria-hidden="true" className="w-10 h-10 motion-safe:animate-spin" style={{ animationDuration: "12s" }} />
         </div>
 
@@ -30,7 +30,7 @@ export default function NotFound() {
           <span className="text-xs font-bold text-brand-ocean">
             Error 404: page not found
           </span>
-          <h1 data-anim="heading" className="[perspective:800px] font-display font-black text-3xl sm:text-4xl text-brand-navy uppercase tracking-tight">
+          <h1 data-anim="heading" className="sa-3d-title-light [perspective:800px] font-display font-black text-3xl sm:text-4xl text-brand-navy uppercase tracking-tight">
             Off The Map
           </h1>
           <p className="text-slate-600 text-sm leading-relaxed">
@@ -45,7 +45,7 @@ export default function NotFound() {
               <li key={d.href}>
                 <Link
                   href={d.href}
-                  className="inline-block px-3.5 py-2 rounded-full border border-slate-200 text-sm font-semibold text-brand-navy hover:border-brand-ocean hover:text-brand-ocean transition"
+                  className="sa-3d-btn sa-3d-light inline-block px-3.5 py-2 text-sm"
                 >
                   {d.name}
                 </Link>
@@ -57,7 +57,7 @@ export default function NotFound() {
         <div className="pt-2 flex flex-col sm:flex-row items-center justify-center gap-3">
           <Link
             href="/"
-            className="w-full sm:w-auto inline-flex items-center justify-center space-x-2 px-6 py-3 rounded-xl bg-brand-ocean hover:bg-brand-ocean-light text-white text-xs font-bold uppercase tracking-wide transition shadow-md hover:scale-105 active:scale-95"
+            className="sa-3d-btn sa-3d-primary w-full sm:w-auto inline-flex items-center justify-center space-x-2 px-6 py-3 text-xs uppercase tracking-wide"
           >
             <Home className="w-4 h-4" />
             <span>Return Home</span>
@@ -65,7 +65,7 @@ export default function NotFound() {
 
           <Link
             href="/trips"
-            className="w-full sm:w-auto inline-flex items-center justify-center space-x-2 px-6 py-3 rounded-xl bg-brand-light hover:bg-slate-100 text-brand-navy text-xs font-bold uppercase tracking-wide transition border border-slate-200"
+            className="sa-3d-btn sa-3d-light w-full sm:w-auto inline-flex items-center justify-center space-x-2 px-6 py-3 text-xs uppercase tracking-wide"
           >
             <Mountain className="w-4 h-4 text-brand-ocean" />
             <span>Explore Trips</span>

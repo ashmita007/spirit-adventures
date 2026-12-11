@@ -16,13 +16,14 @@ export default async function BlogPage() {
   const blogs = await getBlogs();
 
   return (
-    <div className="min-h-dvh bg-white pb-20">
+    <div className="min-h-dvh bg-[#eef5fb] pb-20">
       <PageHero
         eyebrow="Outdoor Journal"
         title="Stories & Trail Guides"
         subtitle={<>In-depth advice on gear prep, mountain weather, acclimatization, and stories from the high trails.</>}
         image="https://images.unsplash.com/photo-1544735716-392fe2489ffa?auto=format&fit=crop&w=1600&q=80"
         crumbs={[{ label: "Journal" }]}
+        edge="text-[#eef5fb]"
       />
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-12">
@@ -30,7 +31,7 @@ export default async function BlogPage() {
           {blogs.map((post) => (
             <article
               key={post.id}
-              className="group bg-white rounded-3xl overflow-hidden border border-slate-100 shadow-sm hover:shadow-xl hover:-translate-y-0.5 transition duration-300 flex flex-col justify-between"
+              className="group sa-3d-card sa-3d-card-interactive overflow-hidden flex flex-col justify-between"
             >
               <div className="relative aspect-[16/9] w-full overflow-hidden bg-slate-100">
                 <Image
@@ -41,7 +42,7 @@ export default async function BlogPage() {
                   className="object-cover object-center group-hover:scale-105 transition-transform duration-500 ease-out"
                 />
                 <div className="absolute top-4 left-4">
-                  <span className="px-3 py-1 rounded-full bg-white/90 backdrop-blur-md text-brand-navy text-[10px] font-bold shadow">
+                  <span className="sa-3d-badge border-[#c2d7e8] bg-gradient-to-b from-white to-[#e7f2fa] px-3 py-1 text-brand-navy text-[10px] font-bold">
                     {post.category}
                   </span>
                 </div>
@@ -72,13 +73,13 @@ export default async function BlogPage() {
                   </p>
                 </div>
 
-                <div className="mt-6 pt-5 border-t border-slate-100 flex items-center justify-between">
+                <div className="mt-6 pt-5 border-t border-slate-200/70 flex items-center justify-between">
                   <Link
                     href={`/blog/${post.slug}`}
-                    className="inline-flex items-center space-x-1.5 text-xs font-bold uppercase tracking-wide text-brand-ocean hover:text-brand-navy transition group/link"
+                    className="sa-3d-btn sa-3d-light inline-flex min-h-10 items-center space-x-1.5 px-4 py-2 text-xs uppercase tracking-wide"
                   >
                     <span>Read Article</span>
-                    <ArrowRight className="w-4 h-4 group-link-hover:translate-x-1 transition-transform" />
+                    <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
                   </Link>
                 </div>
               </div>

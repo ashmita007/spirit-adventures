@@ -166,7 +166,7 @@ export default function LeadPopup() {
   };
 
   const inputCls =
-    "w-full pl-10 pr-4 py-3 rounded-xl border border-slate-200 text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-brand-ocean focus:border-transparent transition";
+    "sa-3d-input w-full pl-10 pr-4 py-3 rounded-2xl text-base sm:text-sm transition";
 
   return (
     <div
@@ -178,8 +178,8 @@ export default function LeadPopup() {
     >
       <div className="fixed inset-0 bg-black/70 backdrop-blur-sm" />
 
-      <div className="relative w-full max-w-md max-h-[92dvh] flex flex-col bg-white rounded-t-3xl sm:rounded-3xl shadow-2xl overflow-hidden z-10 animate-fade-in border border-slate-100">
-        <div className="bg-brand-navy px-5 pt-6 pb-5 sm:p-6 text-white relative shrink-0">
+      <div className="relative w-full max-w-md max-h-[92dvh] flex flex-col sa-3d-card rounded-b-none sm:rounded-b-[24px] overflow-hidden z-10 animate-fade-in">
+        <div className="bg-gradient-to-b from-[#0b3d64] to-[#062B49] px-5 pt-6 pb-5 sm:p-6 text-white relative shrink-0 border-b-2 border-[#03192b]">
           <h3 id={`${uid}-title`} className="font-display font-black text-xl sm:text-2xl tracking-tight leading-snug">
             One quick step to continue
           </h3>
@@ -200,7 +200,7 @@ export default function LeadPopup() {
               <button
                 type="button"
                 onClick={() => setOpen(false)}
-                className="mt-2 px-8 py-3 rounded-full bg-brand-navy hover:bg-brand-ocean text-white font-semibold text-xs uppercase tracking-wide transition-colors"
+                className="sa-3d-btn sa-3d-navy mt-2 px-8 py-3 text-xs uppercase tracking-wide"
               >
                 Continue browsing
               </button>
@@ -280,7 +280,7 @@ export default function LeadPopup() {
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full mt-2 flex items-center justify-center gap-2 min-h-12 py-3.5 px-6 rounded-2xl bg-brand-ocean hover:bg-brand-ocean-light text-white font-semibold text-sm uppercase tracking-wide transition shadow-lg disabled:opacity-60"
+                className="sa-3d-btn sa-3d-primary w-full mt-2 flex items-center justify-center gap-2 min-h-12 py-3.5 px-6 text-sm uppercase tracking-wide disabled:opacity-60"
               >
                 {loading ? "Please wait…" : (<>Continue <Send className="w-4 h-4" aria-hidden="true" /></>)}
               </button>

@@ -67,11 +67,11 @@ export default async function OffersPage() {
 
       <div className="mx-auto max-w-7xl space-y-14 px-4 py-12 sm:space-y-20 sm:px-6 sm:py-16 lg:px-8">
         {items.length === 0 && (
-          <div className="rounded-3xl border border-dashed border-slate-300 py-16 text-center">
+          <div className="sa-3d-card py-16 text-center">
             <Gift className="mx-auto mb-3 h-10 w-10 text-slate-300" />
             <p className="font-semibold text-brand-navy">No offers running right now.</p>
             <p className="mt-1 text-sm text-slate-500">Check back soon, or browse all our packages.</p>
-            <Link href="/trips" className="mt-5 inline-flex h-11 items-center rounded-full bg-brand-navy px-6 text-xs font-bold uppercase tracking-wide text-white">
+            <Link href="/trips" className="sa-3d-btn sa-3d-navy mt-5 inline-flex h-11 items-center px-6 text-xs uppercase tracking-wide">
               Browse trips
             </Link>
           </div>
@@ -105,7 +105,7 @@ export default async function OffersPage() {
           <section
             aria-labelledby="offers-book"
             data-anim="fade-up"
-            className="grid gap-6 rounded-3xl border border-slate-200 bg-brand-light p-6 sm:p-10 lg:grid-cols-12 lg:items-center"
+            className="sa-3d-card grid gap-6 p-6 sm:p-10 lg:grid-cols-12 lg:items-center"
           >
             <div className="lg:col-span-7">
               <h2 id="offers-book" className="font-display text-2xl font-black tracking-tight text-brand-navy sm:text-3xl">
@@ -114,7 +114,7 @@ export default async function OffersPage() {
               <ol className="mt-4 grid gap-3 text-[15px] leading-6 text-slate-700 sm:grid-cols-3">
                 {["Send the offer name", "We confirm your seat and pickup", "Pay the advance to hold the price"].map((t, i) => (
                   <li key={t} className="flex gap-3">
-                    <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-brand-navy text-xs font-bold text-white">{i + 1}</span>
+                    <span className="sa-3d-navy grid h-7 w-7 shrink-0 place-items-center rounded-full text-xs font-bold">{i + 1}</span>
                     <span>{t}</span>
                   </li>
                 ))}
@@ -125,13 +125,13 @@ export default async function OffersPage() {
                 href={whatsappUrl(`Hi Spirit Adventures, I'd like to book one of your ${look ? look.name + " " : ""}offers.`)}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-emerald-600 px-6 text-sm font-bold text-white transition hover:-translate-y-0.5 hover:bg-emerald-500 active:translate-y-0 active:scale-[0.98]"
+                className="sa-3d-btn sa-3d-wa inline-flex min-h-12 items-center justify-center gap-2 px-6 text-sm"
               >
                 <MessageCircle className="h-4 w-4" aria-hidden="true" /> Book on WhatsApp
               </a>
               <Link
                 href="/trips"
-                className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-slate-300 bg-white px-6 text-sm font-bold text-brand-navy transition hover:-translate-y-0.5 hover:border-brand-navy active:translate-y-0 active:scale-[0.98]"
+                className="sa-3d-btn sa-3d-light inline-flex min-h-12 items-center justify-center gap-2 px-6 text-sm"
               >
                 All trips <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </Link>

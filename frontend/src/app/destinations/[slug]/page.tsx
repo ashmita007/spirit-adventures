@@ -99,7 +99,7 @@ export default async function DestinationDetailPage({ params }: DestinationPageP
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between">
             <Link
               href="/destinations"
-              className="inline-flex items-center space-x-2 px-4 py-2 rounded-full bg-black/40 hover:bg-black/60 backdrop-blur-md text-white text-xs font-semibold uppercase tracking-wide transition"
+              className="sa-3d-btn sa-3d-glass inline-flex items-center space-x-2 px-4 py-2 text-xs uppercase tracking-wide"
             >
               <ArrowLeft className="w-4 h-4" />
               <span>All Destinations</span>
@@ -111,7 +111,7 @@ export default async function DestinationDetailPage({ params }: DestinationPageP
         <div className="absolute bottom-8 left-0 right-0 z-20">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-white flex flex-col md:flex-row md:items-end md:justify-between gap-4">
             <div>
-              <h1 data-anim="heading" className="[perspective:800px] font-display font-black text-3xl sm:text-5xl lg:text-6xl uppercase tracking-tight">
+              <h1 data-anim="heading" className="sa-3d-title-dark [perspective:800px] font-display font-black text-3xl sm:text-5xl lg:text-6xl uppercase tracking-tight">
                 {destination.name}
               </h1>
               {destination.subtitle && (
@@ -153,12 +153,12 @@ export default async function DestinationDetailPage({ params }: DestinationPageP
               ))}
             </div>
           ) : (
-            <div className="text-center py-16 bg-brand-light rounded-3xl">
+            <div className="sa-3d-card text-center py-16 px-4">
               <Compass className="w-10 h-10 text-slate-400 mx-auto mb-2" />
               <p className="text-slate-600 text-sm">New itineraries for {destination.name} are being scheduled soon.</p>
               <Link
                 href="/contact"
-                className="mt-4 inline-block text-xs font-bold uppercase tracking-wide text-brand-ocean hover:underline"
+                className="sa-3d-btn sa-3d-primary mt-5 inline-flex px-6 py-3 text-xs uppercase tracking-wide"
               >
                 Request a custom trip
               </Link>

@@ -65,7 +65,7 @@ export default function HowItWorks() {
           <h2
             id="how-title"
             data-anim="heading"
-            className="[perspective:800px] mt-1 font-display text-3xl font-black uppercase tracking-tight text-brand-navy sm:text-5xl"
+            className="sa-3d-title-light [perspective:800px] mt-1 font-display text-3xl font-black uppercase tracking-tight text-brand-navy sm:text-5xl"
           >
             Three steps <Small>to the</Small> trail
           </h2>
@@ -111,7 +111,7 @@ export default function HowItWorks() {
 
           <Link
             href="/trips"
-            className="mt-10 inline-flex min-h-11 items-center gap-2 rounded-full bg-brand-navy px-6 text-sm font-bold text-white transition hover:-translate-y-0.5 hover:bg-brand-ocean active:translate-y-0 active:scale-[0.98] lg:mb-[24svh]"
+            className="sa-3d-btn sa-3d-navy mt-10 inline-flex min-h-11 items-center gap-2 px-6 text-sm lg:mb-[24svh]"
           >
             Find your trip <ArrowRight className="h-4 w-4" aria-hidden="true" />
           </Link>
@@ -120,7 +120,7 @@ export default function HowItWorks() {
         {/* Desktop: one pinned frame that changes with the lit step */}
         <div className="hidden lg:col-span-7 lg:block">
           <div className="sticky top-0 flex h-[100svh] items-center pb-12 pt-36">
-            <div className="relative h-full max-h-[44rem] w-full overflow-hidden rounded-3xl bg-slate-100 shadow-[0_30px_70px_-40px_rgba(6,43,73,0.6)]">
+            <div className="sa-3d-card relative h-full max-h-[44rem] w-full overflow-hidden">
               <AnimatePresence initial={false}>
                 <motion.div
                   key={active}

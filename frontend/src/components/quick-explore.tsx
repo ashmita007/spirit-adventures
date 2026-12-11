@@ -43,15 +43,13 @@ export default function QuickExplore({
         </div>
 
         {/* Horizontal Chips Scroller */}
-        <div className="flex items-center space-x-3 overflow-x-auto no-scrollbar py-2 -mx-4 px-4 sm:mx-0 sm:px-0 scroll-smooth">
+        <div className="flex items-center space-x-3 overflow-x-auto no-scrollbar py-3 -mx-4 px-4 sm:mx-0 sm:px-0 scroll-smooth">
           {isFilterMode && (
             <button
               onClick={() => onSelectCategory && onSelectCategory("")}
               className={cn(
-                "flex-shrink-0 px-5 py-2.5 rounded-full text-xs font-semibold transition shadow-sm border",
-                !activeCategory
-                  ? "bg-brand-navy text-white border-brand-navy shadow"
-                  : "bg-brand-light text-slate-700 border-slate-200 hover:bg-slate-100"
+                "sa-3d-btn flex-shrink-0 px-5 py-2.5 text-xs",
+                !activeCategory ? "sa-3d-navy" : "sa-3d-light"
               )}
             >
               All adventures
@@ -67,10 +65,8 @@ export default function QuickExplore({
                   key={cat.slug}
                   onClick={() => onSelectCategory(isSelected ? "" : cat.slug)}
                   className={cn(
-                    "flex-shrink-0 flex items-center space-x-2 px-5 py-2.5 rounded-full text-xs font-semibold transition shadow-sm border",
-                    isSelected
-                      ? "bg-brand-ocean text-white border-brand-ocean shadow-md scale-[1.02]"
-                      : "bg-brand-light text-slate-700 border-slate-200 hover:border-brand-ocean hover:bg-white"
+                    "sa-3d-btn flex-shrink-0 flex items-center space-x-2 px-5 py-2.5 text-xs",
+                    isSelected ? "sa-3d-primary" : "sa-3d-light"
                   )}
                 >
                   <cat.icon className="w-4 h-4 shrink-0" aria-hidden="true" />
@@ -83,9 +79,9 @@ export default function QuickExplore({
               <Link
                 key={cat.slug}
                 href={`/trips?category=${cat.slug}`}
-                className="flex-shrink-0 flex items-center space-x-2 px-5 py-3 rounded-full text-xs font-semibold bg-brand-light text-brand-dark border border-slate-200/80 hover:border-brand-ocean hover:bg-white hover:shadow-md transition duration-200 hover:-translate-y-0.5"
+                className="sa-3d-btn sa-3d-light flex-shrink-0 flex items-center space-x-2 px-5 py-2.5 text-xs"
               >
-                <cat.icon className="w-4 h-4 shrink-0" aria-hidden="true" />
+                <cat.icon className="w-4 h-4 shrink-0 text-brand-ocean" aria-hidden="true" />
                 <span>{cat.name}</span>
               </Link>
             );

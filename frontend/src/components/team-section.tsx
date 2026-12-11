@@ -42,7 +42,7 @@ function initials(name: string) {
 function Socials({ m }: { m: TeamMember }) {
   if (!m.instagram_url && !m.linkedin_url) return null;
   const cls =
-    "inline-flex h-8 w-8 items-center justify-center rounded-full border border-slate-200 text-slate-600 transition hover:bg-brand-navy hover:text-white active:scale-95";
+    "sa-3d-btn sa-3d-light inline-flex h-9 w-9 items-center justify-center";
   return (
     <div className="flex gap-2">
       {m.instagram_url && (
@@ -78,7 +78,7 @@ function LeadCard({ m }: { m: TeamMember }) {
     <article
       data-team-card
       onPointerMove={trackSpotlight}
-      className="group relative grid overflow-hidden rounded-[28px] bg-white p-2 text-brand-navy shadow-[0_30px_60px_-30px_rgba(2,20,40,0.7)] transition-transform duration-300 hover:-translate-y-0.5 sm:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]"
+      className="group relative grid overflow-hidden sa-3d-card !rounded-[28px] p-2 text-brand-navy sm:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]"
     >
       <span aria-hidden="true" className={SPOTLIGHT} />
       <div className="relative aspect-[4/5] overflow-hidden rounded-[22px] bg-brand-light sm:aspect-auto sm:min-h-[26rem]">
@@ -100,7 +100,7 @@ function LeadCard({ m }: { m: TeamMember }) {
                 aria-expanded={open}
                 aria-controls={`${id}-bio`}
                 onClick={() => setOpen((o) => !o)}
-                className="mt-2 inline-flex min-h-11 items-center gap-1.5 text-sm font-bold text-brand-ocean transition hover:text-brand-navy"
+                className="sa-3d-btn sa-3d-light mt-2 inline-flex min-h-11 items-center gap-1.5 px-4 text-xs"
               >
                 {open ? "Show less" : "Read more"}
                 <ChevronDown className={cn("h-4 w-4 transition-transform duration-300", open && "rotate-180")} aria-hidden="true" />
@@ -114,7 +114,7 @@ function LeadCard({ m }: { m: TeamMember }) {
               <MapPin className="h-3.5 w-3.5 text-brand-ocean" aria-hidden="true" /> {cityName(m.city)}
             </span>
           )}
-          {m.experience && <span className="rounded-full bg-brand-light px-2.5 py-1 font-semibold text-brand-navy">{m.experience}</span>}
+          {m.experience && <span className="sa-3d-badge border-[#c2d7e8] bg-gradient-to-b from-white to-[#e7f2fa] px-2.5 py-1 font-semibold text-brand-navy">{m.experience}</span>}
           <Socials m={m} />
         </div>
       </div>
@@ -129,7 +129,7 @@ function CrewCard({ m }: { m: TeamMember }) {
     <article
       data-team-card
       onPointerMove={trackSpotlight}
-      className="group relative flex flex-col rounded-3xl bg-white p-1.5 shadow-[0_20px_40px_-24px_rgba(2,20,40,0.7)] transition-[transform,box-shadow] duration-300 hover:-translate-y-0.5 hover:shadow-[0_28px_50px_-24px_rgba(2,20,40,0.8)] sm:p-2"
+      className="group relative flex flex-col sa-3d-card p-1.5 sm:p-2"
     >
       <span aria-hidden="true" className={SPOTLIGHT} />
       <div className="relative aspect-[4/5] overflow-hidden rounded-[20px] bg-brand-light">
@@ -156,7 +156,7 @@ function CrewCard({ m }: { m: TeamMember }) {
               <a
                 href={`tel:${phone.tel}`}
                 aria-label={`Call ${m.name} on ${phone.display}`}
-                className="inline-flex min-h-11 items-center gap-1.5 whitespace-nowrap rounded-full bg-brand-navy px-3 text-xs font-bold text-white transition hover:bg-brand-ocean active:scale-[0.97] sm:px-4 sm:text-sm"
+                className="sa-3d-btn sa-3d-navy inline-flex min-h-11 items-center gap-1.5 whitespace-nowrap px-3 text-xs sm:px-4 sm:text-sm"
               >
                 <Phone className="h-4 w-4" aria-hidden="true" /> {phone.display}
               </a>
@@ -298,7 +298,7 @@ export default function TeamSection({ members }: { members: TeamMember[] }) {
         <div data-team-head className="mb-10 grid gap-4 sm:mb-14 lg:grid-cols-12 lg:items-end">
           <div className="lg:col-span-7">
             <p className="text-[11px] font-extrabold uppercase tracking-[0.18em] text-brand-sky">Meet the team</p>
-            <h2 id="team-heading" className="mt-2 font-display text-3xl font-black uppercase tracking-tight text-white sm:text-5xl">
+            <h2 id="team-heading" className="sa-3d-title-dark mt-2 font-display text-3xl font-black uppercase tracking-tight text-white sm:text-5xl">
               {heading.map((w, i) => (
                 <span key={i} className={cn("inline-block overflow-hidden pb-1", w.small ? "align-middle" : "align-bottom")}>
                   <span data-team-word className="inline-block">

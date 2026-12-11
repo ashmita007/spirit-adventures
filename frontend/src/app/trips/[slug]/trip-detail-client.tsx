@@ -132,7 +132,7 @@ export default function TripDetailClient({ trip, similar = [], reviews = [] }: T
   const whatsappHref = whatsappUrl(tripMessage(trip));
 
   return (
-    <div className="min-h-dvh bg-white">
+    <div className="min-h-dvh bg-[#eef5fb]">
       {/* 1. Full-Width Cinematic Header Banner */}
       <div
         data-trip-hero={trip.slug}
@@ -168,7 +168,7 @@ export default function TripDetailClient({ trip, similar = [], reviews = [] }: T
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between">
             <Link
               href="/trips"
-              className="inline-flex items-center space-x-2 px-4 py-2 rounded-full bg-black/40 hover:bg-black/60 backdrop-blur-md text-white text-sm font-semibold transition"
+              className="sa-3d-btn sa-3d-glass inline-flex items-center space-x-2 px-4 py-2 text-sm"
             >
               <ArrowLeft className="w-4 h-4" />
               <span className="whitespace-nowrap">All trips</span>
@@ -177,7 +177,7 @@ export default function TripDetailClient({ trip, similar = [], reviews = [] }: T
             <div className="flex items-center space-x-2">
               <button
                 onClick={() => setLightboxIndex(0)}
-                className="inline-flex items-center space-x-2 px-4 py-2 rounded-full bg-white/20 hover:bg-white/30 backdrop-blur-md text-white text-sm font-semibold transition cursor-pointer"
+                className="sa-3d-btn sa-3d-glass inline-flex items-center space-x-2 px-4 py-2 text-sm"
               >
                 <span>Photos ({images.length})</span>
               </button>
@@ -189,23 +189,23 @@ export default function TripDetailClient({ trip, similar = [], reviews = [] }: T
         <div className="absolute bottom-8 left-0 right-0 z-20">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-white">
             <div className="flex flex-wrap items-center gap-2 mb-3">
-              <span className="px-3 py-1 rounded-full bg-brand-ocean text-white text-[11px] font-bold">
+              <span className="sa-3d-badge border-[#064a78] bg-gradient-to-b from-[#148ad4] to-[#0A6FAE] px-3 py-1 text-white text-[11px] font-bold">
                 {trip.destination_name || trip.destination?.name || "Himalayas"}
               </span>
               {trip.category_name && (
-                <span className="px-3 py-1 rounded-full bg-white/20 backdrop-blur-md text-white text-[11px] font-bold">
+                <span className="sa-3d-badge border-white/25 bg-brand-navy/85 px-3 py-1 text-white text-[11px] font-bold">
                   {trip.category_name}
                 </span>
               )}
               {hasRating && (
-                <div className="flex items-center space-x-1 px-3 py-1 rounded-full bg-black/40 backdrop-blur-md text-amber-400 text-xs font-bold">
-                  <Star className="w-3.5 h-3.5 fill-amber-400" aria-hidden="true" />
+                <div className="sa-3d-badge border-amber-400/50 bg-brand-navy/85 flex items-center space-x-1 px-3 py-1 text-amber-300 text-xs font-bold">
+                  <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-400" aria-hidden="true" />
                   <span>{trip.rating} ({trip.reviews_count} {trip.reviews_count === 1 ? "review" : "reviews"})</span>
                 </div>
               )}
             </div>
 
-            <h1 data-anim="heading" className="[perspective:800px] font-display font-bold text-3xl sm:text-5xl lg:text-6xl tracking-tight leading-[1.1] max-w-4xl text-balance drop-shadow-[0_2px_12px_rgba(0,0,0,0.35)]">
+            <h1 data-anim="heading" className="sa-3d-title-dark [perspective:800px] font-display font-bold text-3xl sm:text-5xl lg:text-6xl tracking-tight leading-[1.1] max-w-4xl text-balance">
               {smartCase(trip.title)}
             </h1>
           </div>
@@ -238,10 +238,10 @@ export default function TripDetailClient({ trip, similar = [], reviews = [] }: T
       {/* Jump to a section */}
       <nav aria-label="On this page" className="border-b border-slate-200 bg-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <ul className="flex gap-1 overflow-x-auto py-2 -mx-1 text-sm font-semibold text-slate-600 [scrollbar-width:none]">
+          <ul className="flex gap-2 overflow-x-auto py-3 -mx-1 text-sm font-semibold [scrollbar-width:none]">
             {sectionLinks.map((s) => (
               <li key={s.id}>
-                <a href={`#${s.id}`} className="block whitespace-nowrap rounded-full px-3.5 py-2 hover:bg-slate-100 hover:text-brand-navy transition">
+                <a href={`#${s.id}`} className="sa-3d-btn sa-3d-light block whitespace-nowrap px-4 py-1.5 text-xs">
                   {s.label}
                 </a>
               </li>
@@ -274,7 +274,7 @@ export default function TripDetailClient({ trip, similar = [], reviews = [] }: T
 
               {/* Pickup & Drop Details: only shown when the trip has real points */}
               {(pickup || drop) && (
-                <dl data-anim="fade-up" className="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-6 p-5 rounded-2xl bg-brand-light border border-slate-100">
+                <dl data-anim="fade-up" className="sa-3d-card grid grid-cols-1 sm:grid-cols-2 gap-4 mt-6 p-5">
                   {pickup && (
                     <div>
                       <dt className="text-xs font-semibold text-slate-500">Pickup point</dt>
@@ -313,7 +313,7 @@ export default function TripDetailClient({ trip, similar = [], reviews = [] }: T
                 <h2 data-anim="heading" className="[perspective:800px] font-display font-bold text-2xl sm:text-[1.7rem] tracking-tight text-brand-navy">What the price covers</h2>
                 <div data-anim="stagger" className="grid grid-cols-1 md:grid-cols-2 gap-5">
                   {inclusions.length > 0 && (
-                    <div className="rounded-2xl p-5 sm:p-6 border border-emerald-200 bg-emerald-50/50">
+                    <div className="sa-3d-card !border-emerald-200 !bg-gradient-to-b !from-emerald-50/70 !to-white p-5 sm:p-6">
                       <h3 className="font-display font-bold text-lg text-emerald-900 mb-4">Included</h3>
                       <ul className="space-y-3 text-[15px] leading-6 text-slate-800">
                         {inclusions.map((inc, i) => (
@@ -326,7 +326,7 @@ export default function TripDetailClient({ trip, similar = [], reviews = [] }: T
                     </div>
                   )}
                   {exclusions.length > 0 && (
-                    <div className="rounded-2xl p-5 sm:p-6 border border-slate-200 bg-slate-50">
+                    <div className="sa-3d-card p-5 sm:p-6">
                       <h3 className="font-display font-bold text-lg text-slate-800 mb-4">Not included</h3>
                       <ul className="space-y-3 text-[15px] leading-6 text-slate-700">
                         {exclusions.map((exc, i) => (
@@ -368,8 +368,8 @@ export default function TripDetailClient({ trip, similar = [], reviews = [] }: T
                 </h2>
                 <div data-anim="stagger" className="space-y-3">
                   {faqs.map((faq, i) => (
-                    <details key={faq.id} open={i === 0} className="group border border-slate-200 rounded-2xl overflow-hidden">
-                      <summary className="list-none [&::-webkit-details-marker]:hidden cursor-pointer w-full flex items-center justify-between gap-3 p-4 sm:p-5 text-left font-semibold text-brand-navy bg-white hover:bg-slate-50 transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-ocean">
+                    <details key={faq.id} open={i === 0} className="group sa-3d-card !rounded-2xl overflow-hidden">
+                      <summary className="list-none [&::-webkit-details-marker]:hidden cursor-pointer w-full flex items-center justify-between gap-3 p-4 sm:p-5 text-left font-semibold text-brand-navy hover:bg-sky-50/50 transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-ocean">
                         <h3 className="text-[15px] sm:text-base font-semibold leading-snug">{faq.question}</h3>
                         <ChevronDown aria-hidden="true" className="w-4 h-4 shrink-0 text-slate-400 transition-transform group-open:rotate-180" />
                       </summary>
@@ -383,7 +383,7 @@ export default function TripDetailClient({ trip, similar = [], reviews = [] }: T
 
           {/* Right Column: Sticky Booking & Enquiry Box */}
           <div className="lg:col-span-1">
-            <div className="sticky top-28 bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-xl space-y-6">
+            <div className="sticky top-28 sa-3d-card p-6 sm:p-8 space-y-6">
               <div>
                 <span className="text-sm font-medium text-slate-500 block">From</span>
                 <div className="flex items-baseline space-x-2 mt-1">
@@ -402,7 +402,7 @@ export default function TripDetailClient({ trip, similar = [], reviews = [] }: T
               <div className="space-y-3 pt-2">
                 <button
                   onClick={() => setEnquiryOpen(true)}
-                  className="w-full py-4 px-6 rounded-2xl bg-brand-ocean hover:bg-brand-ocean-light text-white font-bold text-base transition duration-300 shadow-lg shadow-brand-ocean/20 hover:-translate-y-0.5 hover:shadow-xl active:translate-y-0 active:scale-[0.98]"
+                  className="sa-3d-btn sa-3d-primary w-full py-4 px-6 text-base"
                 >
                   Book this trip
                 </button>
@@ -411,7 +411,7 @@ export default function TripDetailClient({ trip, similar = [], reviews = [] }: T
                   href={whatsappHref}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="w-full flex items-center justify-center space-x-2 py-3.5 px-6 rounded-2xl border border-emerald-600 text-emerald-700 hover:bg-emerald-50 hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.98] font-semibold text-sm transition"
+                  className="sa-3d-btn sa-3d-wa w-full flex items-center justify-center space-x-2 py-3.5 px-6 text-sm"
                 >
                   <MessageCircle className="w-4 h-4" />
                   <span className="whitespace-nowrap">Chat on WhatsApp</span>
@@ -464,7 +464,7 @@ export default function TripDetailClient({ trip, similar = [], reviews = [] }: T
             </div>
             <div data-anim="stagger" className="grid grid-cols-1 md:grid-cols-3 gap-5">
               {reviews.map((r) => (
-                <figure key={r.id} className="flex flex-col justify-between rounded-3xl border border-white/10 bg-white/[0.06] p-6">
+                <figure key={r.id} className="sa-3d-card-dark flex flex-col justify-between p-6">
                   <div>
                     <div className="flex gap-0.5 text-amber-400 mb-4" aria-label={`${r.rating} out of 5`}>
                       {Array.from({ length: r.rating }).map((_, i) => (
@@ -500,7 +500,7 @@ export default function TripDetailClient({ trip, similar = [], reviews = [] }: T
                 Similar adventures
               </h2>
             </div>
-            <Link href="/trips" className="hidden sm:inline-flex items-center gap-1 text-sm font-bold text-brand-ocean hover:text-brand-navy transition">
+            <Link href="/trips" className="sa-3d-btn sa-3d-light hidden sm:inline-flex items-center gap-1.5 px-5 py-2.5 text-sm">
               View all trips
             </Link>
           </div>
@@ -520,7 +520,7 @@ export default function TripDetailClient({ trip, similar = [], reviews = [] }: T
           pastHero ? "translate-y-0" : "translate-y-[130%]"
         )}
       >
-        <div className="pointer-events-auto max-w-md mx-auto flex items-center justify-between gap-3 rounded-2xl bg-brand-navy/95 backdrop-blur-xl border border-white/10 shadow-2xl shadow-brand-navy/40 pl-4 pr-2 py-2">
+        <div className="sa-3d-card-dark !rounded-[22px] pointer-events-auto max-w-md mx-auto flex items-center justify-between gap-2.5 pl-4 pr-2.5 py-2.5">
           <div className="min-w-0">
             <div className="flex items-baseline gap-1.5">
               <span className="font-display font-black text-lg tabular-nums text-white">
@@ -539,13 +539,13 @@ export default function TripDetailClient({ trip, similar = [], reviews = [] }: T
               target="_blank"
               rel="noopener noreferrer"
               aria-label="Ask on WhatsApp"
-              className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#25D366] text-white active:scale-95 transition"
+              className="sa-3d-btn sa-3d-wa flex h-11 w-11 items-center justify-center"
             >
               <MessageCircle className="w-5 h-5" />
             </a>
             <button
               onClick={() => setEnquiryOpen(true)}
-              className="h-11 px-5 whitespace-nowrap rounded-xl bg-brand-ocean text-white font-bold text-sm shadow-lg shadow-brand-ocean/30 active:scale-95 transition"
+              className="sa-3d-btn sa-3d-gold h-11 px-5 whitespace-nowrap text-sm"
             >
               Book now
             </button>

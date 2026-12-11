@@ -25,7 +25,7 @@ function ReelCard({ img, onOpen }: { img: GalleryImage; onOpen: () => void }) {
         type="button"
         onClick={onOpen}
         aria-label={`Open photo: ${img.title}`}
-        className="group relative block aspect-[4/5] w-40 overflow-hidden rounded-2xl bg-slate-800 ring-1 ring-white/10 transition-[transform,box-shadow] duration-300 hover:-translate-y-0.5 hover:ring-brand-sky/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-sky sm:w-56 lg:w-64"
+        className="group relative block aspect-[4/5] w-40 overflow-hidden sa-3d-card-dark sa-3d-card-interactive !rounded-2xl sm:w-56 lg:w-64"
       >
         <Image
           src={img.image_url}
@@ -170,7 +170,7 @@ export default function GalleryPreview({ images }: { images: GalleryImage[] }) {
 
   const reel = (list: GalleryImage[], dir: "left" | "right", label: string) => (
     <div
-      className="overflow-hidden py-2 motion-reduce:overflow-x-auto motion-reduce:[scrollbar-width:none] [mask-image:linear-gradient(90deg,transparent,#000_6%,#000_94%,transparent)]"
+      className="overflow-hidden py-3 motion-reduce:overflow-x-auto motion-reduce:[scrollbar-width:none] [mask-image:linear-gradient(90deg,transparent,#000_6%,#000_94%,transparent)]"
       aria-label={label}
     >
       <ul data-reel={dir} className="flex w-max will-change-transform">
@@ -195,21 +195,21 @@ export default function GalleryPreview({ images }: { images: GalleryImage[] }) {
               <h2
                 id="moments-title"
                 data-anim="heading"
-                className="[perspective:800px] mt-1 font-display text-3xl font-black uppercase tracking-tight sm:text-5xl"
+                className="sa-3d-title-dark [perspective:800px] mt-1 font-display text-3xl font-black uppercase tracking-tight sm:text-5xl"
               >
                 Moments <Small>from the</Small> wild
               </h2>
             </div>
             <Link
               href="/gallery"
-              className="group inline-flex min-h-11 items-center gap-2 self-start rounded-full border border-white/20 bg-white/10 px-5 text-xs font-bold uppercase tracking-wide transition hover:-translate-y-0.5 hover:bg-white/20 active:translate-y-0 active:scale-[0.98] md:self-auto"
+              className="sa-3d-btn sa-3d-glass group inline-flex min-h-11 items-center gap-2 self-start px-5 text-xs font-bold uppercase tracking-wide md:self-auto"
             >
               View full gallery <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
             </Link>
           </div>
 
           {current && (
-            <div data-showcase className="relative aspect-[4/5] w-full overflow-hidden rounded-3xl bg-slate-950 sm:aspect-[16/9] lg:aspect-[21/9]">
+            <div data-showcase className="sa-3d-card-dark relative aspect-[4/5] w-full overflow-hidden !rounded-3xl sm:aspect-[16/9] lg:aspect-[21/9]">
               <AnimatePresence initial={false}>
                 <motion.div
                   key={current.image_url}
@@ -229,7 +229,7 @@ export default function GalleryPreview({ images }: { images: GalleryImage[] }) {
                   type="button"
                   onClick={() => setIsPlaying((p) => !p)}
                   aria-label={isPlaying ? "Pause slideshow" : "Play slideshow"}
-                  className="grid h-11 w-11 place-items-center rounded-full border border-white/20 bg-black/50 transition hover:bg-black/80 active:scale-90"
+                  className="sa-3d-btn sa-3d-glass grid h-11 w-11 place-items-center"
                 >
                   {isPlaying ? <Pause className="h-4 w-4" aria-hidden="true" /> : <Play className="h-4 w-4 fill-white" aria-hidden="true" />}
                 </button>
@@ -237,7 +237,7 @@ export default function GalleryPreview({ images }: { images: GalleryImage[] }) {
                   type="button"
                   onClick={() => open(current)}
                   aria-label="View photo full screen"
-                  className="grid h-11 w-11 place-items-center rounded-full border border-white/20 bg-white/15 transition hover:bg-white/30 active:scale-90"
+                  className="sa-3d-btn sa-3d-glass grid h-11 w-11 place-items-center"
                 >
                   <Maximize2 className="h-4 w-4" aria-hidden="true" />
                 </button>
@@ -262,7 +262,7 @@ export default function GalleryPreview({ images }: { images: GalleryImage[] }) {
                     {current.trip_slug && (
                       <Link
                         href={`/trips/${current.trip_slug}`}
-                        className="mt-3 inline-flex min-h-11 items-center gap-1.5 rounded-full bg-white px-4 text-sm font-bold text-brand-navy transition hover:bg-brand-sky active:scale-[0.97]"
+                        className="sa-3d-btn sa-3d-sky mt-3 inline-flex min-h-11 items-center gap-1.5 px-5 text-sm"
                       >
                         View this trip <ArrowRight className="h-4 w-4" aria-hidden="true" />
                       </Link>
@@ -278,7 +278,7 @@ export default function GalleryPreview({ images }: { images: GalleryImage[] }) {
                       type="button"
                       onClick={() => setActiveIndex((i) => (i - 1 + showcase.length) % showcase.length)}
                       aria-label="Previous photo"
-                      className="grid h-11 w-11 place-items-center rounded-full border border-white/20 bg-white/10 transition hover:bg-white/20 active:scale-90"
+                      className="sa-3d-btn sa-3d-glass grid h-11 w-11 place-items-center"
                     >
                       <ChevronLeft className="h-4 w-4" aria-hidden="true" />
                     </button>
@@ -286,7 +286,7 @@ export default function GalleryPreview({ images }: { images: GalleryImage[] }) {
                       type="button"
                       onClick={() => setActiveIndex((i) => (i + 1) % showcase.length)}
                       aria-label="Next photo"
-                      className="grid h-11 w-11 place-items-center rounded-full border border-white/20 bg-white/10 transition hover:bg-white/20 active:scale-90"
+                      className="sa-3d-btn sa-3d-glass grid h-11 w-11 place-items-center"
                     >
                       <ChevronRight className="h-4 w-4" aria-hidden="true" />
                     </button>

@@ -28,7 +28,7 @@ function FeaturedTrip({ trip }: { trip: Trip }) {
   return (
     <Link
       href={`/trips/${trip.slug}`}
-      className="group grid overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-[0_24px_60px_-40px_rgba(6,43,73,0.55)] transition-[transform,box-shadow] duration-300 hover:-translate-y-0.5 hover:shadow-[0_30px_70px_-36px_rgba(6,43,73,0.6)] active:translate-y-0 lg:grid-cols-12"
+      className="group grid overflow-hidden sa-3d-card sa-3d-card-interactive lg:grid-cols-12"
     >
       <div className="relative aspect-[4/3] overflow-hidden bg-slate-100 sm:aspect-[16/9] lg:col-span-7 lg:aspect-auto lg:min-h-[26rem]">
         <Image
@@ -40,7 +40,7 @@ function FeaturedTrip({ trip }: { trip: Trip }) {
           className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03]"
         />
         {trip.is_bestseller && (
-          <span className="absolute left-4 top-4 rounded-full bg-white px-3 py-1 text-[11px] font-bold uppercase tracking-wide text-brand-navy shadow-sm">
+          <span className="sa-3d-badge border-[#b45309] bg-gradient-to-b from-[#fde047] to-[#f59e0b] absolute left-4 top-4 px-3 py-1 text-[11px] font-black uppercase tracking-wide text-brand-navy">
             Bestseller
           </span>
         )}
@@ -56,18 +56,18 @@ function FeaturedTrip({ trip }: { trip: Trip }) {
         </h3>
         <p className="mt-3 line-clamp-3 text-[15px] leading-6 text-slate-600">{trip.short_description}</p>
         <dl className="mt-5 flex flex-wrap gap-2 text-xs">
-          <div className="inline-flex items-center gap-1.5 rounded-full bg-slate-50 px-3 py-1.5 ring-1 ring-inset ring-slate-200">
+          <div className="sa-3d-badge border-[#c6daea] bg-gradient-to-b from-white to-[#edf6fc] inline-flex items-center gap-1.5 px-3 py-1.5">
             <CalendarDays className="h-3.5 w-3.5 text-brand-ocean" aria-hidden="true" />
             <dt className="sr-only">Duration</dt>
-            <dd className="font-semibold text-slate-800">{trip.duration_label || `${trip.duration_days}D ${trip.duration_nights}N`}</dd>
+            <dd className="font-semibold text-brand-navy">{trip.duration_label || `${trip.duration_days}D ${trip.duration_nights}N`}</dd>
           </div>
-          <div className="inline-flex items-center gap-1.5 rounded-full bg-slate-50 px-3 py-1.5 ring-1 ring-inset ring-slate-200">
+          <div className="sa-3d-badge border-[#c6daea] bg-gradient-to-b from-white to-[#edf6fc] inline-flex items-center gap-1.5 px-3 py-1.5">
             <Mountain className="h-3.5 w-3.5 text-brand-ocean" aria-hidden="true" />
             <dt className="sr-only">Difficulty</dt>
-            <dd className="font-semibold text-slate-800">{DIFFICULTY[trip.difficulty]}</dd>
+            <dd className="font-semibold text-brand-navy">{DIFFICULTY[trip.difficulty]}</dd>
           </div>
         </dl>
-        <div className="mt-6 flex items-end justify-between gap-4 border-t border-slate-100 pt-5 lg:mt-auto">
+        <div className="mt-6 flex items-end justify-between gap-4 border-t border-slate-200/70 pt-5 lg:mt-auto">
           <div>
             <p className="text-xs text-slate-500">From</p>
             <p className="font-display text-3xl font-black tracking-tight text-brand-navy">
@@ -76,7 +76,7 @@ function FeaturedTrip({ trip }: { trip: Trip }) {
             </p>
             <p className="text-xs text-slate-500">per person</p>
           </div>
-          <span className="inline-flex min-h-11 items-center gap-2 rounded-full bg-brand-navy px-5 text-sm font-bold text-white transition-colors group-hover:bg-brand-ocean">
+          <span className="sa-3d-btn sa-3d-primary inline-flex min-h-11 items-center gap-2 px-5 text-sm">
             View trip <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
           </span>
         </div>
@@ -115,7 +115,7 @@ export default function HomePackages({ trips, total }: { trips: Trip[]; total: n
 
   return (
     <MotionConfig reducedMotion="user">
-      <section aria-labelledby={`${uid}-title`} className="relative bg-white py-12 sm:py-24">
+      <section aria-labelledby={`${uid}-title`} className="relative bg-[#eef5fb] py-12 sm:py-24">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="mb-6 flex flex-col gap-5 sm:mb-10 lg:flex-row lg:items-end lg:justify-between">
             <div>
@@ -123,15 +123,15 @@ export default function HomePackages({ trips, total }: { trips: Trip[]; total: n
               <h2
                 id={`${uid}-title`}
                 data-anim="heading"
-                className="[perspective:800px] mt-1 font-display text-3xl font-black uppercase tracking-tight text-brand-navy sm:text-5xl"
+                className="sa-3d-title-light [perspective:800px] mt-1 font-display text-3xl font-black uppercase tracking-tight text-brand-navy sm:text-5xl"
               >
                 Pick <Small>your next</Small> trip
               </h2>
             </div>
 
             {tabs.length > 0 && (
-              <div className="-mx-4 overflow-x-auto px-4 [scrollbar-width:none] sm:mx-0 sm:px-0 [&::-webkit-scrollbar]:hidden">
-                <div role="tablist" aria-label="Filter packages" className="inline-flex gap-1 rounded-full border border-slate-200 bg-slate-50 p-1">
+              <div className="-mx-4 overflow-x-auto px-4 py-2 [scrollbar-width:none] sm:mx-0 sm:px-0 [&::-webkit-scrollbar]:hidden">
+                <div role="tablist" aria-label="Filter packages" className="sa-3d-tray inline-flex gap-1.5 rounded-full p-1.5">
                   {tabs.map((t) => {
                     const active = t === tab;
                     return (
@@ -143,14 +143,14 @@ export default function HomePackages({ trips, total }: { trips: Trip[]; total: n
                         onClick={() => setTab(t)}
                         className={cn(
                           "relative min-h-11 whitespace-nowrap rounded-full px-4 text-sm font-bold transition-colors active:scale-[0.97]",
-                          active ? "text-white" : "text-slate-600 hover:text-brand-navy"
+                          active ? "text-[#ffd60a]" : "text-brand-navy/80 hover:text-brand-navy"
                         )}
                       >
                         {active && (
                           <motion.span
                             layoutId={`${uid}-pill`}
                             aria-hidden="true"
-                            className="absolute inset-0 rounded-full bg-brand-navy shadow-[inset_0_1px_0_rgba(255,255,255,0.15)]"
+                            className="sa-3d-active-pill absolute inset-0 rounded-full"
                             transition={{ type: "spring", stiffness: 420, damping: 34 }}
                           />
                         )}
@@ -182,7 +182,7 @@ export default function HomePackages({ trips, total }: { trips: Trip[]; total: n
               <motion.ul
                 layout
                 data-anim="stagger"
-                className="-mx-4 mt-4 flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-px-4 px-4 pb-3 [scrollbar-width:none] sm:mx-0 sm:mt-6 sm:grid sm:grid-cols-2 sm:gap-6 sm:overflow-visible sm:px-0 sm:pb-0 lg:grid-cols-3 [&::-webkit-scrollbar]:hidden"
+                className="-mx-4 mt-4 flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-px-4 px-4 pt-2 pb-5 [scrollbar-width:none] sm:mx-0 sm:mt-6 sm:grid sm:grid-cols-2 sm:gap-6 sm:overflow-visible sm:px-0 sm:pt-0 sm:pb-2 lg:grid-cols-3 [&::-webkit-scrollbar]:hidden"
               >
                 <AnimatePresence mode="popLayout" initial={false}>
                   {grid.map((trip) => (
@@ -207,7 +207,7 @@ export default function HomePackages({ trips, total }: { trips: Trip[]; total: n
             <span className="text-xs font-semibold text-slate-500 sm:hidden">Swipe for more</span>
             <Link
               href={tabSlug ? `/trips?category=${encodeURIComponent(tabSlug)}` : "/trips"}
-              className="inline-flex min-h-11 items-center gap-2 rounded-full bg-brand-navy px-6 text-sm font-bold text-white transition hover:-translate-y-0.5 hover:bg-brand-ocean active:translate-y-0 active:scale-[0.98]"
+              className="sa-3d-btn sa-3d-navy inline-flex min-h-11 items-center gap-2 px-7 text-sm"
             >
               {tabSlug ? `See all ${tab} trips` : `See all ${total} trips`} <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </Link>

@@ -26,7 +26,7 @@ const SPECIALTIES = [
 export default async function AboutPage() {
   const team = await getTeam();
   return (
-    <div className="min-h-dvh bg-white pb-20">
+    <div className="min-h-dvh bg-[#eef5fb] pb-20">
       <PageHero
         eyebrow="Established 2022 • Hyderabad • Bengaluru • Chennai"
         title="Discover the Spirit of Adventure"
@@ -34,12 +34,13 @@ export default async function AboutPage() {
         image="https://images.unsplash.com/photo-1581793745862-99fde7fa73d2?auto=format&fit=crop&w=1600&q=80"
         crumbs={[{ label: "About" }]}
         align="center"
+        edge="text-[#eef5fb]"
       />
 
       {/* Story Section */}
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-20">
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-12 items-center">
-          <div data-anim="clip" className="relative aspect-[4/3] sm:aspect-[4/5] rounded-3xl overflow-hidden shadow-2xl border border-slate-200">
+          <div data-anim="clip" className="sa-3d-card relative aspect-[4/3] sm:aspect-[4/5] overflow-hidden">
             <Image
               src="https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=1200&q=80"
               alt="Spirit Adventures Team & Mountain Expeditions"
@@ -105,8 +106,8 @@ export default async function AboutPage() {
 
           <div data-anim="stagger" className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
             {SPECIALTIES.map((spec, i) => (
-              <div key={i} className="p-6 rounded-2xl bg-brand-light border border-slate-200/60 shadow-xs hover:shadow-md hover:-translate-y-0.5 transition duration-300">
-                <span className="w-8 h-8 rounded-full bg-brand-ocean/10 text-brand-ocean flex items-center justify-center font-bold text-xs mb-4">
+              <div key={i} className="sa-3d-card p-6">
+                <span className="sa-3d-icon w-9 h-9 text-brand-ocean flex items-center justify-center font-bold text-xs mb-4">
                   0{i + 1}
                 </span>
                 <h3 className="font-display font-bold text-lg text-brand-navy uppercase tracking-wide mb-2">
@@ -138,14 +139,14 @@ export default async function AboutPage() {
         <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
           <Link
             href="/trips"
-            className="w-full sm:w-auto inline-flex items-center justify-center space-x-2 px-8 py-4 rounded-full bg-brand-navy hover:bg-brand-ocean text-white font-bold text-xs uppercase tracking-wide transition shadow-lg active:scale-[0.97]"
+            className="sa-3d-btn sa-3d-navy w-full sm:w-auto inline-flex items-center justify-center space-x-2 px-8 py-4 text-xs uppercase tracking-wide"
           >
             <span className="whitespace-nowrap">Explore all adventures</span>
             <ArrowRight className="w-4 h-4" />
           </Link>
           <Link
             href="/contact"
-            className="w-full sm:w-auto inline-flex items-center justify-center space-x-2 px-8 py-4 rounded-full bg-white hover:bg-slate-50 border border-slate-200 text-brand-navy font-bold text-xs uppercase tracking-wide transition shadow-xs active:scale-[0.97]"
+            className="sa-3d-btn sa-3d-light w-full sm:w-auto inline-flex items-center justify-center space-x-2 px-8 py-4 text-xs uppercase tracking-wide"
           >
             <span>Talk to a Trip Captain</span>
           </Link>

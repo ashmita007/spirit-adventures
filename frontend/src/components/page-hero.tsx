@@ -59,7 +59,7 @@ export default function PageHero({
 
         <span
           data-anim="fade-up"
-          className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3.5 py-1.5 text-[11px] font-bold text-sky-200"
+          className="sa-3d-badge inline-flex items-center gap-2 border-sky-300/40 bg-gradient-to-b from-[#0d4570] to-[#062B49] px-4 py-1.5 text-[11px] font-bold text-sky-200"
         >
           <span className="h-1.5 w-1.5 rounded-full bg-brand-sky" aria-hidden />
           {eyebrow}
@@ -67,7 +67,7 @@ export default function PageHero({
 
         <h1
           data-anim="heading"
-          className={`[perspective:800px] mt-4 font-display font-black uppercase tracking-tight leading-[0.95] text-[2.4rem] sm:text-6xl lg:text-7xl ${
+          className={`sa-3d-title-dark [perspective:800px] mt-4 font-display font-black uppercase tracking-tight leading-[0.98] text-[2.4rem] sm:text-6xl lg:text-7xl ${
             center ? "mx-auto max-w-4xl" : "max-w-4xl"
           }`}
         >
