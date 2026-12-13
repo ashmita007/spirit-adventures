@@ -823,6 +823,94 @@ def create_owner_lead(request, payload: CreateLeadIn):
         "message": f"Lead for {lead.full_name} created successfully"
     }
 
+MAX_IMPORT_LEADS = 1000
+_IMPORT_STATUSES = {code for code, _ in Enquiry.STATUS_CHOICES}
+_IMPORT_PRIORITIES = {code for code, _ in Enquiry.PRIORITY_CHOICES}
+_IMPORT_CRM_STATUS = {
+    "CONTACTED": "contacted", "FOLLOW_UP": "contacted", "PAYMENT_PENDING": "contacted",
+    "CONVERTED": "booked", "CLOSED": "lost",
+}
+
+
+def _phone_key(phone):
+    return re.sub(r"\D", "", phone or "")[-10:]
+
+
+class ImportLeadIn(Schema):
+    full_name: str
+    phone: str
+    email: Optional[str] = ""
+    trip_title: Optional[str] = ""
+    travelers_count: Optional[int] = 1
+    status: Optional[str] = "NEW"
+    priority: Optional[str] = "MEDIUM"
+    departure_city: Optional[str] = "Bengaluru"
+
+
+class ImportLeadsIn(Schema):
+    leads: List[ImportLeadIn]
+    note: Optional[str] = "Restored from CSV import"
+
+
+@api.post("/owner/leads/import/", auth=owner_auth, response=ApiResponse, tags=["Owner"])
+def import_owner_leads(request, payload: ImportLeadsIn):
+    """Bring back leads from an exported CSV: skips phones already saved, sends no lead alerts."""
+    import db_autobackup
+    from crm.enquiries.models import Enquiry as CrmEnquiry
+
+    from . import crm
+
+    if len(payload.leads) > MAX_IMPORT_LEADS:
+        return api.create_response(
+            request, {"success": False, "data": None,
+                      "message": f"Import up to {MAX_IMPORT_LEADS} leads at a time."}, status=400)
+    seen = {_phone_key(p) for p in Enquiry.objects.values_list("phone", flat=True)}
+    seen.discard("")
+    trips = {}
+    to_create, skipped, invalid = [], 0, 0
+    note = (payload.note or "").strip()[:200]
+    for row in payload.leads:
+        name, phone = (row.full_name or "").strip(), (row.phone or "").strip()
+        key = _phone_key(phone)
+        if not name or len(key) < 10:
+            invalid += 1
+            continue
+        if key in seen:
+            skipped += 1
+            continue
+        seen.add(key)
+        title = (row.trip_title or "").strip()
+        if title and title not in trips:
+            trips[title] = Trip.objects.filter(title__iexact=title).first()
+        status = (row.status or "NEW").upper()
+        priority = (row.priority or "MEDIUM").upper()
+        to_create.append(Enquiry(
+            full_name=name[:150], phone=phone[:25], email=(row.email or "").strip()[:254],
+            trip=trips.get(title), travelers_count=max(1, row.travelers_count or 1),
+            departure_city=(row.departure_city or "Bengaluru")[:100],
+            status=status if status in _IMPORT_STATUSES else "NEW",
+            priority=priority if priority in _IMPORT_PRIORITIES else "MEDIUM",
+            admin_notes=f"{note}. Status before import: {status}." if note else "",
+            message=f"Imported lead ({title or 'General Consultation'}).",
+        ))
+    # bulk_create sends no post_save, so no lead alert per row; copy each into the CRM ourselves.
+    created = Enquiry.objects.bulk_create(to_create)
+    db_autobackup.mark_changed(Enquiry)
+    synced = sum(1 for lead in created if crm.push_enquiry(lead))
+    # The CRM copy starts as a new lead; carry over how far each lead had already got.
+    for website_status, crm_status in _IMPORT_CRM_STATUS.items():
+        refs = [f"web-{lead.pk}" for lead in created if lead.status == website_status]
+        if refs:
+            CrmEnquiry.objects.filter(external_ref__in=refs).update(status=crm_status)
+    invalidate_public_cache()
+    return {
+        "success": True,
+        "data": {"created": len(created), "skipped_existing": skipped, "invalid": invalid,
+                 "sent_to_crm": synced},
+        "message": f"Imported {len(created)} leads ({skipped} already saved, {invalid} without name/phone).",
+    }
+
+
 @api.post("/owner/enquiries/{enquiry_id}/status/", auth=owner_auth, response=ApiResponse, tags=["Owner"])
 def update_owner_enquiry_status(request, enquiry_id: int, payload: UpdateEnquiryStatusIn):
     enquiry = get_object_or_404(Enquiry, id=enquiry_id)

@@ -78,6 +78,11 @@ def _on_change(sender, **kwargs):
         _wake.set()
 
 
+def mark_changed(model):
+    """For writes that send no model signal (bulk_create, queryset.update)."""
+    _on_change(model)
+
+
 def _on_exit():
     if _dirty_since is not None:
         try:

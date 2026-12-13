@@ -40,7 +40,9 @@ TIMEOUT = 60
 
 
 class BackupError(Exception):
-    pass
+    def __init__(self, message, status=None):
+        super().__init__(message)
+        self.status = status
 
 
 def config():
@@ -80,7 +82,8 @@ def _request(method, path, body=None, accept='application/vnd.github+json', ok=(
     except urllib.error.HTTPError as exc:
         if exc.code == 404:
             return 404, None
-        raise BackupError(f'GitHub {method} {path}: HTTP {exc.code} {exc.read()[:200]!r}') from None
+        raise BackupError(f'GitHub {method} {path}: HTTP {exc.code} {exc.read()[:200]!r}',
+                          status=exc.code) from None
     except urllib.error.URLError as exc:
         raise BackupError(f'GitHub {method} {path}: {exc.reason}') from None
     if status not in ok:
@@ -113,14 +116,32 @@ def _download_db():
     return raw
 
 
+def _init_empty_repo():
+    """The git data API answers 409 on a repository with no commits; give it a first one."""
+    _request('PUT', f'{_repo_path()}/contents/README.md', {
+        'message': 'Initialise backup repository',
+        'content': base64.b64encode(b'Automatic database backups. Do not delete.\n').decode('ascii')})
+    log('backup repository was empty: added README.md so backups can be saved')
+
+
+def _create_blob(content):
+    body = {'content': base64.b64encode(content).decode('ascii'), 'encoding': 'base64'}
+    try:
+        _, blob = _request('POST', f'{_repo_path()}/git/blobs', body)
+    except BackupError as exc:
+        if exc.status != 409:
+            raise
+        _init_empty_repo()
+        _, blob = _request('POST', f'{_repo_path()}/git/blobs', body)
+    return blob['sha']
+
+
 def _upload(gz_bytes, meta):
     """One parentless commit holding the two files; the branch is moved to it."""
     cfg = config()
     blobs = {}
     for name, content in ((DB_FILE, gz_bytes), (META_FILE, json.dumps(meta, indent=1).encode())):
-        _, blob = _request('POST', f'{_repo_path()}/git/blobs', {
-            'content': base64.b64encode(content).decode('ascii'), 'encoding': 'base64'})
-        blobs[name] = blob['sha']
+        blobs[name] = _create_blob(content)
     _, tree = _request('POST', f'{_repo_path()}/git/trees', {'tree': [
         {'path': name, 'mode': '100644', 'type': 'blob', 'sha': sha} for name, sha in blobs.items()]})
     _, commit = _request('POST', f'{_repo_path()}/git/commits', {

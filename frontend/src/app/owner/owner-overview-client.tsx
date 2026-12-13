@@ -1,14 +1,14 @@
 "use client";
 import { ownerFetch } from "@/lib/owner-fetch";
 
-import React, { useState, useMemo } from "react";
+import React, { useState, useMemo, useRef } from "react";
 import Link from "next/link";
 import { 
   Users, Mountain, ArrowRight, ArrowUpRight, Search, 
   MapPin, CheckCircle2, ChevronRight, MessageCircle, Phone,
   UserPlus, X, Filter, DollarSign, TrendingUp, Sparkles,
   ExternalLink, Download, Clock, Flame, Calendar, RefreshCw,
-  Eye, Check, Mail, ShieldCheck, BarChart3, Layers
+  Eye, Check, Mail, ShieldCheck, BarChart3, Layers, Upload
 } from "lucide-react";
 import { OwnerOverviewData, OwnerEnquiry, updateEnquiryStatus } from "@/lib/api";
 import { formatCurrency, cn } from "@/lib/utils";
@@ -194,6 +194,58 @@ export default function OwnerOverviewClient({ initialData }: { initialData: Owne
     showToast("Leads CSV exported successfully!");
   };
 
+  const importInputRef = useRef<HTMLInputElement>(null);
+  const [isImporting, setIsImporting] = useState(false);
+
+  // Reads a CSV saved by "Export CSV" (or the merged backup list) and restores its leads.
+  const handleImportCSV = async (file: File) => {
+    const rows = parseCsv(await file.text());
+    const header = (rows.shift() || []).map(h => h.trim().toLowerCase());
+    const col = (name: string) => header.indexOf(name);
+    const [nameCol, phoneCol] = [col("name"), col("phone")];
+    if (nameCol < 0 || phoneCol < 0) {
+      showToast("This file needs Name and Phone columns.");
+      return;
+    }
+    const cell = (row: string[], name: string) => (col(name) >= 0 ? (row[col(name)] || "").trim() : "");
+    const leads = rows
+      .filter(row => cell(row, "demo_or_test").toLowerCase() !== "yes")
+      .map(row => ({
+        full_name: cell(row, "name"),
+        phone: cell(row, "phone"),
+        email: cell(row, "email"),
+        trip_title: cell(row, "trip"),
+        travelers_count: parseInt(cell(row, "travelers"), 10) || 1,
+        status: cell(row, "status") || "NEW",
+        priority: cell(row, "priority") || "MEDIUM",
+        departure_city: cell(row, "city") || "Bengaluru",
+      }))
+      .filter(lead => lead.full_name && lead.phone);
+    if (!leads.length) {
+      showToast("No leads found in this file.");
+      return;
+    }
+    setIsImporting(true);
+    try {
+      const res = await ownerFetch("/api/v1/owner/leads/import/", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ leads }),
+      });
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok || !json.success) {
+        showToast(json.message || "Import failed. Nothing was changed.");
+        return;
+      }
+      showToast(json.message);
+      window.location.reload();
+    } catch {
+      showToast("Can't reach the server. Nothing was imported.");
+    } finally {
+      setIsImporting(false);
+    }
+  };
+
   // Filtered Leads for Recent Activity
   const filteredLeads = useMemo(() => {
     return (data?.enquiries || []).filter((l) => {
@@ -248,6 +300,27 @@ export default function OwnerOverviewClient({ initialData }: { initialData: Owne
             <Download className="w-4 h-4 text-slate-500" />
             <span>Export CSV</span>
           </button>
+          <button
+            type="button"
+            onClick={() => importInputRef.current?.click()}
+            disabled={isImporting}
+            className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-white hover:bg-slate-50 text-slate-700 text-sm font-semibold transition border border-slate-200 cursor-pointer disabled:opacity-60 disabled:cursor-wait"
+          >
+            <Upload className="w-4 h-4 text-slate-500" />
+            <span>{isImporting ? "Importing…" : "Import CSV"}</span>
+          </button>
+          <input
+            ref={importInputRef}
+            type="file"
+            accept=".csv,text/csv"
+            className="hidden"
+            aria-label="Import leads from a CSV file"
+            onChange={e => {
+              const file = e.target.files?.[0];
+              e.target.value = "";
+              if (file) void handleImportCSV(file);
+            }}
+          />
           <button
             onClick={() => setIsAddLeadOpen(true)}
             className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-brand-ocean hover:bg-brand-navy text-white text-sm font-semibold transition active:scale-[0.98] cursor-pointer"
@@ -808,4 +881,31 @@ export default function OwnerOverviewClient({ initialData }: { initialData: Owne
       )}
     </div>
   );
+}
+
+
+/** Minimal RFC 4180 parser: quoted fields, doubled quotes, commas and newlines inside quotes. */
+function parseCsv(text: string): string[][] {
+  const rows: string[][] = [];
+  let row: string[] = [];
+  let field = "";
+  let quoted = false;
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    if (quoted) {
+      if (ch === '"' && text[i + 1] === '"') { field += '"'; i++; }
+      else if (ch === '"') quoted = false;
+      else field += ch;
+    } else if (ch === '"') quoted = true;
+    else if (ch === ",") { row.push(field); field = ""; }
+    else if (ch === "\n" || ch === "\r") {
+      if (ch === "\r" && text[i + 1] === "\n") i++;
+      row.push(field); field = "";
+      if (row.some(c => c !== "")) rows.push(row);
+      row = [];
+    } else field += ch;
+  }
+  row.push(field);
+  if (row.some(c => c !== "")) rows.push(row);
+  return rows;
 }

@@ -13,8 +13,9 @@ import github_db_backup as gb
 class FakeGitHub:
     """Keeps blobs, commits and one branch in memory, like the GitHub git data API."""
 
-    def __init__(self):
+    def __init__(self, empty=False):
         self.objects, self.ref, self.n = {}, None, 0
+        self.empty, self.readme_added = empty, False
 
     def _id(self, obj):
         self.n += 1
@@ -23,6 +24,12 @@ class FakeGitHub:
         return sha
 
     def __call__(self, method, path, body=None, accept='', ok=(200, 201)):
+        if method == 'PUT' and path.endswith('/contents/README.md'):
+            assert 'branch' not in body
+            self.empty, self.readme_added = False, self.readme_added + 1
+            return 201, {}
+        if method == 'POST' and path.endswith('/git/blobs') and self.empty:
+            raise gb.BackupError('GitHub POST /git/blobs: HTTP 409 Git Repository is empty.', status=409)
         if method == 'POST' and path.endswith('/git/blobs'):
             return 201, {'sha': self._id(base64.b64decode(body['content']))}
         if method == 'POST' and path.endswith('/git/trees'):
@@ -85,6 +92,25 @@ class GitHubDbBackupTests(SimpleTestCase):
         meta = gb.restore(self.db)
         self.assertEqual(meta['build'], 'build1')
         self.assertEqual(read_db(self.db), 'live group made after deploy')
+
+    def test_empty_backup_repository_gets_a_first_commit(self):
+        # GitHub's git data API answers 409 until a repository has one commit.
+        self.gh.empty = True
+        make_db(self.db, 'first enquiry')
+        self.assertTrue(gb.push(self.db))
+        self.assertEqual(self.gh.readme_added, 1)
+        make_db(self.db, 'build copy')
+        os.unlink(self.db + '.backup-state.json')
+        gb.restore(self.db)
+        self.assertEqual(read_db(self.db), 'first enquiry')
+
+    def test_other_upload_errors_are_not_hidden(self):
+        def fail(*args, **kwargs):
+            raise gb.BackupError('GitHub POST /git/blobs: HTTP 401', status=401)
+        with mock.patch.object(gb, '_request', fail):
+            make_db(self.db, 'v1')
+            with self.assertRaises(gb.BackupError):
+                gb.push(self.db)
 
     def test_current_database_is_left_alone(self):
         make_db(self.db, 'v1')
