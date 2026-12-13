@@ -181,9 +181,9 @@ export default function OwnerOverviewClient({ initialData }: { initialData: Owne
   };
 
   const handleExportCSV = () => {
-    const headers = "ID,Name,Phone,Email,Trip,Travelers,Price,TotalValue,Status,Priority,City\n";
+    const headers = "ID,Name,Phone,Email,Trip,Travelers,Price,TotalValue,Status,Priority,City,Date\n";
     const rows = (data?.enquiries || []).map(e => 
-      `${e.id},"${e.full_name}","${e.phone}","${e.email || ""}","${e.trip_title}",${e.travelers_count || 1},${e.trip_price || 0},${(e.trip_price || 0) * (e.travelers_count || 1)},${e.status},${e.priority},"${e.departure_city || ""}"`
+      `${e.id},"${e.full_name}","${e.phone}","${e.email || ""}","${e.trip_title}",${e.travelers_count || 1},${e.trip_price || 0},${(e.trip_price || 0) * (e.travelers_count || 1)},${e.status},${e.priority},"${e.departure_city || ""}","${e.created_iso || ""}"`
     ).join("\n");
     const blob = new Blob([headers + rows], { type: "text/csv" });
     const url = window.URL.createObjectURL(blob);
@@ -219,6 +219,8 @@ export default function OwnerOverviewClient({ initialData }: { initialData: Owne
         status: cell(row, "status") || "NEW",
         priority: cell(row, "priority") || "MEDIUM",
         departure_city: cell(row, "city") || "Bengaluru",
+        // Original enquiry time (ISO, e.g. 2026-11-20T10:15:00+05:30); blank keeps today's date.
+        created_at: isoDate(cell(row, "date")),
       }))
       .filter(lead => lead.full_name && lead.phone);
     if (!leads.length) {
@@ -881,6 +883,14 @@ export default function OwnerOverviewClient({ initialData }: { initialData: Owne
       )}
     </div>
   );
+}
+
+
+/** A CSV date cell as ISO 8601, or undefined when blank or unreadable (the lead keeps today's date). */
+function isoDate(value: string): string | undefined {
+  if (!value) return undefined;
+  const parsed = new Date(value);
+  return Number.isNaN(parsed.getTime()) ? undefined : parsed.toISOString();
 }
 
 

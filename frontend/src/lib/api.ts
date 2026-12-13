@@ -617,6 +617,7 @@ export interface OwnerEnquiry {
   trip_slug: string;
   trip_price: number;
   created_at: string;
+  created_iso?: string;
 }
 
 export interface OwnerOverviewData {

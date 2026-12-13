@@ -45,7 +45,8 @@ class LeadImportTests(TestCase):
             {'full_name': 'Odd status', 'phone': '9000000003', 'status': 'BOOKED', 'priority': 'urgent'},
         ]})
         self.assertEqual(r.status_code, 200, r.content)
-        self.assertEqual(r.json()['data'], {'created': 2, 'skipped_existing': 2, 'invalid': 2, 'sent_to_crm': 2})
+        self.assertEqual(r.json()['data'], {'created': 2, 'skipped_existing': 2, 'invalid': 2, 'sent_to_crm': 2,
+                                                 'dates_restored': 0})
         k = Enquiry.objects.get(phone='8309924560')
         self.assertEqual((k.trip, k.status, k.travelers_count), (self.trip, 'FOLLOW_UP', 3))
         odd = Enquiry.objects.get(phone='9000000003')
@@ -67,6 +68,31 @@ class LeadImportTests(TestCase):
         crm = {e.name: e.status for e in CrmEnquiry.objects.all()}
         self.assertEqual(crm, {'Booked': 'booked', 'Dropped': 'lost', 'Fresh': 'new'})
         alert.assert_not_called()
+
+    @mock.patch('adventures.signals.send_lead_alert')
+    def test_original_dates_are_kept_and_earlier_imports_redated(self, alert):
+        self.client.force_login(self.staff)
+        self.post({'leads': [{'full_name': 'Already imported', 'phone': '9000000021'}]})
+        r = self.post({'leads': [
+            {'full_name': 'Already imported', 'phone': '9000000021', 'created_at': '2026-11-20T10:15:00+05:30'},
+            {'full_name': 'New one', 'phone': '9000000022', 'created_at': '2026-11-25T18:40:00+05:30'},
+            {'full_name': 'No date', 'phone': '9000000023'},
+            {'full_name': 'Future', 'phone': '9000000024', 'created_at': '2099-01-01T00:00:00+05:30'},
+            {'full_name': 'Year one', 'phone': '9000000025', 'created_at': '0001-01-01T00:00:00'},
+            {'full_name': 'Repeat later', 'phone': '9000000026', 'created_at': '2026-12-01T09:00:00+05:30'},
+            {'full_name': 'First contact', 'phone': '9000000026', 'created_at': '2026-11-02T09:00:00+05:30'},
+        ]})
+        self.assertEqual(r.json()['data']['dates_restored'], 3, r.content)
+        first = Enquiry.objects.get(phone='9000000026')
+        self.assertEqual((first.full_name, first.created_at.date().isoformat()), ('First contact', '2026-11-02'))
+        self.assertGreater(Enquiry.objects.get(phone='9000000025').created_at.year, 2025)
+        when = lambda phone: Enquiry.objects.get(phone=phone).created_at.isoformat()
+        self.assertEqual(when('9000000021'), '2026-11-20T04:45:00+00:00')
+        self.assertEqual(when('9000000022'), '2026-11-25T13:10:00+00:00')
+        self.assertEqual(CrmEnquiry.objects.get(name='New one').created_at.isoformat(), '2026-11-25T13:10:00+00:00')
+        self.assertEqual(CrmEnquiry.objects.get(name='Already imported').created_at.isoformat(), '2026-11-20T04:45:00+00:00')
+        self.assertGreater(Enquiry.objects.get(phone='9000000024').created_at.year, 2025)
+        self.assertLess(Enquiry.objects.get(phone='9000000024').created_at.year, 2099)
 
     def test_too_many_rows_rejected(self):
         self.client.force_login(self.staff)

@@ -16,6 +16,7 @@ class FakeGitHub:
     def __init__(self, empty=False):
         self.objects, self.ref, self.n = {}, None, 0
         self.empty, self.readme_added = empty, False
+        self.daily = {}
 
     def _id(self, obj):
         self.n += 1
@@ -24,6 +25,13 @@ class FakeGitHub:
         return sha
 
     def __call__(self, method, path, body=None, accept='', ok=(200, 201)):
+        if '/contents/daily/' in path:
+            name = path.split('/contents/')[1]
+            if method == 'GET':
+                return (200, {'sha': f'd-{name}'}) if name in self.daily else (404, None)
+            assert name not in self.daily, 'a daily copy is written once'
+            self.daily[name] = base64.b64decode(body['content'])
+            return 201, {}
         if method == 'PUT' and path.endswith('/contents/README.md'):
             assert 'branch' not in body
             self.empty, self.readme_added = False, self.readme_added + 1
@@ -75,6 +83,7 @@ def read_db(path):
 @mock.patch.dict(os.environ, ENV)
 class GitHubDbBackupTests(SimpleTestCase):
     def setUp(self):
+        gb._daily_done = None
         self.dir = tempfile.TemporaryDirectory()
         self.db = os.path.join(self.dir.name, 'db.sqlite3')
         self.gh = FakeGitHub()
@@ -144,6 +153,36 @@ class GitHubDbBackupTests(SimpleTestCase):
             with self.assertRaises(gb.BackupError):
                 gb.restore(self.db)
         self.assertEqual(read_db(self.db), 'v1')
+
+    def test_each_day_keeps_its_own_copy(self):
+        make_db(self.db, 'morning')
+        gb.push(self.db)
+        make_db(self.db, 'evening')
+        gb.push(self.db)
+        self.assertEqual(len(self.gh.daily), 1)  # same day: one file, never rewritten
+        (name, gz), = self.gh.daily.items()
+        self.assertRegex(name, r'^daily/app/\d{4}-\d{2}-\d{2}\.sqlite3\.gz$')
+        restored = os.path.join(self.dir.name, 'daily.sqlite3')
+        with open(restored, 'wb') as handle:
+            handle.write(__import__('gzip').decompress(gz))
+        self.assertEqual(read_db(restored), 'morning')
+
+    def test_failed_restore_never_overwrites_the_saved_copy(self):
+        make_db(self.db, 'good live data')
+        gb.push(self.db)
+        saved = self.gh.ref
+        make_db(self.db, 'stale image copy')
+        os.unlink(self.db + '.backup-state.json')
+        with mock.patch.object(gb, 'restore', side_effect=gb.BackupError('network down')), \
+                mock.patch.object(gb.time, 'sleep'):
+            self.assertEqual(gb.main(['x', 'restore', self.db]), 1)
+        self.assertFalse(gb.push(self.db))
+        self.assertEqual(self.gh.ref, saved)
+        # A later successful restore lifts the block.
+        self.assertEqual(gb.main(['x', 'restore', self.db]), 0)
+        self.assertEqual(read_db(self.db), 'good live data')
+        make_db(self.db, 'new enquiry')
+        self.assertTrue(gb.push(self.db))
 
     @mock.patch.dict(os.environ, {'GITHUB_BACKUP_TOKEN': ''})
     def test_off_without_settings(self):

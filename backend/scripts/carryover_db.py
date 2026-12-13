@@ -111,6 +111,12 @@ def main() -> int:
             pass
     shutil.move(raw_path, DB_PATH)
     shutil.rmtree(tmpdir, ignore_errors=True)
+    # This is the old instance's live data, so a failed GitHub restore no longer matters:
+    # let backups save it again (see github_db_backup.push).
+    try:
+        os.remove(DB_PATH + ".restore-failed")
+    except OSError:
+        pass
     log(f"Live database carried over ({leads} website leads). Migrations run next.")
     return 0
 

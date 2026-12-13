@@ -1,3 +1,4 @@
+import datetime
 import re
 from ninja import NinjaAPI, Router, Schema
 from ninja.security import SessionAuth, SessionAuthIsStaff
@@ -724,7 +725,9 @@ def get_owner_overview(request):
             "trip_title": e.trip.title if e.trip else "General Consultation",
             "trip_slug": e.trip.slug if e.trip else "",
             "trip_price": float(e.trip.price) if e.trip else 0,
-            "created_at": e.created_at.strftime("%b %d, %Y - %I:%M %p")
+            # Shown in India time; created_iso is the exact moment, kept in CSV exports.
+            "created_at": timezone.localtime(e.created_at).strftime("%b %d, %Y - %I:%M %p"),
+            "created_iso": timezone.localtime(e.created_at).isoformat(),
         })
 
     trip_list = []
@@ -845,11 +848,30 @@ class ImportLeadIn(Schema):
     status: Optional[str] = "NEW"
     priority: Optional[str] = "MEDIUM"
     departure_city: Optional[str] = "Bengaluru"
+    # When the lead first came in; restores the original date instead of today.
+    created_at: Optional[datetime.datetime] = None
 
 
 class ImportLeadsIn(Schema):
     leads: List[ImportLeadIn]
     note: Optional[str] = "Restored from CSV import"
+
+
+def _import_date(value):
+    """A usable original date, or None for missing, pre-2000 or future values."""
+    if value is None or value.year < 2000:
+        return None
+    if timezone.is_naive(value):
+        value = timezone.make_aware(value)
+    return value if value <= timezone.now() else None
+
+
+def _set_lead_date(enquiry_pk, when):
+    """created_at is auto_now_add, so an original date can only be written with update()."""
+    from crm.enquiries.models import Enquiry as CrmEnquiry
+
+    Enquiry.objects.filter(pk=enquiry_pk).update(created_at=when)
+    CrmEnquiry.objects.filter(external_ref=f"web-{enquiry_pk}").update(created_at=when)
 
 
 @api.post("/owner/leads/import/", auth=owner_auth, response=ApiResponse, tags=["Owner"])
@@ -864,12 +886,19 @@ def import_owner_leads(request, payload: ImportLeadsIn):
         return api.create_response(
             request, {"success": False, "data": None,
                       "message": f"Import up to {MAX_IMPORT_LEADS} leads at a time."}, status=400)
-    seen = {_phone_key(p) for p in Enquiry.objects.values_list("phone", flat=True)}
-    seen.discard("")
+    existing = {}
+    for pk, phone, created in Enquiry.objects.values_list("pk", "phone", "created_at"):
+        key = _phone_key(phone)
+        if key and (key not in existing or created < existing[key][1]):
+            existing[key] = (pk, created)
+    seen = set(existing)
     trips = {}
-    to_create, skipped, invalid = [], 0, 0
+    to_create, dates, skipped, invalid, redated = [], [], 0, 0, 0
     note = (payload.note or "").strip()[:200]
-    for row in payload.leads:
+    # Oldest first, so when one phone appears twice its first enquiry (and date) is the one kept.
+    rows = sorted(((row, _import_date(row.created_at)) for row in payload.leads),
+                  key=lambda pair: (pair[1] is None, pair[1] or timezone.now()))
+    for row, when in rows:
         name, phone = (row.full_name or "").strip(), (row.phone or "").strip()
         key = _phone_key(phone)
         if not name or len(key) < 10:
@@ -877,8 +906,14 @@ def import_owner_leads(request, payload: ImportLeadsIn):
             continue
         if key in seen:
             skipped += 1
+            # Already saved (e.g. an earlier import): put back the original date if it is older.
+            if when is not None and key in existing and when < existing[key][1]:
+                _set_lead_date(existing[key][0], when)
+                existing[key] = (existing[key][0], when)
+                redated += 1
             continue
         seen.add(key)
+        dates.append(when)
         title = (row.trip_title or "").strip()
         if title and title not in trips:
             trips[title] = Trip.objects.filter(title__iexact=title).first()
@@ -897,6 +932,9 @@ def import_owner_leads(request, payload: ImportLeadsIn):
     created = Enquiry.objects.bulk_create(to_create)
     db_autobackup.mark_changed(Enquiry)
     synced = sum(1 for lead in created if crm.push_enquiry(lead))
+    for lead, when in zip(created, dates):
+        if when is not None:
+            _set_lead_date(lead.pk, when)
     # The CRM copy starts as a new lead; carry over how far each lead had already got.
     for website_status, crm_status in _IMPORT_CRM_STATUS.items():
         refs = [f"web-{lead.pk}" for lead in created if lead.status == website_status]
@@ -906,7 +944,7 @@ def import_owner_leads(request, payload: ImportLeadsIn):
     return {
         "success": True,
         "data": {"created": len(created), "skipped_existing": skipped, "invalid": invalid,
-                 "sent_to_crm": synced},
+                 "sent_to_crm": synced, "dates_restored": redated + sum(1 for d in dates if d)},
         "message": f"Imported {len(created)} leads ({skipped} already saved, {invalid} without name/phone).",
     }
 

@@ -4,6 +4,9 @@ Keep a SQLite database safe on a host whose disk resets (Render free instances).
 The whole database is copied (sqlite3 backup API, so the copy is consistent while
 the site is writing), gzipped and committed to a private GitHub repository branch
 as a single commit that replaces the previous one, so the branch never grows.
+The first copy of each day is also kept on the default branch under daily/, so an
+earlier day can be restored by hand after a bad save. If the restore at start fails,
+saving stays off until a restore or a deploy carry-over succeeds (<db>.restore-failed).
 On start the newest copy is put back before the app opens the database.
 
 Standard library only: it runs before Django starts.
@@ -31,10 +34,12 @@ import tempfile
 import time
 import urllib.error
 import urllib.request
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 
 API = 'https://api.github.com'
 DB_FILE = 'db.sqlite3.gz'
+DAILY_DIR = 'daily'
+DAILY_TZ = timezone(timedelta(hours=5, minutes=30))  # India time, standard library only
 META_FILE = 'meta.json'
 TIMEOUT = 60
 
@@ -198,9 +203,17 @@ def snapshot(db_path):
     return gzip.compress(raw, compresslevel=6, mtime=0), hashlib.sha256(raw).hexdigest()
 
 
+def _blocked_path(db_path):
+    return f'{db_path}.restore-failed'
+
+
 def push(db_path):
     """Save the database. Returns False when it has not changed since the last save."""
     if not enabled():
+        return False
+    if os.path.exists(_blocked_path(db_path)):
+        # This disk may hold the stale image copy: saving it would replace the good backup.
+        log('NOT saving: the restore at start failed, so the saved copy is kept as it is')
         return False
     gz_bytes, digest = snapshot(db_path)
     if local_state(db_path).get('sha256') == digest:
@@ -210,7 +223,33 @@ def push(db_path):
     _upload(gz_bytes, meta)
     _write_state(db_path, meta)
     log(f"saved {len(gz_bytes) // 1024} KB to {config()['repo']}@{config()['branch']}")
+    _save_daily_copy(gz_bytes)
     return True
+
+
+_daily_done = None  # the day this process last confirmed a daily copy exists
+
+
+def _save_daily_copy(gz_bytes):
+    """
+    The live copy is replaced on every save, so a bad save (rows deleted by mistake) would
+    overwrite the good one. Keep the first copy of each day (India time) as its own file on the
+    repository's default branch, never changed afterwards, so any earlier day can be restored.
+    """
+    global _daily_done
+    day = datetime.now(DAILY_TZ).strftime('%Y-%m-%d')
+    if _daily_done == day:
+        return
+    path = f"{_repo_path()}/contents/{DAILY_DIR}/{config()['branch']}/{day}.sqlite3.gz"
+    try:
+        status, _ = _request('GET', path)
+        if status == 404:
+            _request('PUT', path, {'message': f'daily copy {day}',
+                                   'content': base64.b64encode(gz_bytes).decode('ascii')})
+            log(f'daily copy saved: {DAILY_DIR}/{config()["branch"]}/{day}.sqlite3.gz')
+        _daily_done = day
+    except (BackupError, OSError) as exc:  # the live copy is already saved; retried next save
+        log(f'daily copy not saved: {exc}')
 
 
 def restore(db_path):
@@ -263,10 +302,15 @@ def main(argv):
         print(__doc__)
         return 2
     action, db_path = argv[1], argv[2]
+    if action == 'restore' and enabled():
+        # Cleared only when the restore succeeds; while it exists push() refuses to save.
+        open(_blocked_path(db_path), 'w').close()
     for attempt in range(3):
         try:
             if action == 'restore':
                 restore(db_path)
+                if os.path.exists(_blocked_path(db_path)):
+                    os.unlink(_blocked_path(db_path))
             else:
                 log('saved' if push(db_path) else 'unchanged, nothing to save')
             return 0
