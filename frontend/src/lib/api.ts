@@ -618,6 +618,7 @@ export interface OwnerEnquiry {
   trip_price: number;
   created_at: string;
   created_iso?: string;
+  restored?: boolean;
 }
 
 export interface OwnerOverviewData {

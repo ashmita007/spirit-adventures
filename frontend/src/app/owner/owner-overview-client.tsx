@@ -441,6 +441,7 @@ export default function OwnerOverviewClient({ initialData }: { initialData: Owne
             <thead className="bg-slate-50/80 border-b border-slate-200/80 text-[10px] font-black text-slate-500 whitespace-nowrap">
               <tr>
                 <th className="py-3.5 px-5">Customer</th>
+                <th className="py-3.5 px-4">Received</th>
                 <th className="py-3.5 px-4">Package</th>
                 <th className="py-3.5 px-4">People</th>
                 <th className="py-3.5 px-4">Value</th>
@@ -452,7 +453,7 @@ export default function OwnerOverviewClient({ initialData }: { initialData: Owne
             <tbody className="divide-y divide-slate-100">
               {paginatedLeads.length === 0 ? (
                 <tr>
-                  <td colSpan={7} className="py-12 text-center text-slate-400 text-xs">
+                  <td colSpan={8} className="py-12 text-center text-slate-400 text-xs">
                     No leads match this filter.
                   </td>
                 </tr>
@@ -471,6 +472,10 @@ export default function OwnerOverviewClient({ initialData }: { initialData: Owne
                         <span>{lead.phone},</span>
                         <span>{lead.departure_city || "Hyderabad"}</span>
                       </div>
+                    </td>
+
+                    <td className="py-4 px-4 whitespace-nowrap text-[11px]">
+                      <ReceivedDate lead={lead} />
                     </td>
 
                     <td className="py-4 px-4 font-semibold text-slate-800">
@@ -506,7 +511,7 @@ export default function OwnerOverviewClient({ initialData }: { initialData: Owne
                         <option value="FOLLOW_UP">Quote sent</option>
                         <option value="PAYMENT_PENDING">Payment pending</option>
                         <option value="CONVERTED">Confirmed (paid)</option>
-                        <option value="CLOSED">CLOSED</option>
+                        <option value="CLOSED">Closed</option>
                       </Select>
                     </td>
 
@@ -882,6 +887,29 @@ export default function OwnerOverviewClient({ initialData }: { initialData: Owne
         </div>
       )}
     </div>
+  );
+}
+
+
+/** When the lead came in, in India time. Restored leads only have the latest possible date. */
+function ReceivedDate({ lead }: { lead: OwnerEnquiry }) {
+  if (!lead.created_iso) return <span className="text-slate-400">{lead.created_at}</span>;
+  const when = new Date(lead.created_iso);
+  const day = when.toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Kolkata" });
+  if (lead.restored) {
+    return (
+      <span className="text-slate-500" title="Restored from a backup list. The exact day it came in was not saved.">
+        Before {day}
+        <span className="block text-[10px] text-slate-400">restored</span>
+      </span>
+    );
+  }
+  const time = when.toLocaleTimeString("en-IN", { hour: "numeric", minute: "2-digit", timeZone: "Asia/Kolkata" });
+  return (
+    <span className="text-slate-700 font-semibold">
+      {day}
+      <span className="block text-[10px] font-normal text-slate-400">{time}</span>
+    </span>
   );
 }
 

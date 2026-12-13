@@ -728,6 +728,8 @@ def get_owner_overview(request):
             # Shown in India time; created_iso is the exact moment, kept in CSV exports.
             "created_at": timezone.localtime(e.created_at).strftime("%b %d, %Y - %I:%M %p"),
             "created_iso": timezone.localtime(e.created_at).isoformat(),
+            # Brought back from a CSV: created_at is then the latest it can have come in.
+            "restored": (e.admin_notes or "").startswith(IMPORT_NOTE),
         })
 
     trip_list = []
@@ -827,6 +829,7 @@ def create_owner_lead(request, payload: CreateLeadIn):
     }
 
 MAX_IMPORT_LEADS = 1000
+IMPORT_NOTE = "Restored from CSV import"
 _IMPORT_STATUSES = {code for code, _ in Enquiry.STATUS_CHOICES}
 _IMPORT_PRIORITIES = {code for code, _ in Enquiry.PRIORITY_CHOICES}
 _IMPORT_CRM_STATUS = {
@@ -854,7 +857,7 @@ class ImportLeadIn(Schema):
 
 class ImportLeadsIn(Schema):
     leads: List[ImportLeadIn]
-    note: Optional[str] = "Restored from CSV import"
+    note: Optional[str] = IMPORT_NOTE
 
 
 def _import_date(value):

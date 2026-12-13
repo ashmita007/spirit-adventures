@@ -94,6 +94,18 @@ class LeadImportTests(TestCase):
         self.assertGreater(Enquiry.objects.get(phone='9000000024').created_at.year, 2025)
         self.assertLess(Enquiry.objects.get(phone='9000000024').created_at.year, 2099)
 
+    @mock.patch('adventures.signals.send_lead_alert')
+    def test_overview_marks_restored_leads_and_shows_india_time(self, alert):
+        Enquiry.objects.create(full_name='Website lead', phone='9000000031')
+        self.client.force_login(self.staff)
+        self.post({'leads': [{'full_name': 'Restored', 'phone': '9000000032',
+                              'created_at': '2026-12-11T13:49:00+05:30'}]})
+        rows = {e['full_name']: e for e in self.client.get('/api/v1/owner/overview/').json()['data']['enquiries']}
+        self.assertTrue(rows['Restored']['restored'])
+        self.assertFalse(rows['Website lead']['restored'])
+        self.assertEqual(rows['Restored']['created_iso'], '2026-12-11T13:49:00+05:30')
+        self.assertEqual(rows['Restored']['created_at'], 'Dec 11, 2026 - 01:49 PM')
+
     def test_too_many_rows_rejected(self):
         self.client.force_login(self.staff)
         r = self.post({'leads': [{'full_name': 'A', 'phone': f'9{i:09d}'} for i in range(1001)]})
