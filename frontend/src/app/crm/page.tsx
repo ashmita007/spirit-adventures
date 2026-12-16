@@ -1,9 +1,8 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
+import { useRouter } from 'next/navigation';
 import { Navbar } from '@/components/crm/Navbar';
-import { QuickActionCards } from '@/components/crm/QuickActionCards';
-import { StatsCards } from '@/components/crm/StatsCards';
 import { EnquiryTable } from '@/components/crm/EnquiryTable';
 import { TodayFollowupsWidget } from '@/components/crm/TodayFollowupsWidget';
 import { PaymentDuesWidget } from '@/components/crm/PaymentDuesWidget';
@@ -21,12 +20,13 @@ import {
 } from '@/lib/crm/types';
 import { api } from '@/lib/crm/api';
 import { useAuth } from '@/components/crm/auth-context';
+import { CheckCircle2, AlertCircle } from 'lucide-react';
 
-export default function Home() {
+export default function CrmHomePage() {
   const auth = useAuth();
+  const router = useRouter();
   const [activeTab, setActiveTab] = useState<'enquiries' | 'followups' | 'dues' | 'calendar' | 'team'>('enquiries');
 
-  // Core Data States
   const [enquiries, setEnquiries] = useState<Enquiry[]>([]);
   const [followups, setFollowups] = useState<Enquiry[]>([]);
   const [paymentDues, setPaymentDues] = useState<Enquiry[]>([]);
@@ -35,7 +35,6 @@ export default function Home() {
   const [packages, setPackages] = useState<TourPackage[]>([]);
   const [salespersons, setSalespersons] = useState<User[]>([]);
   const [departures, setDepartures] = useState<CalendarDepartureDay[]>([]);
-  const [currentUser, setCurrentUser] = useState<User | null>(null);
 
   // Filters
   const [searchQuery, setSearchQuery] = useState('');
@@ -43,24 +42,60 @@ export default function Home() {
   const [accommodationFilter, setAccommodationFilter] = useState('all');
   const [salespersonFilter, setSalespersonFilter] = useState('all');
 
-  // Pagination State (Server-Side Pagination)
+  // Pagination
   const [page, setPage] = useState(1);
   const [perPage, setPerPage] = useState(10);
   const [totalCount, setTotalCount] = useState(0);
   const [totalPages, setTotalPages] = useState(1);
 
-  // Modals & Drawers
+  // Modals, Drawers & Triggers
   const [isNewModalOpen, setIsNewModalOpen] = useState(false);
   const [selectedEnquiryId, setSelectedEnquiryId] = useState<number | null>(null);
+  const [createCounsellorTrigger, setCreateCounsellorTrigger] = useState(0);
+  const [setTargetTrigger, setSetTargetTrigger] = useState(0);
 
-  // Loading States
   const [loading, setLoading] = useState(true);
+  const [toast, setToast] = useState<{ msg: string; bad?: boolean } | null>(null);
 
-  useEffect(() => {
-    loadInitialData();
-  }, [auth.user?.id]);
+  const notify = useCallback((msg: string, bad = false) => {
+    setToast({ msg, bad });
+    window.setTimeout(() => setToast(null), 4000);
+  }, []);
 
-  const loadInitialData = async () => {
+  const refreshEnquiries = useCallback(
+    async (targetPage = page, targetPerPage = perPage) => {
+      if (!auth.user) return;
+      try {
+        const params: {
+          page: number;
+          per_page: number;
+          status?: string;
+          accommodation_type?: string;
+          sales_person_id?: number;
+          search?: string;
+        } = {
+          page: targetPage,
+          per_page: targetPerPage,
+        };
+        if (statusFilter !== 'all') params.status = statusFilter;
+        if (accommodationFilter !== 'all') params.accommodation_type = accommodationFilter;
+        if (salespersonFilter !== 'all') params.sales_person_id = Number(salespersonFilter);
+        if (searchQuery.trim()) params.search = searchQuery.trim();
+
+        const res = await api.getPaginatedEnquiries(params);
+        setEnquiries(res.items);
+        setTotalCount(res.total);
+        setTotalPages(res.total_pages);
+        setPage(res.page);
+      } catch (err: unknown) {
+        notify(err instanceof Error ? err.message : 'Failed to load enquiries.', true);
+      }
+    },
+    [auth.user, page, perPage, statusFilter, accommodationFilter, salespersonFilter, searchQuery, notify]
+  );
+
+  const loadInitialData = useCallback(async () => {
+    if (!auth.user) return;
     setLoading(true);
     try {
       const [pkgsData, spsData, statsData, targetRes, depsData, followupsData, duesData] = await Promise.all([
@@ -81,49 +116,32 @@ export default function Home() {
       setFollowups(followupsData);
       setPaymentDues(duesData);
 
-      if (spsData.length > 0 && !currentUser) {
-        setCurrentUser(spsData[0]);
-      }
-
       await refreshEnquiries(1, perPage);
-    } catch (err) {
-      console.error('Initial data load error:', err);
     } finally {
       setLoading(false);
     }
-  };
+  }, [auth.user, perPage, refreshEnquiries]);
 
-  const refreshEnquiries = async (targetPage = page, targetPerPage = perPage) => {
-    try {
-      const params: any = {
-        page: targetPage,
-        per_page: targetPerPage,
-      };
-      if (statusFilter !== 'all') params.status = statusFilter;
-      if (accommodationFilter !== 'all') params.accommodation_type = accommodationFilter;
-      if (salespersonFilter !== 'all') params.sales_person_id = Number(salespersonFilter);
-      if (searchQuery.trim()) params.search = searchQuery.trim();
-
-      const res = await api.getPaginatedEnquiries(params);
-      setEnquiries(res.items);
-      setTotalCount(res.total);
-      setTotalPages(res.total_pages);
-      setPage(res.page);
-    } catch (err) {
-      console.error('Failed to load paginated enquiries:', err);
-    }
-  };
-
-  // Re-fetch enquiries when filters change (reset to page 1)
   useEffect(() => {
+    if (auth.isLoading) return;
+    if (!auth.user) {
+      router.replace('/owner/login?next=/crm');
+      return;
+    }
+    loadInitialData();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [auth.isLoading, auth.user?.id]);
+
+  useEffect(() => {
+    if (!auth.user) return;
     const timer = setTimeout(() => {
       setPage(1);
       refreshEnquiries(1, perPage);
-    }, 250);
+    }, 220);
     return () => clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [searchQuery, statusFilter, accommodationFilter, salespersonFilter]);
 
-  // Re-fetch when page or perPage changes
   const handlePageChange = (newPage: number) => {
     setPage(newPage);
     refreshEnquiries(newPage, perPage);
@@ -135,93 +153,67 @@ export default function Home() {
     refreshEnquiries(1, newPerPage);
   };
 
-  const handleRefreshAll = async () => {
+  const handleRefreshAll = useCallback(async () => {
+    if (!auth.user) return;
     try {
-      const [statsData, targetRes, depsData, followupsData, duesData] = await Promise.all([
+      const [spsData, statsData, targetRes, depsData, followupsData, duesData] = await Promise.all([
+        api.getSalespersons().catch(() => []),
         api.getDashboardStats().catch(() => null),
         api.getMonthlyTarget().catch(() => null),
         api.getCalendarDepartures().catch(() => []),
         api.getTodayFollowups().catch(() => []),
         api.getPaymentDues().catch(() => []),
       ]);
+      setSalespersons(spsData);
       setStats(statsData);
       setTargetData(targetRes);
       setDepartures(depsData);
       setFollowups(followupsData);
       setPaymentDues(duesData);
-      refreshEnquiries();
-    } catch (err) {
-      console.error(err);
+      await refreshEnquiries(page, perPage);
+    } catch (err: unknown) {
+      notify(err instanceof Error ? err.message : 'Refresh failed.', true);
     }
-  };
+  }, [auth.user, page, perPage, refreshEnquiries, notify]);
 
   const handleFilterBySalesperson = (spId: number) => {
     setSalespersonFilter(spId.toString());
     setActiveTab('enquiries');
   };
 
+  if (auth.isLoading || !auth.user) {
+    return (
+      <div className="min-h-dvh bg-[#f8fafc] flex flex-col items-center justify-center p-6 text-slate-600">
+        <div className="w-8 h-8 border-2 border-[#0A6FAE] border-t-transparent rounded-full animate-spin mb-2.5" />
+        <p className="text-xs font-medium text-slate-600">Loading CRM…</p>
+      </div>
+    );
+  }
+
   return (
-    <div className="min-h-dvh bg-[#f8f9fa] text-slate-800 flex flex-col font-sans selection:bg-[#0A6FAE] selection:text-white">
-      {/* Top Navbar & Target Marquee */}
+    <div className="min-h-dvh bg-[#f8fafc] text-slate-900 flex flex-col font-sans selection:bg-[#0A6FAE] selection:text-white">
       <Navbar
         activeTab={activeTab}
         setActiveTab={setActiveTab}
-        targetData={targetData}
-        currentUser={currentUser}
-        allUsers={salespersons}
-        onSwitchUser={(user) => setCurrentUser(user)}
         onOpenNewModal={() => setIsNewModalOpen(true)}
-        searchQuery={searchQuery}
-        setSearchQuery={setSearchQuery}
-        onFilterStatus={(status) => setStatusFilter(status)}
+        onOpenAddCounsellor={() => setCreateCounsellorTrigger((c) => c + 1)}
+        onOpenSetTarget={() => setSetTargetTrigger((c) => c + 1)}
+        exportCsvParams={{
+          status: statusFilter,
+          accommodation_type: accommodationFilter,
+          sales_person_id: salespersonFilter !== 'all' ? Number(salespersonFilter) : undefined,
+          search: searchQuery.trim() || undefined,
+        }}
       />
 
-      {/* Main Content Area - Full Wide Content Container */}
-      <main className="flex-1 max-w-[1550px] w-full mx-auto px-3 sm:px-6 py-5">
-        {/* RBAC Active Role & Scope Banner */}
-        {auth.user && (
-          <div
-            data-crm-reveal
-            className={`mb-4 px-4 py-2.5 rounded-lg border text-xs flex flex-wrap items-center justify-between gap-2 shadow-2xs ${
-              auth.isManager
-                ? 'bg-amber-50/90 border-amber-200 text-amber-900'
-                : 'bg-emerald-50/90 border-emerald-200 text-emerald-900'
-            }`}
-          >
-            <div className="flex items-center flex-wrap gap-2">
-              <span
-                className={`px-2 py-0.5 rounded font-extrabold text-[10px] shadow-2xs ${
-                  auth.isManager
-                    ? 'bg-amber-400 text-slate-900'
-                    : 'bg-emerald-600 text-white'
-                }`}
-              >
-                {auth.isManager ? 'Admin / Manager Role' : 'Sales Representative Role'}
-              </span>
-              <span className="font-semibold">
-                Active Session: <strong>{auth.user.display_name}</strong> ({auth.user.email})
-              </span>
-              <span className="text-slate-400 hidden sm:inline">|</span>
-              <span className="text-[11px] opacity-90">
-                {auth.isManager
-                  ? 'Full Organizational Privileges: View all team enquiries, delete leads, reassign counsellors, configure targets.'
-                  : 'Role-Scoped Access: Strictly viewing and managing your assigned traveler pipeline.'}
-              </span>
-            </div>
-
-          </div>
-        )}
-
-        {/* View Switching */}
+      <main className="flex-1 max-w-[1480px] w-full mx-auto px-3 sm:px-5 py-4 space-y-4">
         {loading ? (
-          <div className="flex flex-col items-center justify-center py-24 text-slate-500 bg-white rounded-xl border border-slate-200 shadow-sm">
-            <div className="w-10 h-10 border-3 border-[#0A6FAE] border-t-transparent rounded-full animate-spin mb-3" />
-            <p className="text-xs font-bold text-[#0A6FAE]">Loading Spirit Adventures CRM...</p>
-            
+          <div className="crm-card flex flex-col items-center justify-center py-24 text-slate-500">
+            <div className="w-8 h-8 border-2 border-[#0A6FAE] border-t-transparent rounded-full animate-spin mb-2.5" />
+            <p className="text-xs font-medium text-slate-600">Loading pipeline…</p>
           </div>
         ) : (
           <>
-            {/* 1. All Enquiries Tab (Exact Table View) */}
             {activeTab === 'enquiries' && (
               <EnquiryTable
                 enquiries={enquiries}
@@ -234,9 +226,10 @@ export default function Home() {
                 salespersonFilter={salespersonFilter}
                 setSalespersonFilter={setSalespersonFilter}
                 salespersons={salespersons}
+                unassignedCount={stats?.unassigned_count || 0}
                 onSelectEnquiry={(id) => setSelectedEnquiryId(id)}
-                onOpenNewModal={() => setIsNewModalOpen(true)}
                 onRefresh={handleRefreshAll}
+                onNotify={notify}
                 page={page}
                 onPageChange={handlePageChange}
                 perPage={perPage}
@@ -246,25 +239,24 @@ export default function Home() {
               />
             )}
 
-            {/* 2. Today's Follow-ups Dedicated Tab */}
             {activeTab === 'followups' && (
               <TodayFollowupsWidget
                 followups={followups}
                 onSelectEnquiry={(id) => setSelectedEnquiryId(id)}
                 onRefresh={handleRefreshAll}
+                onNotify={notify}
               />
             )}
 
-            {/* 3. Payment Dues Dedicated Tab */}
             {activeTab === 'dues' && (
               <PaymentDuesWidget
                 paymentDues={paymentDues}
                 onSelectEnquiry={(id) => setSelectedEnquiryId(id)}
                 onRefresh={handleRefreshAll}
+                onNotify={notify}
               />
             )}
 
-            {/* 4. Departure Calendar Tab */}
             {activeTab === 'calendar' && (
               <CalendarView
                 departures={departures}
@@ -272,42 +264,57 @@ export default function Home() {
               />
             )}
 
-            {/* 5. Sales Team Tab */}
             {activeTab === 'team' && (
               <SalesTeamView
-                salespersons={salespersons}
-                enquiries={enquiries}
+                unassignedCount={stats?.unassigned_count || 0}
                 onFilterBySalesperson={handleFilterBySalesperson}
+                onChanged={handleRefreshAll}
+                onNotify={notify}
+                externalCreateTrigger={createCounsellorTrigger}
+                externalTargetTrigger={setTargetTrigger}
               />
             )}
           </>
         )}
       </main>
 
-      {/* Signature Footer */}
-      <footer className="mt-auto py-4 text-center text-xs text-slate-500 border-t border-slate-200 bg-white">
-        <div className="max-w-7xl mx-auto px-4 flex flex-wrap items-center justify-between gap-2">
-          <span>&copy; {new Date().getFullYear()} Spirit Adventures · Sales CRM</span>
-          <a href="/owner" className="text-[#0A6FAE] font-semibold hover:underline">Owner portal</a>
-        </div>
-      </footer>
-
-      {/* New Enquiry Modal */}
       <EnquiryModal
         isOpen={isNewModalOpen}
         onClose={() => setIsNewModalOpen(false)}
-        onSuccess={handleRefreshAll}
+        onSuccess={(created) => {
+          if (created) {
+            notify(
+              `Saved ${created.name}${created.sales_person_name ? ` → ${created.sales_person_name}` : ''}.`
+            );
+          }
+          handleRefreshAll();
+        }}
         packages={packages}
         salespersons={salespersons}
-        defaultSalespersonId={currentUser?.id}
       />
 
-      {/* Enquiry Detail Drawer */}
       <EnquiryDetailDrawer
         enquiryId={selectedEnquiryId}
         onClose={() => setSelectedEnquiryId(null)}
         onRefresh={handleRefreshAll}
+        salespersons={salespersons}
+        packages={packages}
+        onNotify={notify}
       />
+
+      {toast && (
+        <div
+          role="status"
+          className={`crm-pop fixed bottom-5 right-5 z-[70] px-4 py-2.5 rounded-lg shadow-lg flex items-center gap-2 text-xs font-semibold border ${
+            toast.bad
+              ? 'bg-rose-600 border-rose-700 text-white'
+              : 'bg-slate-900 border-slate-700 text-white'
+          }`}
+        >
+          {toast.bad ? <AlertCircle className="h-4 w-4 shrink-0" /> : <CheckCircle2 className="h-4 w-4 text-emerald-400 shrink-0" />}
+          <span>{toast.msg}</span>
+        </div>
+      )}
     </div>
   );
 }

@@ -19,103 +19,83 @@ export const QuickActionCards: React.FC<QuickActionCardsProps> = ({
   onNavigateTab,
 }) => {
   return (
-    <div data-crm-stagger className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-7">
-      {/* 1. Add Enquiry - Action Card */}
-      <div
+    <div data-crm-stagger className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-6">
+      <button
+        type="button"
         onClick={onOpenNewModal}
-        className="group bg-white rounded-xl p-5 border border-slate-200/80 border-t-[3px] border-t-[#0A6FAE] shadow-sm hover:shadow-md hover:-translate-y-1 transition duration-200 cursor-pointer text-center flex flex-col items-center justify-between"
+        className="sa-3d-card sa-3d-card-interactive p-4 text-left flex items-center gap-3.5 cursor-pointer"
       >
-        <div className="w-12 h-12 rounded-full bg-[#EFF8FD] text-[#0A6FAE] flex items-center justify-center mb-3 group-hover:scale-110 transition-transform">
-          <PlusCircle className="h-6 w-6 stroke-[2.2]" />
+        <div className="sa-3d-icon w-11 h-11 rounded-2xl text-[#0A6FAE] flex items-center justify-center shrink-0">
+          <PlusCircle className="h-5 w-5" />
         </div>
-        <div>
-          <h4 className="font-bold text-[#062B49] text-sm group-hover:text-[#0A6FAE] transition-colors mb-1">
-            + Add New Enquiry
+        <div className="min-w-0 flex-1">
+          <h4 className="font-display font-extrabold text-[#062c4a] text-xs sm:text-sm truncate">
+            Add New Lead
           </h4>
-          <p className="text-xs text-slate-500 leading-snug">
-            Log traveler with PNRs, accommodation & group segregation
-          </p>
+          <p className="text-[11px] text-slate-500 truncate">Log &amp; auto-route</p>
         </div>
-        <div className="mt-3 flex items-center gap-1 text-[11px] font-bold text-[#0A6FAE] group-hover:translate-x-0.5 transition-transform">
-          <span>Create Now</span>
-          <ArrowRight className="h-3 w-3" />
-        </div>
-      </div>
+        <ArrowRight className="h-4 w-4 text-[#0A6FAE] shrink-0 hidden sm:block" />
+      </button>
 
-      {/* 2. Today's Follow-ups */}
-      <div
+      <button
+        type="button"
         onClick={() => onNavigateTab('followups')}
-        className="group bg-white rounded-xl p-5 border border-slate-200/80 border-t-[3px] border-t-[#f59e0b] shadow-sm hover:shadow-md hover:-translate-y-1 transition duration-200 cursor-pointer text-center flex flex-col items-center justify-between"
+        className="sa-3d-card sa-3d-card-interactive p-4 text-left flex items-center gap-3.5 cursor-pointer"
       >
-        <div className="w-12 h-12 rounded-full bg-amber-50 text-amber-600 flex items-center justify-center mb-3 group-hover:scale-110 transition-transform relative">
-          <PhoneCall className="h-5 w-5 stroke-[2.2]" />
-          <span className="absolute -top-1 -right-1 bg-amber-500 text-white text-[10px] font-extrabold px-1.5 py-0.2 rounded-full shadow-xs">
+        <div className="sa-3d-icon w-11 h-11 rounded-2xl text-amber-600 flex items-center justify-center shrink-0 relative">
+          <PhoneCall className="h-5 w-5" />
+          <span className="absolute -top-1.5 -right-1.5 bg-amber-500 text-white text-[10px] font-extrabold px-1.5 py-px rounded-full shadow">
             {followupsCount}
           </span>
         </div>
-        <div>
-          <h4 className="font-bold text-[#062B49] text-sm group-hover:text-amber-600 transition-colors mb-1">
-            Today's Follow-ups
+        <div className="min-w-0 flex-1">
+          <h4 className="font-display font-extrabold text-[#062c4a] text-xs sm:text-sm truncate">
+            Today&apos;s Follow-ups
           </h4>
-          <p className="text-xs text-slate-500 leading-snug">
-            Call queue for callbacks, negotiations & confirmations
-          </p>
+          <p className="text-[11px] text-slate-500 truncate">Callback queue</p>
         </div>
-        <div className="mt-3 flex items-center gap-1 text-[11px] font-bold text-amber-600 group-hover:translate-x-0.5 transition-transform">
-          <span>View Call Queue</span>
-          <ArrowRight className="h-3 w-3" />
-        </div>
-      </div>
+        <ArrowRight className="h-4 w-4 text-amber-600 shrink-0 hidden sm:block" />
+      </button>
 
-      {/* 3. Payment Dues */}
-      <div
+      <button
+        type="button"
         onClick={() => onNavigateTab('dues')}
-        className="group bg-white rounded-xl p-5 border border-slate-200/80 border-t-[3px] border-t-[#ef4444] shadow-sm hover:shadow-md hover:-translate-y-1 transition duration-200 cursor-pointer text-center flex flex-col items-center justify-between"
+        className="sa-3d-card sa-3d-card-interactive p-4 text-left flex items-center gap-3.5 cursor-pointer"
       >
-        <div className="w-12 h-12 rounded-full bg-rose-50 text-rose-600 flex items-center justify-center mb-3 group-hover:scale-110 transition-transform relative">
-          <Wallet className="h-5 w-5 stroke-[2.2]" />
-          <span className="absolute -top-1 -right-1 bg-rose-500 text-white text-[10px] font-extrabold px-1.5 py-0.2 rounded-full shadow-xs">
+        <div className="sa-3d-icon w-11 h-11 rounded-2xl text-rose-600 flex items-center justify-center shrink-0 relative">
+          <Wallet className="h-5 w-5" />
+          <span className="absolute -top-1.5 -right-1.5 bg-rose-500 text-white text-[10px] font-extrabold px-1.5 py-px rounded-full shadow">
             {paymentDuesCount}
           </span>
         </div>
-        <div>
-          <h4 className="font-bold text-[#062B49] text-sm group-hover:text-rose-600 transition-colors mb-1">
-            Payment Dues & Balances
+        <div className="min-w-0 flex-1">
+          <h4 className="font-display font-extrabold text-[#062c4a] text-xs sm:text-sm truncate">
+            Payment Dues
           </h4>
-          <p className="text-xs text-slate-500 leading-snug">
-            Track outstanding fees & record advance payments
-          </p>
+          <p className="text-[11px] text-slate-500 truncate">Collect balances</p>
         </div>
-        <div className="mt-3 flex items-center gap-1 text-[11px] font-bold text-rose-600 group-hover:translate-x-0.5 transition-transform">
-          <span>Collect Payments</span>
-          <ArrowRight className="h-3 w-3" />
-        </div>
-      </div>
+        <ArrowRight className="h-4 w-4 text-rose-600 shrink-0 hidden sm:block" />
+      </button>
 
-      {/* 4. Departure Calendar */}
-      <div
+      <button
+        type="button"
         onClick={() => onNavigateTab('calendar')}
-        className="group bg-white rounded-xl p-5 border border-slate-200/80 border-t-[3px] border-t-[#0284c7] shadow-sm hover:shadow-md hover:-translate-y-1 transition duration-200 cursor-pointer text-center flex flex-col items-center justify-between"
+        className="sa-3d-card sa-3d-card-interactive p-4 text-left flex items-center gap-3.5 cursor-pointer"
       >
-        <div className="w-12 h-12 rounded-full bg-sky-50 text-sky-600 flex items-center justify-center mb-3 group-hover:scale-110 transition-transform relative">
-          <CalendarDays className="h-5 w-5 stroke-[2.2]" />
-          <span className="absolute -top-1 -right-1 bg-sky-500 text-white text-[10px] font-extrabold px-1.5 py-0.2 rounded-full shadow-xs">
+        <div className="sa-3d-icon w-11 h-11 rounded-2xl text-[#0b71b3] flex items-center justify-center shrink-0 relative">
+          <CalendarDays className="h-5 w-5" />
+          <span className="absolute -top-1.5 -right-1.5 bg-[#0A6FAE] text-white text-[10px] font-extrabold px-1.5 py-px rounded-full shadow">
             {departuresCount}
           </span>
         </div>
-        <div>
-          <h4 className="font-bold text-[#062B49] text-sm group-hover:text-sky-600 transition-colors mb-1">
-            Tour Batches & Departures
+        <div className="min-w-0 flex-1">
+          <h4 className="font-display font-extrabold text-[#062c4a] text-xs sm:text-sm truncate">
+            Departures
           </h4>
-          <p className="text-xs text-slate-500 leading-snug">
-            Expedition dates with boys/girls/couples headcounts
-          </p>
+          <p className="text-[11px] text-slate-500 truncate">Batch calendar</p>
         </div>
-        <div className="mt-3 flex items-center gap-1 text-[11px] font-bold text-sky-600 group-hover:translate-x-0.5 transition-transform">
-          <span>View Batches</span>
-          <ArrowRight className="h-3 w-3" />
-        </div>
-      </div>
+        <ArrowRight className="h-4 w-4 text-[#0A6FAE] shrink-0 hidden sm:block" />
+      </button>
     </div>
   );
 };

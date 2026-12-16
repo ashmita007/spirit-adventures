@@ -21,7 +21,9 @@ def _active_member(request):
     user = getattr(request, "user", None)
     if not user or not user.is_authenticated:
         return None
-    if not user.is_active or not getattr(user, "is_approved", False):
+    if not user.is_active:
+        return None
+    if not (getattr(user, "is_approved", False) or user.is_staff or user.is_superuser):
         return None
     return user
 

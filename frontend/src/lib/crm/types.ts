@@ -52,6 +52,7 @@ export interface DashboardStats {
   total_enquiries: number;
   new_leads: number;
   confirmed_bookings: number;
+  unassigned_count?: number;
   total_revenue_booked: string | number;
   total_advance_collected: string | number;
   total_balance_pending: string | number;
@@ -91,9 +92,40 @@ export interface User {
   target_amount: string | number;
   is_approved: boolean;
   is_active: boolean;
+  is_staff?: boolean;
   is_superuser: boolean;
   is_manager_or_admin: boolean;
+  open_leads_count?: number;
+  total_leads_count?: number;
+  booked_count?: number;
+  advance_collected?: string | number;
   permissions?: string[];
+}
+
+export interface MonthlyCounsellorSummary {
+  salesperson_id: number;
+  name: string;
+  email?: string;
+  role: string;
+  is_active?: boolean;
+  is_approved?: boolean;
+  open_leads?: number;
+  total_leads: number;
+  confirmed_bookings: number;
+  advance_collected: string | number;
+  target: string | number;
+  achievement_percentage: number;
+}
+
+export interface AllocationResult {
+  allocated: number;
+  remaining_unassigned: number;
+  assignments: Array<{
+    enquiry_id: number;
+    enquiry_name: string;
+    counsellor_id: number;
+    counsellor_name: string;
+  }>;
 }
 
 export interface CalendarTrip {

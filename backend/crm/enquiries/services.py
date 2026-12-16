@@ -13,7 +13,7 @@ from decimal import Decimal
 from typing import Iterable, Optional
 
 from django.db import transaction
-from django.db.models import Count, Q
+from django.db.models import Count, F, Max, Q
 
 from crm.accounts.models import CustomUser
 from .models import Enquiry, EnquiryComment, TourPackage
@@ -51,14 +51,126 @@ def parse_travel_date(raw: Optional[str]) -> Optional[date]:
     return None
 
 
-def _pick_sales_person() -> Optional[CustomUser]:
-    """Assign to the active sales person with the fewest open leads."""
+COUNSELLOR_ROLES = ("sales_person", "counselor")
+
+
+def eligible_counsellors_qs():
+    """Active, approved counsellors/sales reps eligible for automated lead routing."""
+    return CustomUser.objects.filter(
+        is_active=True,
+        is_approved=True,
+        role__in=COUNSELLOR_ROLES,
+    )
+
+
+def pick_next_counsellor() -> Optional[CustomUser]:
+    """
+    Fair least-load + round-robin counsellor allocation:
+    1. Fewest currently open leads (status in new/contacted)
+    2. Fewest total leads overall
+    3. Oldest / never-assigned last lead timestamp (round-robin tie-breaker)
+    4. Lowest user id
+    """
     return (
-        CustomUser.objects.filter(is_active=True, is_approved=True, role__in=["sales_person", "counselor"])
-        .annotate(open_leads=Count("assigned_enquiries", filter=Q(assigned_enquiries__status__in=["new", "contacted"])))
-        .order_by("open_leads", "id")
+        eligible_counsellors_qs()
+        .annotate(
+            open_leads=Count(
+                "assigned_enquiries",
+                filter=Q(assigned_enquiries__status__in=["new", "contacted"]),
+                distinct=True,
+            ),
+            total_leads=Count("assigned_enquiries", distinct=True),
+            last_assigned=Max("assigned_enquiries__created_at"),
+        )
+        .order_by("open_leads", "total_leads", F("last_assigned").asc(nulls_first=True), "id")
         .first()
     )
+
+
+_pick_sales_person = pick_next_counsellor
+
+
+def allocate_unassigned_enquiries(reason: str = "Algorithmic counsellor allocation") -> dict:
+    """
+    Assign all unassigned open enquiries across eligible active/approved counsellors
+    using least-open-leads + round-robin balancing. Safe to run repeatedly.
+    """
+    with transaction.atomic():
+        unassigned = list(
+            Enquiry.objects.select_for_update()
+            .filter(sales_person__isnull=True, status__in=["new", "contacted"])
+            .order_by("created_at", "id")
+        )
+        if not unassigned:
+            return {"allocated": 0, "remaining_unassigned": 0, "assignments": []}
+
+        counsellors = list(
+            eligible_counsellors_qs()
+            .annotate(
+                open_leads=Count(
+                    "assigned_enquiries",
+                    filter=Q(assigned_enquiries__status__in=["new", "contacted"]),
+                    distinct=True,
+                ),
+                total_leads=Count("assigned_enquiries", distinct=True),
+                last_assigned=Max("assigned_enquiries__created_at"),
+            )
+            .order_by("open_leads", "total_leads", F("last_assigned").asc(nulls_first=True), "id")
+        )
+        if not counsellors:
+            return {"allocated": 0, "remaining_unassigned": len(unassigned), "assignments": []}
+
+        # Track in-memory buckets so multi-lead allocation stays balanced without re-querying per row
+        buckets = [
+            [
+                c.open_leads,
+                c.total_leads,
+                c.last_assigned.timestamp() if c.last_assigned else 0.0,
+                c.id,
+                c,
+            ]
+            for c in counsellors
+        ]
+
+        assignments = []
+        comments_to_create = []
+        seq = 0
+        for enquiry in unassigned:
+            buckets.sort(key=lambda b: (b[0], b[1], b[2], b[3]))
+            chosen_bucket = buckets[0]
+            counsellor = chosen_bucket[4]
+
+            enquiry.sales_person = counsellor
+            enquiry.save(update_fields=["sales_person", "updated_at"])
+
+            chosen_bucket[0] += 1
+            chosen_bucket[1] += 1
+            seq += 1
+            chosen_bucket[2] = max(chosen_bucket[2], datetime.now().timestamp()) + (seq * 1e-6)
+
+            assignments.append({
+                "enquiry_id": enquiry.id,
+                "enquiry_name": enquiry.name,
+                "counsellor_id": counsellor.id,
+                "counsellor_name": counsellor.display_name,
+            })
+            comments_to_create.append(
+                EnquiryComment(
+                    enquiry=enquiry,
+                    author=None,
+                    call_status="general_note",
+                    comment_text=f"Auto-allocated to {counsellor.display_name} ({reason}).",
+                )
+            )
+
+        if comments_to_create:
+            EnquiryComment.objects.bulk_create(comments_to_create)
+
+        return {
+            "allocated": len(assignments),
+            "remaining_unassigned": 0,
+            "assignments": assignments,
+        }
 
 
 def create_lead_from_website(data: dict) -> dict:
@@ -90,6 +202,7 @@ def create_lead_from_website(data: dict) -> dict:
     notes = "\n".join(note_lines)
 
     with transaction.atomic():
+        assigned = pick_next_counsellor()
         enquiry = Enquiry(
             name=payload.name.strip()[:120],
             contact=payload.phone.strip()[:20],
@@ -105,17 +218,18 @@ def create_lead_from_website(data: dict) -> dict:
             status="new",
             source="website",
             external_ref=ref,
-            sales_person=_pick_sales_person(),
+            sales_person=assigned,
             notes=notes,
         )
         enquiry.save()
+        alloc_note = f" Assigned to {assigned.display_name}." if assigned else " Pending counsellor assignment (no active counsellor accounts yet)."
         EnquiryComment.objects.create(
             enquiry=enquiry,
             author=None,
             call_status="general_note",
-            comment_text=f"New lead from the website. {notes}",
+            comment_text=f"New lead from the website.{alloc_note} {notes}",
         )
-    return {"id": enquiry.id, "created": True}
+    return {"id": enquiry.id, "created": True, "sales_person_id": assigned.id if assigned else None}
 
 
 def upsert_packages(items: Iterable[dict]) -> dict:

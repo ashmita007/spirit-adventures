@@ -42,7 +42,8 @@ export function middleware(request: NextRequest) {
     const ip = forwarded ? forwarded.split(',')[0].trim() : (realIp || '127.0.0.1');
     const now = Date.now();
     const windowMs = 60 * 1000; // 1 minute window
-    const maxRequests = 100; // 100 requests per minute per IP
+    const isSignedInTeam = Boolean(request.cookies.get('sessionid')?.value);
+    const maxRequests = isSignedInTeam ? 600 : 120; // signed-in CRM/Owner workflows fire batched API calls
 
     const timestamps = ipRequestTimestamps.get(ip) || [];
     const validTimestamps = timestamps.filter(t => now - t < windowMs);

@@ -53,16 +53,16 @@ export function TablePagination({
   };
 
   return (
-    <div className="flex flex-col sm:flex-row items-center justify-between gap-4 px-6 py-4 bg-white border-t border-slate-200">
+    <div className="flex flex-col sm:flex-row items-center justify-between gap-4 px-4 sm:px-6 py-4 bg-[#eef5fb]/70 border-t-2 border-[#dbe8f4]">
       {/* Left: Summary & Page Size Selector */}
-      <div className="flex flex-wrap items-center gap-3 text-xs sm:text-sm text-slate-600">
+      <div className="flex flex-wrap items-center justify-center sm:justify-start gap-3 text-xs sm:text-sm text-slate-600">
         <span>
           Showing <strong className="font-semibold text-slate-900">{startItem}</strong> to{" "}
           <strong className="font-semibold text-slate-900">{endItem}</strong> of{" "}
           <strong className="font-semibold text-slate-900">{totalItems}</strong> {itemLabel}
         </span>
-        <div className="flex items-center gap-1.5 pl-2 border-l border-slate-200">
-          <label htmlFor="pageSizeSelect" className="text-slate-500">Per page:</label>
+        <div className="flex items-center gap-2 pl-2 border-l-2 border-[#dbe8f4]">
+          <label htmlFor="pageSizeSelect" className="text-slate-600 font-semibold">Per page:</label>
           <Select
             id="pageSizeSelect"
             value={pageSize}
@@ -70,7 +70,7 @@ export function TablePagination({
               onPageSizeChange(Number(e.target.value));
               onPageChange(1);
             }}
-            className="rounded-lg border border-slate-200 bg-slate-50 px-2 py-1 text-xs font-semibold text-slate-800 focus:border-brand-ocean focus:outline-none focus:ring-1 focus:ring-brand-ocean"
+            className="sa-3d-input !rounded-xl !px-2.5 !py-1.5 text-xs font-extrabold text-[#062c4a] min-h-[38px]"
           >
             {pageSizeOptions.map((opt) => (
               <option key={opt} value={opt}>
@@ -82,29 +82,33 @@ export function TablePagination({
       </div>
 
       {/* Right: Page Navigation Controls */}
-      <div className="flex items-center gap-1">
+      <div className="flex flex-wrap items-center justify-center gap-1.5">
         {/* First Page */}
         <button
+          type="button"
           onClick={() => onPageChange(1)}
           disabled={safeCurrentPage <= 1}
           title="First Page"
-          className="p-1.5 rounded-lg border border-slate-200 text-slate-500 hover:bg-slate-100 hover:text-slate-900 disabled:opacity-40 disabled:pointer-events-none transition-colors"
+          aria-label="First Page"
+          className="sa-3d-btn sa-3d-light !p-2 !rounded-xl min-h-[40px] min-w-[40px] disabled:opacity-40 disabled:pointer-events-none"
         >
           <ChevronsLeft className="w-4 h-4" />
         </button>
 
         {/* Previous Page */}
         <button
+          type="button"
           onClick={() => onPageChange(safeCurrentPage - 1)}
           disabled={safeCurrentPage <= 1}
           title="Previous Page"
-          className="p-1.5 rounded-lg border border-slate-200 text-slate-500 hover:bg-slate-100 hover:text-slate-900 disabled:opacity-40 disabled:pointer-events-none transition-colors"
+          aria-label="Previous Page"
+          className="sa-3d-btn sa-3d-light !p-2 !rounded-xl min-h-[40px] min-w-[40px] disabled:opacity-40 disabled:pointer-events-none"
         >
           <ChevronLeft className="w-4 h-4" />
         </button>
 
         {/* Numbered Page Buttons */}
-        <div className="flex items-center gap-1 mx-1">
+        <div className="flex items-center gap-1.5 mx-1">
           {getPageNumbers().map((p, idx) => {
             if (p === "...") {
               return (
@@ -116,12 +120,13 @@ export function TablePagination({
             const isCurrent = p === safeCurrentPage;
             return (
               <button
+                type="button"
                 key={`page-${p}`}
                 onClick={() => onPageChange(p as number)}
-                className={`min-w-[32px] h-8 px-2 rounded-lg text-xs font-semibold transition ${
+                className={`sa-3d-btn min-w-[38px] min-h-[40px] !px-2.5 !py-1.5 !rounded-xl text-xs font-extrabold ${
                   isCurrent
-                    ? "bg-brand-ocean text-white shadow-sm ring-1 ring-brand-ocean"
-                    : "border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 hover:text-slate-900"
+                    ? "sa-3d-navy !text-[#ffd60a]"
+                    : "sa-3d-light"
                 }`}
               >
                 {p}
@@ -132,20 +137,24 @@ export function TablePagination({
 
         {/* Next Page */}
         <button
+          type="button"
           onClick={() => onPageChange(safeCurrentPage + 1)}
           disabled={safeCurrentPage >= totalPages}
           title="Next Page"
-          className="p-1.5 rounded-lg border border-slate-200 text-slate-500 hover:bg-slate-100 hover:text-slate-900 disabled:opacity-40 disabled:pointer-events-none transition-colors"
+          aria-label="Next Page"
+          className="sa-3d-btn sa-3d-light !p-2 !rounded-xl min-h-[40px] min-w-[40px] disabled:opacity-40 disabled:pointer-events-none"
         >
           <ChevronRight className="w-4 h-4" />
         </button>
 
         {/* Last Page */}
         <button
+          type="button"
           onClick={() => onPageChange(totalPages)}
           disabled={safeCurrentPage >= totalPages}
           title="Last Page"
-          className="p-1.5 rounded-lg border border-slate-200 text-slate-500 hover:bg-slate-100 hover:text-slate-900 disabled:opacity-40 disabled:pointer-events-none transition-colors"
+          aria-label="Last Page"
+          className="sa-3d-btn sa-3d-light !p-2 !rounded-xl min-h-[40px] min-w-[40px] disabled:opacity-40 disabled:pointer-events-none"
         >
           <ChevronsRight className="w-4 h-4" />
         </button>

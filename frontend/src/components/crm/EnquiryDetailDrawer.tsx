@@ -5,39 +5,43 @@ import Link from 'next/link';
 import {
   X,
   Phone,
-  Mail,
   MapPin,
   Calendar,
   Bed,
-  Users,
   CreditCard,
   MessageSquare,
+  MessageCircle,
   Send,
   ExternalLink,
   Edit,
-  Clock,
-  User,
+  User as UserIcon,
   Trash2,
   CheckCircle2,
-  Train,
   Compass,
-  AlertCircle
+  Check,
 } from 'lucide-react';
-import { Enquiry } from '@/lib/crm/types';
+import { Enquiry, TourPackage, User } from '@/lib/crm/types';
 import { api } from '@/lib/crm/api';
 import { useAuth } from '@/components/crm/auth-context';
-import { Select } from "@/components/ui/select";
+import { CALL_STATUS_OPTIONS, formatCrmDate, STATUS_OPTIONS, statusMeta, whatsappHref } from '@/lib/crm/utils';
+import { Select } from '@/components/ui/select';
 
 interface EnquiryDetailDrawerProps {
   enquiryId: number | null;
   onClose: () => void;
   onRefresh: () => void;
+  salespersons?: User[];
+  packages?: TourPackage[];
+  onNotify?: (msg: string, bad?: boolean) => void;
 }
 
 export const EnquiryDetailDrawer: React.FC<EnquiryDetailDrawerProps> = ({
   enquiryId,
   onClose,
   onRefresh,
+  salespersons = [],
+  packages = [],
+  onNotify,
 }) => {
   const auth = useAuth();
   const [enquiry, setEnquiry] = useState<Enquiry | null>(null);
@@ -46,7 +50,6 @@ export const EnquiryDetailDrawer: React.FC<EnquiryDetailDrawerProps> = ({
   const [callStatus, setCallStatus] = useState('connected');
   const [submittingComment, setSubmittingComment] = useState(false);
 
-  // Modals state
   const [showStatusModal, setShowStatusModal] = useState(false);
   const [statusVal, setStatusVal] = useState('');
   const [statusNote, setStatusNote] = useState('');
@@ -59,11 +62,26 @@ export const EnquiryDetailDrawer: React.FC<EnquiryDetailDrawerProps> = ({
   const [showFollowupModal, setShowFollowupModal] = useState(false);
   const [followupDateVal, setFollowupDateVal] = useState('');
 
-  useEffect(() => {
-    if (enquiryId) {
-      loadDetails(enquiryId);
-    }
-  }, [enquiryId]);
+  const [editingLead, setEditingLead] = useState(false);
+  const [editForm, setEditForm] = useState({
+    name: '',
+    contact: '',
+    email: '',
+    departure_city: '',
+    date_of_travel: '',
+    pnr_up: '',
+    pnr_down: '',
+    accommodation_type: 'sharing',
+    total_people: 1,
+    boys_count: 0,
+    girls_count: 0,
+    couples_count: 0,
+    total_amount: 0,
+    tour_package_id: '',
+    sales_person_id: '',
+  });
+  const [savingEdit, setSavingEdit] = useState(false);
+  const [confirmDelete, setConfirmDelete] = useState(false);
 
   const loadDetails = async (id: number) => {
     setLoading(true);
@@ -72,28 +90,61 @@ export const EnquiryDetailDrawer: React.FC<EnquiryDetailDrawerProps> = ({
       setEnquiry(data);
       setStatusVal(data.status);
       setFollowupDateVal(data.followup_date || '');
-    } catch (err) {
-      console.error(err);
+      setEditForm({
+        name: data.name || '',
+        contact: data.contact || '',
+        email: data.email || '',
+        departure_city: data.departure_city || '',
+        date_of_travel: data.date_of_travel || '',
+        pnr_up: data.pnr_up || '',
+        pnr_down: data.pnr_down || '',
+        accommodation_type: data.accommodation_type || 'sharing',
+        total_people: data.total_people || 1,
+        boys_count: data.boys_count || 0,
+        girls_count: data.girls_count || 0,
+        couples_count: data.couples_count || 0,
+        total_amount: Number(data.total_amount || 0),
+        tour_package_id: data.tour_package_id ? String(data.tour_package_id) : '',
+        sales_person_id: data.sales_person_id ? String(data.sales_person_id) : '',
+      });
+    } catch (err: unknown) {
+      onNotify?.(err instanceof Error ? err.message : 'Could not load enquiry.', true);
     } finally {
       setLoading(false);
     }
   };
+
+  useEffect(() => {
+    if (enquiryId) {
+      setEditingLead(false);
+      setConfirmDelete(false);
+      loadDetails(enquiryId);
+    }
+  }, [enquiryId]);
+
+  useEffect(() => {
+    if (!enquiryId) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [enquiryId, onClose]);
 
   if (!enquiryId) return null;
 
   const handleAddComment = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!newComment.trim() || !enquiry) return;
-
     setSubmittingComment(true);
     try {
       await api.addComment(enquiry.id, newComment.trim(), callStatus);
       setNewComment('');
+      onNotify?.('Comment added.');
       await loadDetails(enquiry.id);
       onRefresh();
-    } catch (err) {
-      console.error(err);
-      alert('Failed to add comment');
+    } catch (err: unknown) {
+      onNotify?.(err instanceof Error ? err.message : 'Failed to add comment.', true);
     } finally {
       setSubmittingComment(false);
     }
@@ -106,10 +157,11 @@ export const EnquiryDetailDrawer: React.FC<EnquiryDetailDrawerProps> = ({
       await api.updateStatus(enquiry.id, statusVal, statusNote.trim() || undefined);
       setShowStatusModal(false);
       setStatusNote('');
+      onNotify?.('Lead status updated.');
       await loadDetails(enquiry.id);
       onRefresh();
-    } catch (err) {
-      console.error(err);
+    } catch (err: unknown) {
+      onNotify?.(err instanceof Error ? err.message : 'Failed to update status.', true);
     }
   };
 
@@ -128,17 +180,18 @@ export const EnquiryDetailDrawer: React.FC<EnquiryDetailDrawerProps> = ({
       const noteStr = payNote.trim() ? ` (${payNote.trim()})` : '';
       await api.addComment(
         enquiry.id,
-        `Payment Recorded: ₹${added.toLocaleString()} via ${payMode.toUpperCase()}${noteStr}. Advance: ₹${newAdv.toLocaleString()} / Balance: ₹${Math.max(0, totalAmt - newAdv).toLocaleString()}`,
-        'payment_followup'
+        `Payment Recorded: ₹${added.toLocaleString('en-IN')} via ${payMode.toUpperCase()}${noteStr}. Advance: ₹${newAdv.toLocaleString('en-IN')} / Balance: ₹${Math.max(0, totalAmt - newAdv).toLocaleString('en-IN')}`,
+        'advance_collected'
       );
 
       setShowPaymentModal(false);
       setPayAmount('');
       setPayNote('');
+      onNotify?.(`Recorded ₹${added.toLocaleString('en-IN')} payment.`);
       await loadDetails(enquiry.id);
       onRefresh();
-    } catch (err) {
-      console.error(err);
+    } catch (err: unknown) {
+      onNotify?.(err instanceof Error ? err.message : 'Failed to record payment.', true);
     }
   };
 
@@ -148,21 +201,59 @@ export const EnquiryDetailDrawer: React.FC<EnquiryDetailDrawerProps> = ({
     try {
       await api.updateFollowupDate(enquiry.id, followupDateVal);
       setShowFollowupModal(false);
+      onNotify?.('Follow-up date updated.');
       await loadDetails(enquiry.id);
       onRefresh();
-    } catch (err) {
-      console.error(err);
+    } catch (err: unknown) {
+      onNotify?.(err instanceof Error ? err.message : 'Failed to update follow-up date.', true);
+    }
+  };
+
+  const handleSaveEdit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!enquiry) return;
+    setSavingEdit(true);
+    try {
+      const payload: Record<string, unknown> = {
+        name: editForm.name.trim(),
+        contact: editForm.contact.trim(),
+        email: editForm.email.trim() || null,
+        departure_city: editForm.departure_city.trim() || 'Bangalore',
+        date_of_travel: editForm.date_of_travel,
+        pnr_up: editForm.pnr_up.trim() || null,
+        pnr_down: editForm.pnr_down.trim() || null,
+        accommodation_type: editForm.accommodation_type,
+        total_people: Math.max(1, Number(editForm.total_people) || 1),
+        boys_count: Math.max(0, Number(editForm.boys_count) || 0),
+        girls_count: Math.max(0, Number(editForm.girls_count) || 0),
+        couples_count: Math.max(0, Number(editForm.couples_count) || 0),
+        total_amount: Math.max(0, Number(editForm.total_amount) || 0),
+        tour_package_id: editForm.tour_package_id ? Number(editForm.tour_package_id) : null,
+      };
+      if (auth.isManager) {
+        payload.sales_person_id = editForm.sales_person_id ? Number(editForm.sales_person_id) : null;
+      }
+      await api.updateEnquiry(enquiry.id, payload);
+      setEditingLead(false);
+      onNotify?.('Lead details updated.');
+      await loadDetails(enquiry.id);
+      onRefresh();
+    } catch (err: unknown) {
+      onNotify?.(err instanceof Error ? err.message : 'Failed to save changes.', true);
+    } finally {
+      setSavingEdit(false);
     }
   };
 
   const handleDelete = async () => {
-    if (!enquiry || !confirm(`Are you sure you want to delete enquiry for ${enquiry.name}?`)) return;
+    if (!enquiry) return;
     try {
       await api.deleteEnquiry(enquiry.id);
+      onNotify?.(`Deleted enquiry #${enquiry.id}.`);
       onRefresh();
       onClose();
-    } catch (err) {
-      console.error(err);
+    } catch (err: unknown) {
+      onNotify?.(err instanceof Error ? err.message : 'Failed to delete enquiry.', true);
     }
   };
 
@@ -171,98 +262,94 @@ export const EnquiryDetailDrawer: React.FC<EnquiryDetailDrawerProps> = ({
   const balanceAmount = parseFloat(String(enquiry?.balance_amount || 0));
   const paidPercent = totalAmount > 0 ? Math.min(100, Math.round((advancePaid / totalAmount) * 100)) : 0;
   const isFullyPaid = totalAmount > 0 && advancePaid >= totalAmount;
+  const sm = statusMeta(enquiry?.status);
 
   return (
-    <div data-crm-fade className="fixed inset-0 z-50 flex items-center justify-end bg-slate-900/50 backdrop-blur-xs">
-      <div data-crm-drawer className="relative w-full max-w-2xl h-full bg-[#f8f9fa] border-l border-slate-200 shadow-2xl flex flex-col text-slate-800">
-        {/* Profile Header */}
-        <div
-          className="p-5 text-white relative shrink-0"
-          style={{
-            background: 'linear-gradient(135deg, #0A6FAE 0%, #062B49 100%)',
-          }}
-        >
+    <div
+      className="crm-fade fixed inset-0 z-50 flex items-center justify-end bg-slate-900/40"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
+      role="dialog"
+      aria-modal="true"
+      aria-label={enquiry ? `Enquiry ${enquiry.name}` : 'Enquiry details'}
+    >
+      <div className="crm-drawer relative w-full max-w-xl h-full bg-[#f8fafc] border-l border-slate-200 shadow-2xl flex flex-col text-slate-800">
+        <div className="px-5 py-4 bg-[#062B49] text-white shrink-0 border-b border-slate-800">
           <div className="flex items-center justify-between mb-3">
             <div className="flex items-center gap-2">
-              <span className="text-xs font-mono font-bold px-2 py-0.5 rounded bg-white/20 text-white border border-white/30">
+              <span className="text-[11px] font-mono font-semibold px-2 py-0.5 rounded bg-white/15 text-white">
                 ENQ #{enquiry?.id}
               </span>
-              <span
-                className={`text-[10px] font-bold uppercase px-2.5 py-0.5 rounded-full shadow-xs ${
-                  enquiry?.status === 'booked' || enquiry?.status === 'travelled'
-                    ? 'bg-emerald-500 text-white'
-                    : enquiry?.status === 'cancelled'
-                    ? 'bg-rose-600 text-white'
-                    : 'bg-white text-[#0A6FAE]'
-                }`}
-              >
-                {enquiry?.status}
+              <span className="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-white text-[#062B49]">
+                {sm.label}
               </span>
             </div>
 
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-1.5">
               {enquiry && (
                 <Link
                   href={`/crm/enquiry/${enquiry.id}`}
-                  className="p-1.5 rounded-md text-white/90 hover:text-white hover:bg-white/20 transition flex items-center gap-1 text-xs font-semibold"
-                  title="Open Full Page Profile"
+                  className="crm-btn bg-white/10 hover:bg-white/20 text-white h-8 px-2.5 text-xs"
                 >
-                  <ExternalLink className="h-4 w-4" /> Full Profile
+                  <ExternalLink className="h-3.5 w-3.5" /> Open Full Profile
                 </Link>
               )}
               {auth.canDelete && (
                 <button
-                  onClick={handleDelete}
-                  className="p-1.5 rounded-md text-white/80 hover:text-white hover:bg-white/20 transition cursor-pointer"
-                  title="Delete Enquiry (Manager Only)"
+                  type="button"
+                  onClick={() => setConfirmDelete(!confirmDelete)}
+                  aria-label="Delete enquiry"
+                  className="crm-btn bg-white/10 hover:bg-rose-600 text-white h-8 w-8 !p-0"
                 >
-                  <Trash2 className="h-4 w-4" />
+                  <Trash2 className="h-3.5 w-3.5" />
                 </button>
               )}
               <button
+                type="button"
                 onClick={onClose}
-                className="p-1.5 rounded-md text-white/80 hover:text-white hover:bg-white/20 transition cursor-pointer"
+                aria-label="Close drawer"
+                className="crm-btn bg-white/10 hover:bg-white/20 text-white h-8 w-8 !p-0"
               >
-                <X className="h-5 w-5" />
+                <X className="h-4 w-4" />
               </button>
             </div>
           </div>
 
-          {/* Profile identity info */}
-          <div className="flex items-center gap-4">
-            <div className="w-16 h-16 rounded-full bg-white text-[#0A6FAE] flex items-center justify-center font-bold text-2xl shadow-md border-3 border-white shrink-0">
-              <User className="w-8 h-8 text-[#062B49]" />
+          {confirmDelete && enquiry && (
+            <div className="mb-3 p-2.5 rounded-lg bg-rose-950/90 border border-rose-400 flex items-center justify-between gap-2 text-xs">
+              <span>Delete <strong>{enquiry.name}</strong> permanently?</span>
+              <div className="flex gap-1.5">
+                <button type="button" onClick={() => setConfirmDelete(false)} className="px-2.5 py-1 rounded bg-white/20 font-semibold">
+                  Cancel
+                </button>
+                <button type="button" onClick={handleDelete} className="px-2.5 py-1 rounded bg-rose-600 font-semibold text-white">
+                  Confirm
+                </button>
+              </div>
+            </div>
+          )}
+
+          <div className="flex items-center gap-3.5">
+            <div className="w-11 h-11 rounded-xl bg-white/15 text-white flex items-center justify-center shrink-0">
+              <UserIcon className="w-5 h-5" />
             </div>
 
             <div className="min-w-0 flex-1">
-              <h2 className="text-xl font-bold tracking-tight text-white truncate">
-                {enquiry?.name || 'Loading details...'}
+              <h2 className="text-lg font-bold tracking-tight text-white truncate">
+                {enquiry?.name || 'Loading…'}
               </h2>
               {enquiry && (
                 <div className="flex flex-wrap items-center gap-2 mt-1 text-xs">
-                  <span className="flex items-center gap-1 text-white/90 font-medium">
-                    <Phone className="w-3 h-3 transform rotate-90" />
-                    {enquiry.contact}
-                  </span>
-                  <a
-                    href={`tel:${enquiry.contact}`}
-                    className="inline-flex items-center gap-1 px-2.5 py-0.5 bg-white text-slate-800 rounded font-semibold hover:bg-slate-100 shadow-2xs"
-                  >
-                    <Phone className="w-2.5 h-2.5 text-emerald-600" /> Call
+                  <span className="font-mono text-sky-200">{enquiry.contact}</span>
+                  <a href={`tel:${enquiry.contact}`} className="px-2 py-0.5 rounded bg-white/15 hover:bg-white/25 text-white text-[11px] font-medium inline-flex items-center gap-1">
+                    <Phone className="w-3 h-3" /> Call
                   </a>
-                  <a
-                    href={`https://wa.me/91${enquiry.contact.replace(/\D/g, '')}`}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="inline-flex items-center gap-1 px-2.5 py-0.5 bg-white text-slate-800 rounded font-semibold hover:bg-slate-100 shadow-2xs"
-                  >
-                    <MessageSquare className="w-2.5 h-2.5 text-emerald-600" /> WhatsApp
+                  <a href={whatsappHref(enquiry.contact)} target="_blank" rel="noreferrer" className="px-2 py-0.5 rounded bg-emerald-500 hover:bg-emerald-600 text-white text-[11px] font-medium inline-flex items-center gap-1">
+                    <MessageCircle className="w-3 h-3" /> WhatsApp
                   </a>
-                  <button
-                    onClick={() => setShowStatusModal(true)}
-                    className="inline-flex items-center gap-1 px-2.5 py-0.5 bg-white text-slate-800 rounded font-semibold hover:bg-slate-100 shadow-2xs"
-                  >
-                    <Edit className="w-2.5 h-2.5 text-[#0A6FAE]" /> Edit Status
+                  <button type="button" onClick={() => setShowStatusModal(true)} className="px-2 py-0.5 rounded bg-amber-400 hover:bg-amber-300 text-slate-900 text-[11px] font-semibold inline-flex items-center gap-1 cursor-pointer">
+                    <Edit className="w-3 h-3" /> Status
                   </button>
                 </div>
               )}
@@ -270,244 +357,254 @@ export const EnquiryDetailDrawer: React.FC<EnquiryDetailDrawerProps> = ({
           </div>
         </div>
 
-        {/* Scrollable Content */}
-        <div className="flex-1 overflow-y-auto p-4 space-y-4">
+        <div className="flex-1 overflow-y-auto p-4 space-y-3.5">
           {loading || !enquiry ? (
-            <div className="flex flex-col items-center justify-center py-20 text-slate-400 text-sm">
-              <div className="w-8 h-8 border-3 border-[#062B49] border-t-transparent rounded-full animate-spin mb-3"></div>
-              Loading enquiry profile...
+            <div className="crm-card flex flex-col items-center justify-center py-20 text-slate-500 text-xs">
+              <div className="w-7 h-7 border-2 border-[#0A6FAE] border-t-transparent rounded-full animate-spin mb-2" />
+              Loading enquiry details…
             </div>
           ) : (
             <>
-              {/* Traveler & Tour Information Card */}
-              <div className="bg-white rounded-xl shadow-xs border border-slate-200 overflow-hidden">
-                <div className="bg-slate-50 px-4 py-2.5 border-b border-slate-200 flex items-center justify-between text-xs font-bold text-slate-700">
+              <div className="crm-card overflow-hidden">
+                <div className="bg-slate-50 px-4 py-2.5 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2 text-xs font-semibold text-slate-800">
                   <span className="flex items-center gap-1.5">
                     <Compass className="w-3.5 h-3.5 text-[#0A6FAE]" />
-                    Expedition & Traveler Details
+                    Expedition &amp; Traveler Details
                   </span>
-                  <span className="text-slate-500 font-medium">
-                    Counsellor: <strong className="text-slate-800">{enquiry.sales_person_name || 'Unassigned'}</strong>
-                  </span>
-                </div>
-
-                <div className="p-4 space-y-2.5 text-xs">
-                  <div className="flex border-b border-slate-100 pb-2">
-                    <span className="w-36 font-semibold text-slate-500 shrink-0">Subject / Tour</span>
-                    <span className="font-semibold text-slate-800 flex items-center gap-1 text-sm">
-                      {enquiry.tour_name}
+                  <div className="flex items-center gap-2.5">
+                    <span className="text-slate-500 font-normal">
+                      Counsellor: <strong className="text-slate-900">{enquiry.sales_person_name || 'Unassigned'}</strong>
                     </span>
-                  </div>
-
-                  <div className="flex border-b border-slate-100 pb-2">
-                    <span className="w-36 font-semibold text-slate-500 shrink-0">Departure City</span>
-                    <span className="text-slate-700 flex items-center gap-1 font-medium">
-                      <MapPin className="w-3 h-3 text-slate-400" />
-                      {enquiry.departure_city || 'Not specified'}
-                    </span>
-                  </div>
-
-                  <div className="flex border-b border-slate-100 pb-2">
-                    <span className="w-36 font-semibold text-slate-500 shrink-0">Accommodation</span>
-                    <span className="capitalize font-medium text-slate-800 flex items-center gap-1">
-                      <Bed className="w-3 h-3 text-slate-400" />
-                      {enquiry.accommodation_type || 'Sharing'}
-                    </span>
-                  </div>
-
-                  <div className="flex border-b border-slate-100 pb-2">
-                    <span className="w-36 font-semibold text-slate-500 shrink-0">Date of Travel</span>
-                    <span className="font-medium text-slate-800 flex items-center gap-1">
-                      <Calendar className="w-3 h-3 text-[#062B49]" />
-                      {enquiry.date_of_travel}
-                    </span>
-                  </div>
-
-                  <div className="flex border-b border-slate-100 pb-2">
-                    <span className="w-36 font-semibold text-slate-500 shrink-0">PNR Numbers</span>
-                    <div className="flex items-center gap-3">
-                      <span>Up: <code className="font-mono bg-slate-100 px-1 rounded text-sky-700 font-bold">{enquiry.pnr_up || '—'}</code></span>
-                      <span>Down: <code className="font-mono bg-slate-100 px-1 rounded text-teal-700 font-bold">{enquiry.pnr_down || '—'}</code></span>
-                    </div>
-                  </div>
-
-                  <div className="flex border-b border-slate-100 pb-2">
-                    <span className="w-36 font-semibold text-slate-500 shrink-0">Group Segregation</span>
-                    <div className="flex flex-wrap items-center gap-1.5">
-                      <span className="px-1.5 py-0.5 rounded bg-slate-100 font-bold text-slate-700">
-                        {enquiry.total_people} Total
-                      </span>
-                      <span className="px-1.5 py-0.5 rounded bg-blue-50 text-blue-700 font-medium">
-                        {enquiry.boys_count} Boys
-                      </span>
-                      <span className="px-1.5 py-0.5 rounded bg-pink-50 text-pink-700 font-medium">
-                        {enquiry.girls_count} Girls
-                      </span>
-                      <span className="px-1.5 py-0.5 rounded bg-purple-50 text-purple-700 font-medium">
-                        {enquiry.couples_count} Couples
-                      </span>
-                    </div>
-                  </div>
-
-                  <div className="flex items-center justify-between pt-0.5">
-                    <div className="flex items-center">
-                      <span className="w-36 font-semibold text-slate-500 shrink-0">Follow-up Date</span>
-                      <span className="font-bold text-slate-800">
-                        {enquiry.followup_date || 'Not scheduled'}
-                      </span>
-                    </div>
                     <button
-                      onClick={() => setShowFollowupModal(true)}
-                      className="px-2 py-0.5 text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 rounded flex items-center gap-1"
+                      type="button"
+                      onClick={() => setEditingLead(!editingLead)}
+                      className="crm-btn crm-btn-secondary h-7 px-2.5 text-[11px]"
                     >
-                      <Edit className="w-2.5 h-2.5 text-[#0A6FAE]" /> Edit
+                      <Edit className="w-3 h-3 text-[#0A6FAE]" />
+                      <span>{editingLead ? 'Cancel' : 'Edit'}</span>
                     </button>
                   </div>
                 </div>
+
+                {editingLead ? (
+                  <form onSubmit={handleSaveEdit} className="p-4 space-y-3 text-xs">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                      <label className="block">
+                        <span className="font-medium text-slate-600 block mb-1">Traveler Name</span>
+                        <input required value={editForm.name} onChange={(e) => setEditForm({ ...editForm, name: e.target.value })} className="crm-input w-full px-2.5 py-1.5 text-xs" />
+                      </label>
+                      <label className="block">
+                        <span className="font-medium text-slate-600 block mb-1">Contact</span>
+                        <input required value={editForm.contact} onChange={(e) => setEditForm({ ...editForm, contact: e.target.value })} className="crm-input w-full px-2.5 py-1.5 text-xs font-mono" />
+                      </label>
+                      <label className="block">
+                        <span className="font-medium text-slate-600 block mb-1">Email</span>
+                        <input type="email" value={editForm.email} onChange={(e) => setEditForm({ ...editForm, email: e.target.value })} className="crm-input w-full px-2.5 py-1.5 text-xs" />
+                      </label>
+                      <label className="block">
+                        <span className="font-medium text-slate-600 block mb-1">Departure City</span>
+                        <input value={editForm.departure_city} onChange={(e) => setEditForm({ ...editForm, departure_city: e.target.value })} className="crm-input w-full px-2.5 py-1.5 text-xs" />
+                      </label>
+                      {packages.length > 0 && (
+                        <label className="block">
+                          <span className="font-medium text-slate-600 block mb-1">Tour Package</span>
+                          <Select value={editForm.tour_package_id} onChange={(e) => setEditForm({ ...editForm, tour_package_id: e.target.value })} className="crm-input w-full px-2.5 py-1.5 text-xs">
+                            <option value="">Custom Tour</option>
+                            {packages.map((p) => (
+                              <option key={p.id} value={String(p.id)}>{p.name}</option>
+                            ))}
+                          </Select>
+                        </label>
+                      )}
+                      <label className="block">
+                        <span className="font-medium text-slate-600 block mb-1">Travel Date</span>
+                        <input type="date" value={editForm.date_of_travel} onChange={(e) => setEditForm({ ...editForm, date_of_travel: e.target.value })} className="crm-input w-full px-2.5 py-1.5 text-xs" />
+                      </label>
+                      <label className="block">
+                        <span className="font-medium text-slate-600 block mb-1">PNR Up</span>
+                        <input value={editForm.pnr_up} onChange={(e) => setEditForm({ ...editForm, pnr_up: e.target.value })} className="crm-input w-full px-2.5 py-1.5 text-xs font-mono" />
+                      </label>
+                      <label className="block">
+                        <span className="font-medium text-slate-600 block mb-1">PNR Down</span>
+                        <input value={editForm.pnr_down} onChange={(e) => setEditForm({ ...editForm, pnr_down: e.target.value })} className="crm-input w-full px-2.5 py-1.5 text-xs font-mono" />
+                      </label>
+                      <label className="block">
+                        <span className="font-medium text-slate-600 block mb-1">Total Amount (₹)</span>
+                        <input type="number" min="0" value={editForm.total_amount} onChange={(e) => setEditForm({ ...editForm, total_amount: Number(e.target.value) })} className="crm-input w-full px-2.5 py-1.5 text-xs font-mono" />
+                      </label>
+                      {auth.isManager && salespersons.length > 0 && (
+                        <label className="block">
+                          <span className="font-medium text-slate-600 block mb-1">Assigned Counsellor</span>
+                          <Select value={editForm.sales_person_id} onChange={(e) => setEditForm({ ...editForm, sales_person_id: e.target.value })} className="crm-input w-full px-2.5 py-1.5 text-xs">
+                            <option value="">Unassigned</option>
+                            {salespersons.map((sp) => (
+                              <option key={sp.id} value={String(sp.id)}>{sp.display_name}</option>
+                            ))}
+                          </Select>
+                        </label>
+                      )}
+                    </div>
+                    <div className="grid grid-cols-4 gap-2">
+                      <label className="block">
+                        <span className="font-medium text-slate-600 block mb-1">Pax</span>
+                        <input type="number" min="1" value={editForm.total_people} onChange={(e) => setEditForm({ ...editForm, total_people: Number(e.target.value) })} className="crm-input w-full px-2 py-1 text-xs" />
+                      </label>
+                      <label className="block">
+                        <span className="font-medium text-slate-600 block mb-1">Boys</span>
+                        <input type="number" min="0" value={editForm.boys_count} onChange={(e) => setEditForm({ ...editForm, boys_count: Number(e.target.value) })} className="crm-input w-full px-2 py-1 text-xs" />
+                      </label>
+                      <label className="block">
+                        <span className="font-medium text-slate-600 block mb-1">Girls</span>
+                        <input type="number" min="0" value={editForm.girls_count} onChange={(e) => setEditForm({ ...editForm, girls_count: Number(e.target.value) })} className="crm-input w-full px-2 py-1 text-xs" />
+                      </label>
+                      <label className="block">
+                        <span className="font-medium text-slate-600 block mb-1">Couples</span>
+                        <input type="number" min="0" value={editForm.couples_count} onChange={(e) => setEditForm({ ...editForm, couples_count: Number(e.target.value) })} className="crm-input w-full px-2 py-1 text-xs" />
+                      </label>
+                    </div>
+                    <div className="flex justify-end pt-1">
+                      <button type="submit" disabled={savingEdit} className="crm-btn crm-btn-primary h-8 px-3.5 text-xs">
+                        <Check className="w-3.5 h-3.5" /> {savingEdit ? 'Saving…' : 'Save Changes'}
+                      </button>
+                    </div>
+                  </form>
+                ) : (
+                  <div className="p-4 space-y-2 text-xs">
+                    <div className="flex border-b border-slate-100 pb-2">
+                      <span className="w-32 font-medium text-slate-500 shrink-0">Tour</span>
+                      <span className="font-semibold text-slate-900">{enquiry.tour_name}</span>
+                    </div>
+                    <div className="flex border-b border-slate-100 pb-2">
+                      <span className="w-32 font-medium text-slate-500 shrink-0">Departure City</span>
+                      <span className="text-slate-800 flex items-center gap-1">
+                        <MapPin className="w-3 h-3 text-slate-400" /> {enquiry.departure_city || 'Not specified'}
+                      </span>
+                    </div>
+                    <div className="flex border-b border-slate-100 pb-2">
+                      <span className="w-32 font-medium text-slate-500 shrink-0">Accommodation</span>
+                      <span className="capitalize text-slate-800 flex items-center gap-1">
+                        <Bed className="w-3 h-3 text-slate-400" /> {(enquiry.accommodation_type || 'sharing').replace('_', ' ')}
+                      </span>
+                    </div>
+                    <div className="flex border-b border-slate-100 pb-2">
+                      <span className="w-32 font-medium text-slate-500 shrink-0">Travel Date</span>
+                      <span className="text-slate-800 flex items-center gap-1">
+                        <Calendar className="w-3 h-3 text-[#0A6FAE]" /> {formatCrmDate(enquiry.date_of_travel)}
+                      </span>
+                    </div>
+                    <div className="flex border-b border-slate-100 pb-2">
+                      <span className="w-32 font-medium text-slate-500 shrink-0">PNR Numbers</span>
+                      <div className="flex items-center gap-3 font-mono">
+                        <span>Up: <strong className="text-[#0A6FAE]">{enquiry.pnr_up || '—'}</strong></span>
+                        <span>Down: <strong className="text-teal-700">{enquiry.pnr_down || '—'}</strong></span>
+                      </div>
+                    </div>
+                    <div className="flex border-b border-slate-100 pb-2">
+                      <span className="w-32 font-medium text-slate-500 shrink-0">Group</span>
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <span className="px-1.5 py-0.5 rounded bg-slate-100 font-semibold text-slate-800">{enquiry.total_people} Total</span>
+                        <span className="px-1.5 py-0.5 rounded bg-sky-50 text-[#0A6FAE] font-medium">{enquiry.boys_count} Boys</span>
+                        <span className="px-1.5 py-0.5 rounded bg-rose-50 text-rose-700 font-medium">{enquiry.girls_count} Girls</span>
+                        <span className="px-1.5 py-0.5 rounded bg-purple-50 text-purple-700 font-medium">{enquiry.couples_count} Couples</span>
+                      </div>
+                    </div>
+                    <div className="flex items-center justify-between pt-0.5">
+                      <div className="flex items-center">
+                        <span className="w-32 font-medium text-slate-500 shrink-0">Follow-up Date</span>
+                        <span className="font-semibold text-slate-900">{enquiry.followup_date ? formatCrmDate(enquiry.followup_date) : 'Not scheduled'}</span>
+                      </div>
+                      <button type="button" onClick={() => setShowFollowupModal(true)} className="crm-btn crm-btn-secondary h-7 px-2.5 text-[11px]">
+                        <Edit className="w-3 h-3 text-[#0A6FAE]" /> Edit
+                      </button>
+                    </div>
+                  </div>
+                )}
               </div>
 
-              {/* Payment Information Card */}
-              <div className="bg-white rounded-xl shadow-xs border border-slate-200 overflow-hidden">
-                <div className="bg-slate-50 px-4 py-2.5 border-b border-slate-200 flex items-center justify-between text-xs font-bold text-slate-700">
+              <div className="crm-card overflow-hidden">
+                <div className="bg-slate-50 px-4 py-2.5 border-b border-slate-200 flex items-center justify-between text-xs font-semibold text-slate-800">
                   <span className="flex items-center gap-1.5">
-                    <CreditCard className="w-3.5 h-3.5 text-[#0A6FAE]" />
-                    Payment Information
+                    <CreditCard className="w-3.5 h-3.5 text-[#0A6FAE]" /> Payment Information
                   </span>
-                  {isFullyPaid ? (
-                    <span className="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-bold">
-                      Paid in Full
-                    </span>
-                  ) : (
-                    <span className="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-bold">
-                      Pending
-                    </span>
-                  )}
+                  <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${isFullyPaid ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}`}>
+                    {isFullyPaid ? 'Paid in Full' : 'Pending'}
+                  </span>
                 </div>
-
                 <div className="p-4">
-                  {/* Progress Bar */}
-                  <div className="w-full bg-slate-200 rounded-full h-4 mb-3 overflow-hidden shadow-inner">
-                    <div
-                      className="bg-[#17a2b8] h-full text-white text-[10px] font-bold flex items-center justify-center transition duration-300"
-                      style={{ width: `${paidPercent}%` }}
-                    >
-                      {paidPercent}%
+                  <div className="w-full bg-slate-200 rounded-full h-2.5 mb-3 overflow-hidden">
+                    <div className="bg-[#0A6FAE] h-full transition-all" style={{ width: `${paidPercent}%` }} />
+                  </div>
+                  <div className="grid grid-cols-3 gap-2 text-center py-2 border-y border-slate-100 mb-3 text-xs font-mono">
+                    <div>
+                      <div className="text-[10px] text-slate-500 font-sans">Total</div>
+                      <div className="text-sm font-bold text-slate-900 mt-0.5">₹{totalAmount.toLocaleString('en-IN')}</div>
+                    </div>
+                    <div>
+                      <div className="text-[10px] text-slate-500 font-sans">Paid</div>
+                      <div className="text-sm font-bold text-emerald-600 mt-0.5">₹{advancePaid.toLocaleString('en-IN')}</div>
+                    </div>
+                    <div>
+                      <div className="text-[10px] text-slate-500 font-sans">Balance</div>
+                      <div className="text-sm font-bold text-rose-600 mt-0.5">₹{balanceAmount.toLocaleString('en-IN')}</div>
                     </div>
                   </div>
-
-                  {/* 3 Metrics */}
-                  <div className="grid grid-cols-3 gap-2 text-center py-2 border-y border-slate-100 mb-3 text-xs">
-                    <div>
-                      <div className="text-[10px] text-slate-400 font-bold">Target Fees</div>
-                      <div className="text-sm font-bold text-slate-800 mt-0.5">₹{totalAmount.toLocaleString()}</div>
-                    </div>
-                    <div>
-                      <div className="text-[10px] text-slate-400 font-bold">Advance Paid</div>
-                      <div className="text-sm font-bold text-emerald-600 mt-0.5">₹{advancePaid.toLocaleString()}</div>
-                    </div>
-                    <div>
-                      <div className="text-[10px] text-slate-400 font-bold">Balance Due</div>
-                      <div className="text-sm font-bold text-rose-600 mt-0.5">₹{balanceAmount.toLocaleString()}</div>
-                    </div>
-                  </div>
-
-                  <button
-                    onClick={() => setShowPaymentModal(true)}
-                    className="w-full py-2 px-3 bg-[#0A6FAE] hover:bg-[#062B49] text-white font-bold rounded-lg text-xs flex items-center justify-center gap-1.5 shadow-xs transition-colors cursor-pointer"
-                  >
+                  <button type="button" onClick={() => setShowPaymentModal(true)} className="crm-btn crm-btn-primary w-full h-8 text-xs">
                     <CreditCard className="w-3.5 h-3.5" /> + Record Payment
                   </button>
                 </div>
               </div>
 
-              {/* Comments & Follow-up History */}
-              <div className="bg-white rounded-xl shadow-xs border border-slate-200 overflow-hidden">
-                <div className="bg-slate-50 px-4 py-2.5 border-b border-slate-200 flex items-center justify-between text-xs font-bold text-slate-700">
+              <div className="crm-card overflow-hidden">
+                <div className="bg-slate-50 px-4 py-2.5 border-b border-slate-200 flex items-center justify-between text-xs font-semibold text-slate-800">
                   <span className="flex items-center gap-1.5">
                     <MessageSquare className="w-3.5 h-3.5 text-[#0A6FAE]" />
-                    Comments & Follow-up History ({enquiry.comments?.length || 0})
+                    Call &amp; Follow-up Timeline ({enquiry.comments?.length || 0})
                   </span>
                 </div>
-
                 <div className="p-4">
-                  {/* Add Comment Form */}
-                  <form onSubmit={handleAddComment} className="mb-4">
-                    <div className="grid grid-cols-1 md:grid-cols-3 gap-2 mb-2">
-                      <div>
-                        <Select
-                          value={callStatus}
-                          onChange={(e) => setCallStatus(e.target.value)}
-                          className="w-full px-2.5 py-1.5 bg-white border border-slate-300 rounded text-xs text-slate-800 focus:outline-hidden focus:border-[#062B49]"
-                        >
-                          <option value="connected">Connected</option>
-                          <option value="interested">Interested</option>
-                          <option value="call_busy">Call Busy</option>
-                          <option value="call_not_picked">Not Picked</option>
-                          <option value="callback_requested">Callback Req</option>
-                          <option value="whatsapp_sent">WhatsApp Sent</option>
-                          <option value="advance_collected">Advance Collected</option>
-                          <option value="payment_followup">Payment Followup</option>
-                          <option value="general_note">General Note</option>
-                        </Select>
-                      </div>
-
-                      <div className="md:col-span-2">
-                        <input
-                          type="text"
-                          value={newComment}
-                          onChange={(e) => setNewComment(e.target.value)}
-                          placeholder="Add comment or note about this enquiry..."
-                          className="w-full px-2.5 py-1.5 bg-white border border-slate-300 rounded text-xs text-slate-800 focus:outline-hidden focus:border-[#062B49]"
-                          required
-                        />
-                      </div>
+                  <form onSubmit={handleAddComment} className="mb-3 space-y-2">
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
+                      <Select value={callStatus} onChange={(e) => setCallStatus(e.target.value)} className="crm-input px-2.5 py-1.5 text-xs">
+                        {CALL_STATUS_OPTIONS.map((opt) => (
+                          <option key={opt.value} value={opt.value}>{opt.label}</option>
+                        ))}
+                      </Select>
+                      <input
+                        type="text"
+                        value={newComment}
+                        onChange={(e) => setNewComment(e.target.value)}
+                        placeholder="Add call log or note…"
+                        className="crm-input md:col-span-2 px-2.5 py-1.5 text-xs"
+                        required
+                      />
                     </div>
-
                     <div className="text-right">
-                      <button
-                        type="submit"
-                        disabled={submittingComment || !newComment.trim()}
-                        className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-gradient-to-r from-[#0A6FAE] to-[#062B49] text-white font-bold rounded text-xs hover:opacity-95 disabled:opacity-50 cursor-pointer"
-                      >
-                        <Send className="w-3 h-3" />
-                        {submittingComment ? 'Posting...' : 'Add Comment'}
+                      <button type="submit" disabled={submittingComment || !newComment.trim()} className="crm-btn crm-btn-primary h-8 px-3.5 text-xs disabled:opacity-50">
+                        <Send className="w-3 h-3" /> {submittingComment ? 'Posting…' : 'Add Note'}
                       </button>
                     </div>
                   </form>
 
-                  {/* Comments Timeline */}
-                  <div className="space-y-2.5 max-h-72 overflow-y-auto pr-1">
+                  <div className="space-y-2 max-h-64 overflow-y-auto pr-1">
                     {enquiry.comments && enquiry.comments.length > 0 ? (
                       enquiry.comments.map((c) => (
-                        <div
-                          key={c.id}
-                          className="bg-[#f9f9fb] border border-[#dee2e6] rounded-lg p-2.5 text-xs shadow-2xs hover:bg-white transition-colors"
-                        >
+                        <div key={c.id} className="bg-slate-50 border border-slate-200 rounded-lg p-2.5 text-xs">
                           <div className="flex items-center justify-between mb-1">
                             <div className="flex items-center gap-1.5">
-                              <span className="font-bold text-[#0A6FAE]">{c.author_name || 'Team Member'}</span>
-                              <span className="px-1.5 py-0.2 rounded bg-slate-200 text-slate-700 text-[10px] font-semibold">
+                              <span className="font-semibold text-[#0A6FAE]">{c.author_name || 'System'}</span>
+                              <span className="px-1.5 py-px rounded bg-white border border-slate-200 text-slate-600 text-[10px]">
                                 {c.call_status.replace(/_/g, ' ')}
                               </span>
                             </div>
                             <span className="text-[11px] text-slate-400">
-                              {new Date(c.created_at).toLocaleDateString([], {
-                                month: 'short',
-                                day: 'numeric',
-                              })}{' '}
-                              {new Date(c.created_at).toLocaleTimeString([], {
-                                hour: '2-digit',
-                                minute: '2-digit',
-                              })}
+                              {new Date(c.created_at).toLocaleString('en-IN', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })}
                             </span>
                           </div>
-                          <p className="text-slate-800 leading-snug">{c.comment_text}</p>
+                          <p className="text-slate-700 leading-snug">{c.comment_text}</p>
                         </div>
                       ))
                     ) : (
-                      <div className="text-center py-6 text-slate-400 text-xs">
-                        No comments yet. Add the first comment above!
-                      </div>
+                      <div className="text-center py-6 text-slate-400 text-xs">No comments yet.</div>
                     )}
                   </div>
                 </div>
@@ -516,179 +613,82 @@ export const EnquiryDetailDrawer: React.FC<EnquiryDetailDrawerProps> = ({
           )}
         </div>
 
-        {/* Drawer Action Footer */}
-        <div className="p-3 bg-white border-t border-slate-200 flex items-center justify-between text-xs shrink-0">
-          <button
-            onClick={() => setShowStatusModal(true)}
-            className="px-3 py-1.5 border border-[#0A6FAE] text-[#0A6FAE] font-semibold rounded hover:bg-sky-50 flex items-center gap-1"
-          >
-            <CheckCircle2 className="w-3.5 h-3.5" /> Update Status
+        <div className="px-4 py-3 bg-white border-t border-slate-200 flex items-center justify-between text-xs shrink-0">
+          <button type="button" onClick={() => setShowStatusModal(true)} className="crm-btn crm-btn-secondary h-8 px-3 text-xs">
+            <CheckCircle2 className="w-3.5 h-3.5 text-[#0A6FAE]" /> Update Status
           </button>
-
           {enquiry && (
-            <Link
-              href={`/crm/enquiry/${enquiry.id}`}
-              className="px-4 py-1.5 bg-[#0A6FAE] hover:bg-[#062B49] text-white font-bold rounded flex items-center gap-1.5 shadow-2xs"
-            >
+            <Link href={`/crm/enquiry/${enquiry.id}`} className="crm-btn crm-btn-primary h-8 px-3.5 text-xs">
               <ExternalLink className="w-3.5 h-3.5" /> Open Full Profile
             </Link>
           )}
         </div>
       </div>
 
-      {/* DRAWER MODAL 1: STATUS */}
       {showStatusModal && (
-        <div data-crm-fade className="fixed inset-0 z-60 flex items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
-          <div data-crm-pop className="bg-white rounded-xl shadow-xl w-full max-w-sm border border-slate-200 max-h-[calc(100dvh-2rem)] overflow-y-auto overscroll-contain">
-            <div className="px-4 py-3 border-b border-slate-200 flex items-center justify-between bg-slate-50 font-bold text-sm text-slate-800">
+        <div className="crm-fade fixed inset-0 z-60 flex items-center justify-center bg-slate-900/45 p-4" role="dialog" aria-modal="true">
+          <div className="crm-pop crm-card w-full max-w-sm overflow-hidden shadow-xl">
+            <div className="px-4 py-3 border-b border-slate-200 flex items-center justify-between font-semibold text-sm text-slate-900">
               <span>Update Status</span>
-              <button onClick={() => setShowStatusModal(false)}><X className="w-4 h-4" /></button>
+              <button type="button" onClick={() => setShowStatusModal(false)} aria-label="Close"><X className="w-4 h-4 text-slate-400" /></button>
             </div>
             <form onSubmit={handleUpdateStatus} className="p-4 space-y-3 text-xs">
-              <div>
-                <label className="block font-semibold text-slate-700 mb-1">Status</label>
-                <Select
-                  value={statusVal}
-                  onChange={(e) => setStatusVal(e.target.value)}
-                  className="w-full px-2.5 py-1.5 border border-slate-300 rounded text-slate-800"
-                >
-                  <option value="new">New Lead</option>
-                  <option value="contacted">Contacted</option>
-                  <option value="booked">Booked</option>
-                  <option value="travelled">Travelled</option>
-                  <option value="cancelled">Cancelled</option>
-                </Select>
-              </div>
-              <div>
-                <label className="block font-semibold text-slate-700 mb-1">Note (Optional)</label>
-                <textarea
-                  rows={2}
-                  value={statusNote}
-                  onChange={(e) => setStatusNote(e.target.value)}
-                  className="w-full px-2.5 py-1.5 border border-slate-300 rounded text-slate-800"
-                />
-              </div>
-              <div className="flex justify-end gap-2 pt-2">
-                <button
-                  type="button"
-                  onClick={() => setShowStatusModal(false)}
-                  className="px-3 py-1.5 bg-slate-200 rounded text-slate-700 font-semibold"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  className="px-3 py-1.5 bg-[#0A6FAE] text-white rounded font-bold"
-                >
-                  Save Status
-                </button>
+              <Select value={statusVal} onChange={(e) => setStatusVal(e.target.value)} className="crm-input w-full px-3 py-2 text-xs">
+                {STATUS_OPTIONS.map((opt) => (
+                  <option key={opt.value} value={opt.value}>{opt.label}</option>
+                ))}
+              </Select>
+              <textarea rows={2} placeholder="Optional note…" value={statusNote} onChange={(e) => setStatusNote(e.target.value)} className="crm-input w-full px-3 py-2 text-xs" />
+              <div className="flex justify-end gap-2 pt-1">
+                <button type="button" onClick={() => setShowStatusModal(false)} className="crm-btn crm-btn-secondary h-8 px-3 text-xs">Cancel</button>
+                <button type="submit" className="crm-btn crm-btn-primary h-8 px-3.5 text-xs">Save</button>
               </div>
             </form>
           </div>
         </div>
       )}
 
-      {/* DRAWER MODAL 2: PAYMENT */}
       {showPaymentModal && (
-        <div data-crm-fade className="fixed inset-0 z-60 flex items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
-          <div data-crm-pop className="bg-white rounded-xl shadow-xl w-full max-w-sm border border-slate-200 max-h-[calc(100dvh-2rem)] overflow-y-auto overscroll-contain">
-            <div className="px-4 py-3 border-b border-slate-200 flex items-center justify-between bg-slate-50 font-bold text-sm text-slate-800">
+        <div className="crm-fade fixed inset-0 z-60 flex items-center justify-center bg-slate-900/45 p-4" role="dialog" aria-modal="true">
+          <div className="crm-pop crm-card w-full max-w-sm overflow-hidden shadow-xl">
+            <div className="px-4 py-3 border-b border-slate-200 flex items-center justify-between font-semibold text-sm text-slate-900">
               <span>Record Payment</span>
-              <button onClick={() => setShowPaymentModal(false)}><X className="w-4 h-4" /></button>
+              <button type="button" onClick={() => setShowPaymentModal(false)} aria-label="Close"><X className="w-4 h-4 text-slate-400" /></button>
             </div>
             <form onSubmit={handleRecordPayment} className="p-4 space-y-3 text-xs">
-              <div className="bg-slate-50 p-2 rounded border border-slate-200 flex justify-between">
-                <span>Remaining: <strong className="text-rose-600">₹{balanceAmount.toLocaleString()}</strong></span>
-                <span>Total: <strong className="text-slate-800">₹{totalAmount.toLocaleString()}</strong></span>
+              <div className="bg-slate-50 p-2.5 rounded-lg border border-slate-200 flex justify-between">
+                <span>Remaining: <strong className="text-rose-600">₹{balanceAmount.toLocaleString('en-IN')}</strong></span>
+                <span>Total: <strong className="text-slate-900">₹{totalAmount.toLocaleString('en-IN')}</strong></span>
               </div>
-              <div>
-                <label className="block font-semibold text-slate-700 mb-1">Amount to Add (₹)</label>
-                <input
-                  type="number"
-                  step="0.01"
-                  min="1"
-                  value={payAmount}
-                  onChange={(e) => setPayAmount(e.target.value)}
-                  className="w-full px-2.5 py-1.5 border border-slate-300 rounded font-bold"
-                  required
-                />
-              </div>
-              <div>
-                <label className="block font-semibold text-slate-700 mb-1">Payment Mode</label>
-                <Select
-                  value={payMode}
-                  onChange={(e) => setPayMode(e.target.value)}
-                  className="w-full px-2.5 py-1.5 border border-slate-300 rounded"
-                >
-                  <option value="upi">UPI</option>
-                  <option value="cash">Cash</option>
-                  <option value="bank_transfer">Bank Transfer</option>
-                  <option value="card">Card</option>
-                </Select>
-              </div>
-              <div>
-                <label className="block font-semibold text-slate-700 mb-1">Note</label>
-                <input
-                  type="text"
-                  value={payNote}
-                  onChange={(e) => setPayNote(e.target.value)}
-                  placeholder="Optional note / transaction ID"
-                  className="w-full px-2.5 py-1.5 border border-slate-300 rounded"
-                />
-              </div>
-              <div className="flex justify-end gap-2 pt-2">
-                <button
-                  type="button"
-                  onClick={() => setShowPaymentModal(false)}
-                  className="px-3 py-1.5 bg-slate-200 rounded text-slate-700 font-semibold"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  className="px-3 py-1.5 bg-[#0A6FAE] text-white rounded font-bold"
-                >
-                  Save Payment
-                </button>
+              <input type="number" step="0.01" min="1" placeholder="Amount (₹)" value={payAmount} onChange={(e) => setPayAmount(e.target.value)} className="crm-input w-full px-3 py-2 font-mono font-semibold" required />
+              <Select value={payMode} onChange={(e) => setPayMode(e.target.value)} className="crm-input w-full px-3 py-2">
+                <option value="upi">UPI</option>
+                <option value="cash">Cash</option>
+                <option value="bank_transfer">Bank Transfer</option>
+                <option value="card">Card</option>
+              </Select>
+              <input type="text" value={payNote} onChange={(e) => setPayNote(e.target.value)} placeholder="Reference / note…" className="crm-input w-full px-3 py-2" />
+              <div className="flex justify-end gap-2 pt-1">
+                <button type="button" onClick={() => setShowPaymentModal(false)} className="crm-btn crm-btn-secondary h-8 px-3 text-xs">Cancel</button>
+                <button type="submit" className="crm-btn crm-btn-primary h-8 px-3.5 text-xs">Save</button>
               </div>
             </form>
           </div>
         </div>
       )}
 
-      {/* DRAWER MODAL 3: FOLLOWUP DATE */}
       {showFollowupModal && (
-        <div data-crm-fade className="fixed inset-0 z-60 flex items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
-          <div data-crm-pop className="bg-white rounded-xl shadow-xl w-full max-w-xs border border-slate-200 max-h-[calc(100dvh-2rem)] overflow-y-auto overscroll-contain">
-            <div className="px-4 py-3 border-b border-slate-200 flex items-center justify-between bg-slate-50 font-bold text-sm text-slate-800">
-              <span>Update Follow-up Date</span>
-              <button onClick={() => setShowFollowupModal(false)}><X className="w-4 h-4" /></button>
+        <div className="crm-fade fixed inset-0 z-60 flex items-center justify-center bg-slate-900/45 p-4" role="dialog" aria-modal="true">
+          <div className="crm-pop crm-card w-full max-w-xs overflow-hidden shadow-xl">
+            <div className="px-4 py-3 border-b border-slate-200 flex items-center justify-between font-semibold text-sm text-slate-900">
+              <span>Follow-up Date</span>
+              <button type="button" onClick={() => setShowFollowupModal(false)} aria-label="Close"><X className="w-4 h-4 text-slate-400" /></button>
             </div>
             <form onSubmit={handleUpdateFollowup} className="p-4 space-y-3 text-xs">
-              <div>
-                <label className="block font-semibold text-slate-700 mb-1">Next Follow-up Date</label>
-                <input
-                  type="date"
-                  value={followupDateVal}
-                  onChange={(e) => setFollowupDateVal(e.target.value)}
-                  className="w-full px-2.5 py-1.5 border border-slate-300 rounded"
-                  required
-                />
-              </div>
-              <div className="flex justify-end gap-2 pt-2">
-                <button
-                  type="button"
-                  onClick={() => setShowFollowupModal(false)}
-                  className="px-3 py-1.5 bg-slate-200 rounded text-slate-700 font-semibold"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  className="px-3 py-1.5 bg-[#0A6FAE] text-white rounded font-bold"
-                >
-                  Save Date
-                </button>
+              <input type="date" value={followupDateVal} onChange={(e) => setFollowupDateVal(e.target.value)} className="crm-input w-full px-3 py-2" required />
+              <div className="flex justify-end gap-2 pt-1">
+                <button type="button" onClick={() => setShowFollowupModal(false)} className="crm-btn crm-btn-secondary h-8 px-3 text-xs">Cancel</button>
+                <button type="submit" className="crm-btn crm-btn-primary h-8 px-3.5 text-xs">Save</button>
               </div>
             </form>
           </div>

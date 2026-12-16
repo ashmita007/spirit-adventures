@@ -76,14 +76,14 @@ export default function MediaUploadButton({
         type="button"
         disabled={busy}
         onClick={() => input.current?.click()}
-        className="inline-flex items-center justify-center gap-2 rounded-xl bg-brand-ocean px-4 py-2.5 text-xs font-bold text-white shadow-sm transition hover:bg-brand-navy disabled:cursor-wait disabled:opacity-80"
+        className="sa-3d-btn sa-3d-primary !px-4 !py-2.5 !text-xs !rounded-xl min-h-[42px] disabled:cursor-wait disabled:opacity-80"
       >
         {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <UploadCloud className="h-4 w-4" />}
         <span>{busy ? `${status} · ${pct}%` : label || (accept === "video" ? "Upload video" : multiple ? "Upload photos" : "Upload photo")}</span>
       </button>
       {busy && (
-        <div className="h-1 w-full overflow-hidden rounded-full bg-slate-200" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100}>
-          <div className="h-full bg-brand-ocean transition-[width] duration-200" style={{ width: `${pct}%` }} />
+        <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#dbe8f4]" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100}>
+          <div className="h-full bg-[#0b71b3] transition-[width] duration-200" style={{ width: `${pct}%` }} />
         </div>
       )}
     </div>

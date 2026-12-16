@@ -224,10 +224,10 @@ export function Select({
           onClick={() => choose(o)}
           onMouseMove={() => !o.disabled && active !== i && setActive(i)}
           className={cn(
-            "flex cursor-pointer items-center justify-between gap-3 rounded-lg px-3 text-left text-slate-800",
-            phone ? "min-h-12 py-3 text-base" : "min-h-9 py-2 text-sm",
-            i === active && "bg-slate-100",
-            isSelected && "font-semibold text-brand-ocean",
+            "flex cursor-pointer items-center justify-between gap-3 rounded-xl px-3.5 text-left transition-colors text-slate-800",
+            phone ? "min-h-12 py-3 text-base" : "min-h-10 py-2 text-sm",
+            i === active && "bg-[#eef5fb] text-[#062c4a]",
+            isSelected && "bg-[#eef5fb] border border-[#0b71b3]/30 font-bold text-[#0b71b3]",
             o.disabled && "cursor-not-allowed opacity-45",
           )}
         >
@@ -275,7 +275,7 @@ export function Select({
       >
         <span className="flex w-full min-w-0 items-center justify-between gap-2">
           <span className="min-w-0 truncate">{selected?.label || " "}</span>
-          <svg viewBox="0 0 20 20" className={cn("h-[1.05em] w-[1.05em] shrink-0 opacity-60 transition-transform", open && "rotate-180")} fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <svg viewBox="0 0 20 20" className={cn("h-[1.05em] w-[1.05em] shrink-0 opacity-80 transition-transform", open && "rotate-180")} fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
             <path d="M5.5 7.5 10 12l4.5-4.5" />
           </svg>
         </span>
@@ -287,11 +287,11 @@ export function Select({
           <div className="sa-overlay fixed inset-0 z-[1000]" onClick={(e) => e.stopPropagation()} onMouseDown={(e) => e.stopPropagation()}>
             {phone ? (
               <>
-                <div className="absolute inset-0 bg-slate-900/50 sa-fade" onClick={() => close()} />
-                <div className="sa-sheet absolute inset-x-0 bottom-0 flex max-h-[75dvh] flex-col rounded-t-2xl bg-white pb-[env(safe-area-inset-bottom)] shadow-2xl">
-                  <div className="flex shrink-0 items-center justify-between gap-3 border-b border-slate-100 px-4 py-3">
-                    <p className="min-w-0 truncate text-base font-semibold text-slate-900">{heading || "Choose one"}</p>
-                    <button type="button" onClick={() => close()} className="-mr-2 rounded-lg px-3 py-2 text-sm font-semibold text-brand-ocean">
+                <div className="absolute inset-0 bg-[#062c4a]/55 backdrop-blur-[2px] sa-fade" onClick={() => close()} />
+                <div className="sa-sheet absolute inset-x-0 bottom-0 flex max-h-[75dvh] flex-col rounded-t-[24px] border-t-2 border-x-2 border-[#083D68] bg-white pb-[env(safe-area-inset-bottom)] shadow-[0_-10px_32px_rgba(6,44,74,0.28)]">
+                  <div className="flex shrink-0 items-center justify-between gap-3 border-b-2 border-[#dbe8f4] bg-[#eef5fb] rounded-t-[22px] px-4 py-3">
+                    <p className="min-w-0 truncate font-display text-base font-extrabold text-[#062c4a]">{heading || "Choose one"}</p>
+                    <button type="button" onClick={() => close()} className="sa-3d-btn sa-3d-light !px-3.5 !py-2 !text-xs !rounded-xl min-h-[44px]">
                       Close
                     </button>
                   </div>
@@ -303,7 +303,7 @@ export function Select({
                 <div className="absolute inset-0" onClick={() => close()} />
                 {pos && (
                   <div
-                    className="sa-pop absolute flex flex-col rounded-xl border border-slate-200 bg-white shadow-xl"
+                    className="sa-pop absolute flex flex-col rounded-2xl border-2 border-[#083D68] bg-white shadow-[0_6px_0_#083D68,0_16px_32px_rgba(6,44,74,0.22)]"
                     style={{ left: pos.left, top: pos.top, bottom: pos.bottom, minWidth: pos.width, maxWidth: "min(420px, calc(100vw - 16px))", maxHeight: pos.maxHeight }}
                   >
                     {list}

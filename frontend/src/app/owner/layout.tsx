@@ -106,21 +106,21 @@ export default function OwnerLayout({
   };
 
   return (
-    <div className="min-h-dvh bg-slate-50 text-slate-900 font-sans selection:bg-brand-ocean selection:text-white flex">
-      {/* 1. DESKTOP PERMANENT SIDEBAR (CLEAN WHITE) */}
-      <aside className="hidden lg:flex flex-col w-64 bg-white border-r border-slate-200 flex-shrink-0 justify-between shadow-xs">
+    <div className="sa-workspace min-h-dvh bg-[#eef5fb] text-slate-900 font-sans selection:bg-brand-ocean selection:text-white flex">
+      {/* 1. DESKTOP PERMANENT SIDEBAR */}
+      <aside className="hidden lg:flex flex-col w-56 bg-white border-r border-[#dbe8f4] flex-shrink-0 justify-between">
         <div>
           {/* Brand Header with Official Logo */}
-          <div className="p-5 border-b border-slate-100 flex items-center justify-between">
+          <div className="p-3.5 border-b border-[#dbe8f4] flex items-center justify-between">
             <Link href="/owner" className="flex items-center">
-              <div className="bg-white px-3 py-1.5 rounded-xl border border-slate-200 shadow-2xs flex items-center justify-center">
-                <img src="/images/logo.png" alt="Spirit Adventures Logo" className="h-7 w-auto object-contain" />
+              <div className="bg-white px-3 py-1.5 rounded-xl border border-[#083D68] shadow-[0_2px_0_#083D68] flex items-center justify-center">
+                <img src="/images/logo.png" alt="Spirit Adventures Logo" className="h-6 w-auto object-contain" />
               </div>
             </Link>
           </div>
 
           {/* Navigation Items */}
-          <nav className="p-3 space-y-0.5">
+          <nav className="p-2.5 space-y-1">
             {navigation.map((item) => {
               const active = isLinkActive(item);
               const Icon = item.icon;
@@ -129,21 +129,21 @@ export default function OwnerLayout({
                   key={item.name}
                   href={item.href}
                   className={cn(
-                    "relative flex items-center justify-between px-3 py-2 rounded-lg text-sm font-medium transition group",
+                    "relative flex items-center justify-between px-3 py-2 rounded-xl text-[13px] transition group",
                     active
-                      ? "bg-slate-100 text-slate-900 font-semibold before:absolute before:left-0 before:top-2 before:bottom-2 before:w-0.5 before:rounded-full before:bg-brand-ocean"
-                      : "text-slate-600 hover:text-slate-900 hover:bg-slate-50"
+                      ? "sa-3d-btn sa-3d-navy !justify-between !w-full !px-3 !py-2 !rounded-xl !text-[#ffd60a] font-extrabold"
+                      : "font-semibold text-slate-600 hover:text-[#062c4a] hover:bg-[#eef5fb]"
                   )}
                 >
                   <div className="flex items-center space-x-3">
-                    <Icon className={cn("w-4 h-4 transition", active ? "text-brand-ocean" : "text-slate-400 group-hover:text-slate-600")} />
+                    <Icon className={cn("w-4 h-4 transition", active ? "text-[#ffd60a]" : "text-slate-400 group-hover:text-[#0b71b3]")} />
                     <span>{item.name}</span>
                   </div>
 
                   {item.badge && (
                     <span className={cn(
                       "px-2 py-0.5 rounded-full text-[10px] font-bold",
-                      active ? "bg-white/20 text-white" : "bg-slate-100 text-slate-600 border border-slate-200/60"
+                      active ? "bg-white/20 text-white" : "bg-[#eef5fb] text-[#062c4a] border border-[#083D68]/15"
                     )}>
                       {item.badge}
                     </span>
@@ -155,14 +155,14 @@ export default function OwnerLayout({
         </div>
 
         {/* Sidebar Footer Quick Links */}
-        <div className="p-4 border-t border-slate-100 space-y-2 bg-slate-50/50">
+        <div className="p-4 border-t-2 border-[#dbe8f4] space-y-2.5 bg-[#eef5fb]/60">
           <Link
             href="/"
             target="_blank"
-            className="flex items-center justify-between px-3 py-2 rounded-xl bg-white hover:bg-slate-100 text-slate-700 text-xs font-semibold transition border border-slate-200 shadow-2xs"
+            className="sa-3d-btn sa-3d-light !justify-between !w-full !px-3 !py-2 !rounded-xl !text-xs font-bold"
           >
             <div className="flex items-center space-x-2">
-              <Eye className="w-3.5 h-3.5 text-brand-ocean" />
+              <Eye className="w-3.5 h-3.5 text-[#0b71b3]" />
               <span>Website</span>
             </div>
             <ExternalLink className="w-3 h-3 text-slate-400" />
@@ -170,10 +170,10 @@ export default function OwnerLayout({
 
           <a
             href={crmUrl}
-            className="flex items-center justify-between px-3 py-2 rounded-xl bg-white hover:bg-slate-100 text-slate-600 hover:text-slate-900 text-xs font-semibold transition border border-slate-200 shadow-2xs"
+            className="sa-3d-btn sa-3d-light !justify-between !w-full !px-3 !py-2 !rounded-xl !text-xs font-bold"
           >
             <div className="flex items-center space-x-2">
-              <Briefcase className="w-3.5 h-3.5 text-brand-ocean" />
+              <Briefcase className="w-3.5 h-3.5 text-[#0b71b3]" />
               <span>Sales CRM</span>
             </div>
             <ExternalLink className="w-3 h-3 text-slate-400" />
@@ -183,7 +183,7 @@ export default function OwnerLayout({
             href="/admin/"
             target="_blank"
             rel="noopener noreferrer"
-            className="flex items-center justify-between px-3 py-2 rounded-xl bg-white hover:bg-slate-100 text-slate-600 hover:text-slate-900 text-xs font-semibold transition border border-slate-200 shadow-2xs"
+            className="sa-3d-btn sa-3d-light !justify-between !w-full !px-3 !py-2 !rounded-xl !text-xs font-bold"
           >
             <div className="flex items-center space-x-2">
               <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />
@@ -195,7 +195,7 @@ export default function OwnerLayout({
           <button
             type="button"
             onClick={signOut}
-            className="w-full flex items-center space-x-2 px-3 py-2 rounded-xl text-rose-600 hover:bg-rose-50 text-xs font-semibold transition cursor-pointer"
+            className="sa-3d-btn sa-3d-light !justify-start !w-full !px-3 !py-2 !rounded-xl !text-xs font-bold !text-rose-600 hover:!bg-rose-50"
           >
             <LogOut className="w-3.5 h-3.5" />
             <span>Sign out</span>
@@ -206,21 +206,26 @@ export default function OwnerLayout({
       {/* 2. MOBILE SIDEBAR DRAWER */}
       {sidebarOpen && (
         <div className="fixed inset-0 z-50 flex lg:hidden">
-          <div className="fixed inset-0 bg-slate-900/40 backdrop-blur-xs" onClick={() => setSidebarOpen(false)} />
-          <div className="relative w-72 bg-white h-full shadow-2xl flex flex-col justify-between p-4 z-10 animate-fade-in border-r border-slate-200">
+          <div className="fixed inset-0 bg-[#062c4a]/50 backdrop-blur-xs" onClick={() => setSidebarOpen(false)} />
+          <div className="relative w-72 bg-white h-full shadow-2xl flex flex-col justify-between p-4 z-10 animate-fade-in border-r-2 border-[#083D68] overflow-y-auto">
             <div>
-              <div className="flex items-center justify-between pb-4 border-b border-slate-100">
+              <div className="flex items-center justify-between pb-4 border-b-2 border-[#dbe8f4]">
                 <Link href="/owner" onClick={() => setSidebarOpen(false)} className="flex items-center">
-                  <div className="bg-white px-3 py-1.5 rounded-xl border border-slate-200 shadow-2xs flex items-center justify-center">
+                  <div className="bg-white px-3 py-1.5 rounded-xl border-2 border-[#083D68] shadow-[0_3px_0_#083D68] flex items-center justify-center">
                     <img src="/images/logo.png" alt="Spirit Adventures Logo" className="h-7 w-auto object-contain" />
                   </div>
                 </Link>
-                <button onClick={() => setSidebarOpen(false)} aria-label="Close menu" className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700">
+                <button
+                  type="button"
+                  onClick={() => setSidebarOpen(false)}
+                  aria-label="Close menu"
+                  className="sa-3d-btn sa-3d-light !p-2 !rounded-xl min-h-[44px] min-w-[44px]"
+                >
                   <X className="w-5 h-5" />
                 </button>
               </div>
 
-              <nav className="mt-4 space-y-1.5">
+              <nav className="mt-4 space-y-2">
                 {navigation.map((item) => {
                   const active = isLinkActive(item);
                   const Icon = item.icon;
@@ -230,16 +235,18 @@ export default function OwnerLayout({
                       href={item.href}
                       onClick={() => setSidebarOpen(false)}
                       className={cn(
-                        "flex items-center justify-between px-3 py-3 rounded-lg text-[15px] font-medium transition",
-                        active ? "bg-slate-100 text-slate-900 font-semibold" : "text-slate-600 hover:bg-slate-50"
+                        "flex items-center justify-between px-3.5 py-2.5 rounded-xl text-[15px] transition min-h-[44px]",
+                        active
+                          ? "sa-3d-btn sa-3d-navy !justify-between !w-full !px-3.5 !py-2.5 !rounded-xl !text-[#ffd60a] font-extrabold"
+                          : "font-semibold text-slate-700 hover:bg-[#eef5fb]"
                       )}
                     >
                       <div className="flex items-center space-x-3">
-                        <Icon className={cn("w-4 h-4", active ? "text-brand-ocean" : "text-slate-400")} />
+                        <Icon className={cn("w-4 h-4", active ? "text-[#ffd60a]" : "text-slate-400")} />
                         <span>{item.name}</span>
                       </div>
                       {item.badge && (
-                        <span className="px-2 py-0.5 rounded-full text-[10px] bg-slate-100 text-slate-600 font-bold border border-slate-200">
+                        <span className="px-2 py-0.5 rounded-full text-[10px] bg-[#eef5fb] text-[#062c4a] font-bold border border-[#083D68]/15">
                           {item.badge}
                         </span>
                       )}
@@ -249,16 +256,16 @@ export default function OwnerLayout({
               </nav>
             </div>
 
-            <div className="pt-4 border-t border-slate-100 space-y-2">
-              <Link href="/" target="_blank" className="flex items-center justify-between px-3 py-2 rounded-xl bg-slate-50 text-xs font-semibold text-slate-700 border border-slate-200">
+            <div className="pt-4 mt-4 border-t-2 border-[#dbe8f4] space-y-2">
+              <Link href="/" target="_blank" className="sa-3d-btn sa-3d-light !justify-between !w-full !px-3.5 !py-2.5 !rounded-xl !text-xs font-bold min-h-[44px]">
                 <span>Website</span>
                 <ExternalLink className="w-3.5 h-3.5 text-slate-400" />
               </Link>
-              <a href={crmUrl} className="flex items-center justify-between px-3 py-2 rounded-xl bg-slate-50 text-xs font-semibold text-slate-700 border border-slate-200">
+              <a href={crmUrl} className="sa-3d-btn sa-3d-light !justify-between !w-full !px-3.5 !py-2.5 !rounded-xl !text-xs font-bold min-h-[44px]">
                 <span>Sales CRM</span>
                 <ExternalLink className="w-3.5 h-3.5 text-slate-400" />
               </a>
-              <button type="button" onClick={signOut} className="w-full flex items-center space-x-2 px-3 py-2 rounded-xl text-rose-600 hover:bg-rose-50 text-xs font-semibold cursor-pointer">
+              <button type="button" onClick={signOut} className="sa-3d-btn sa-3d-light !justify-start !w-full !px-3.5 !py-2.5 !rounded-xl !text-xs font-bold !text-rose-600 min-h-[44px]">
                 <LogOut className="w-3.5 h-3.5" />
                 <span>Sign out</span>
               </button>
@@ -267,33 +274,34 @@ export default function OwnerLayout({
         </div>
       )}
 
-      {/* 3. MAIN CONTENT CONTAINER (WHITE CANVAS) */}
+      {/* 3. MAIN CONTENT CONTAINER */}
       <div className="flex-1 flex flex-col min-w-0">
         {/* Top Header Bar */}
-        <header className="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-slate-200 px-4 sm:px-8 py-3 flex items-center justify-between gap-4">
-          <div className="flex items-center space-x-3">
+        <header className="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b-2 border-[#dbe8f4] px-4 sm:px-8 py-3 flex items-center justify-between gap-4">
+          <div className="flex items-center space-x-3 min-w-0">
             <button
+              type="button"
               onClick={() => setSidebarOpen(true)}
               aria-label="Open menu"
-              className="lg:hidden p-2 rounded-xl bg-slate-100 text-slate-600 hover:text-slate-900 border border-slate-200 cursor-pointer"
+              className="lg:hidden sa-3d-btn sa-3d-light !p-2.5 !rounded-xl min-h-[44px] min-w-[44px]"
             >
               <Menu className="w-5 h-5" />
             </button>
 
-            <div className="flex items-center space-x-2 text-xs">
-              <span className="text-sm font-semibold text-slate-900">
+            <div className="flex items-center space-x-2 text-xs min-w-0">
+              <span className="truncate font-display text-base sm:text-lg font-extrabold text-[#062c4a]">
                 {navigation.find(n => isLinkActive(n))?.name || "Today"}
               </span>
             </div>
           </div>
 
-          <div className="flex items-center space-x-3">
+          <div className="flex items-center space-x-3 shrink-0">
             <Link
               href="/"
               target="_blank"
-              className="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition border border-slate-200 shadow-2xs"
+              className="sa-3d-btn sa-3d-light !px-3.5 !py-2 !rounded-xl !text-xs font-bold min-h-[40px]"
             >
-              <ExternalLink className="w-3.5 h-3.5 text-slate-500" />
+              <ExternalLink className="w-3.5 h-3.5 text-[#0b71b3]" />
               <span className="hidden sm:inline">View website</span>
             </Link>
           </div>

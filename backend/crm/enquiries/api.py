@@ -1,9 +1,12 @@
 from ninja import Router
 from django.shortcuts import get_object_or_404
+from django.http import HttpResponse
 from django.db.models import Sum, Count, Q
 from typing import Optional, List
 from datetime import date, datetime, timedelta
 from decimal import Decimal
+import csv
+import io
 import math
 
 from .models import Enquiry, TourPackage, EnquiryComment
@@ -12,8 +15,10 @@ from .schemas import (
     CommentIn, CommentOut, DashboardStatsOut, CalendarDayDepartureOut,
     PaginatedEnquiriesOut
 )
+from .services import allocate_unassigned_enquiries, pick_next_counsellor
 from crm.accounts.models import CustomUser
 from crm.accounts.auth import OptionalAuthBearer, ManagerBearer, AuthBearer, scope_to_user
+from crm.targets.models import MonthlyTarget
 
 # Every CRM endpoint needs a signed-in, approved team member (see crm.accounts.auth)
 router = Router(tags=["CRM Enquiries"], auth=AuthBearer())
@@ -62,6 +67,7 @@ def serialize_enquiry(e: Enquiry, include_comments: bool = True) -> dict:
         "departure_city": e.departure_city,
         "tour_name": tour_name,
         "tour_package_id": e.tour_package_id,
+        "custom_tour_name": e.custom_tour_name,
         "date_of_travel": e.date_of_travel,
         "followup_date": e.followup_date,
         "pnr_up": e.pnr_up,
@@ -91,10 +97,7 @@ def serialize_enquiry(e: Enquiry, include_comments: bool = True) -> dict:
 def list_packages(request):
     return list(TourPackage.objects.filter(is_active=True).order_by('name'))
 
-# 2. Enquiries List (Both /enquiries/ and Couspro /enquiry-list/)
-@router.get("/enquiries/", auth=OptionalAuthBearer(), response=List[EnquiryOut])
-@router.get("/enquiry-list/", auth=OptionalAuthBearer(), response=List[EnquiryOut])
-def list_enquiries(
+def _filtered_enquiries_qs(
     request,
     status: Optional[str] = None,
     sales_person_id: Optional[int] = None,
@@ -104,10 +107,11 @@ def list_enquiries(
     end_date: Optional[date] = None,
 ):
     qs = Enquiry.objects.select_related('tour_package', 'sales_person').prefetch_related('comments__author')
-    
     user = getattr(request, 'user', None)
     if user and user.is_authenticated and not user.is_manager_or_admin:
         qs = qs.filter(sales_person=user)
+    elif sales_person_id == 0:
+        qs = qs.filter(sales_person__isnull=True)
     elif sales_person_id:
         qs = qs.filter(sales_person_id=sales_person_id)
 
@@ -124,13 +128,88 @@ def list_enquiries(
             Q(name__icontains=search) |
             Q(contact__icontains=search) |
             Q(email__icontains=search) |
+            Q(departure_city__icontains=search) |
             Q(pnr_up__icontains=search) |
             Q(pnr_down__icontains=search) |
             Q(custom_tour_name__icontains=search) |
             Q(tour_package__name__icontains=search)
         )
-        
+    return qs
+
+
+# 2. Enquiries List (Both /enquiries/ and Couspro /enquiry-list/)
+@router.get("/enquiries/", auth=OptionalAuthBearer(), response=List[EnquiryOut])
+@router.get("/enquiry-list/", auth=OptionalAuthBearer(), response=List[EnquiryOut])
+def list_enquiries(
+    request,
+    status: Optional[str] = None,
+    sales_person_id: Optional[int] = None,
+    search: Optional[str] = None,
+    accommodation_type: Optional[str] = None,
+    start_date: Optional[date] = None,
+    end_date: Optional[date] = None,
+):
+    qs = _filtered_enquiries_qs(request, status, sales_person_id, search, accommodation_type, start_date, end_date)
     return [serialize_enquiry(e) for e in qs]
+
+
+def _csv_cell(value) -> str:
+    """Guard against spreadsheet formula injection in exported CSV cells."""
+    text = "" if value is None else str(value)
+    if text and text[0] in ("=", "+", "-", "@", "\t", "\r"):
+        return "'" + text
+    return text
+
+
+@router.get("/enquiries/export-csv/")
+def export_enquiries_csv(
+    request,
+    status: Optional[str] = None,
+    sales_person_id: Optional[int] = None,
+    search: Optional[str] = None,
+    accommodation_type: Optional[str] = None,
+    start_date: Optional[date] = None,
+    end_date: Optional[date] = None,
+):
+    qs = _filtered_enquiries_qs(request, status, sales_person_id, search, accommodation_type, start_date, end_date).order_by('-created_at')
+    buf = io.StringIO()
+    writer = csv.writer(buf)
+    writer.writerow([
+        "ID", "Traveler Name", "Phone", "Email", "City", "Tour",
+        "Travel Date", "Followup Date", "Status", "Counsellor",
+        "Total Pax", "Boys", "Girls", "Couples", "Accommodation",
+        "Total Amount", "Advance Paid", "Balance", "Payment Status", "Source", "Created At"
+    ])
+    for e in qs:
+        tour_name = e.tour_package.name if e.tour_package else (e.custom_tour_name or "Custom Expedition")
+        sp_name = e.sales_person.display_name if e.sales_person else "Unassigned"
+        writer.writerow([
+            e.id,
+            _csv_cell(e.name),
+            _csv_cell(e.contact),
+            _csv_cell(e.email or ""),
+            _csv_cell(e.departure_city),
+            _csv_cell(tour_name),
+            e.date_of_travel.isoformat() if e.date_of_travel else "",
+            e.followup_date.isoformat() if e.followup_date else "",
+            e.status,
+            _csv_cell(sp_name),
+            e.total_people or 1,
+            e.boys_count or 0,
+            e.girls_count or 0,
+            e.couples_count or 0,
+            e.accommodation_type or "sharing",
+            str(e.total_amount or Decimal("0.00")),
+            str(e.advance_paid or Decimal("0.00")),
+            str(e.balance_amount or Decimal("0.00")),
+            e.payment_status or "unpaid",
+            e.source or "manual",
+            e.created_at.strftime("%Y-%m-%d %H:%M") if e.created_at else "",
+        ])
+    resp = HttpResponse(buf.getvalue(), content_type="text/csv; charset=utf-8")
+    resp["Content-Disposition"] = f'attachment; filename="spirit-crm-enquiries-{date.today().isoformat()}.csv"'
+    return resp
+
 
 # 2b. Enquiries Server-Side Paginated (Couspro DataTables equivalent)
 @router.get("/enquiries/paginated/", auth=OptionalAuthBearer(), response=PaginatedEnquiriesOut)
@@ -146,32 +225,7 @@ def list_enquiries_paginated(
     start_date: Optional[date] = None,
     end_date: Optional[date] = None,
 ):
-    qs = Enquiry.objects.select_related('tour_package', 'sales_person').prefetch_related('comments__author')
-    
-    user = getattr(request, 'user', None)
-    if user and user.is_authenticated and not user.is_manager_or_admin:
-        qs = qs.filter(sales_person=user)
-    elif sales_person_id:
-        qs = qs.filter(sales_person_id=sales_person_id)
-
-    if status and status != "all":
-        qs = qs.filter(status=status)
-    if accommodation_type and accommodation_type != "all":
-        qs = qs.filter(accommodation_type=accommodation_type)
-    if start_date:
-        qs = qs.filter(date_of_travel__gte=start_date)
-    if end_date:
-        qs = qs.filter(date_of_travel__lte=end_date)
-    if search:
-        qs = qs.filter(
-            Q(name__icontains=search) |
-            Q(contact__icontains=search) |
-            Q(email__icontains=search) |
-            Q(pnr_up__icontains=search) |
-            Q(pnr_down__icontains=search) |
-            Q(custom_tour_name__icontains=search) |
-            Q(tour_package__name__icontains=search)
-        )
+    qs = _filtered_enquiries_qs(request, status, sales_person_id, search, accommodation_type, start_date, end_date)
         
     total = qs.count()
     per_page = max(1, per_page)
@@ -266,7 +320,9 @@ def create_enquiry(request, payload: EnquiryIn):
         try:
             enquiry.sales_person = CustomUser.objects.get(id=sales_person_id)
         except CustomUser.DoesNotExist:
-            pass
+            enquiry.sales_person = pick_next_counsellor()
+    else:
+        enquiry.sales_person = pick_next_counsellor()
             
     if tour_package_id:
         try:
@@ -287,6 +343,12 @@ def create_enquiry(request, payload: EnquiryIn):
         )
         
     return 201, serialize_enquiry(enquiry, include_comments=True)
+
+@router.post("/enquiries/auto-allocate/", auth=ManagerBearer())
+def auto_allocate_enquiries_endpoint(request):
+    """Allocate all unassigned open leads across active, approved counsellors."""
+    return allocate_unassigned_enquiries(reason=f"Triggered by {request.user.display_name}")
+
 
 # 9. Single Enquiry Details
 @router.get("/enquiries/{id}", response={200: EnquiryOut, 404: dict})
@@ -544,6 +606,7 @@ def get_dashboard_stats(request, sales_person_id: Optional[int] = None):
     total_enquiries = qs.count()
     new_leads = qs.filter(status='new').count()
     confirmed_bookings = qs.filter(status__in=['booked', 'travelled']).count()
+    unassigned_count = qs.filter(sales_person__isnull=True, status__in=['new', 'contacted']).count()
     
     aggs = qs.aggregate(
         total_rev=Sum('total_amount'),
@@ -567,6 +630,7 @@ def get_dashboard_stats(request, sales_person_id: Optional[int] = None):
         "total_enquiries": total_enquiries,
         "new_leads": new_leads,
         "confirmed_bookings": confirmed_bookings,
+        "unassigned_count": unassigned_count,
         "total_revenue_booked": aggs['total_rev'] or Decimal('0.00'),
         "total_advance_collected": aggs['total_adv'] or Decimal('0.00'),
         "total_balance_pending": aggs['total_bal'] or Decimal('0.00'),
@@ -610,21 +674,31 @@ def get_monthly_summary_by_salesperson(request, year: Optional[int] = None, mont
     y = year or now.year
     m = month or now.month
     
-    salespersons = CustomUser.objects.filter(is_active=True).order_by('first_name')
+    salespersons = CustomUser.objects.filter(is_active=True).order_by('role', 'first_name')
+    target_overrides = {
+        t.sales_person_id: t.target_amount
+        for t in MonthlyTarget.objects.filter(year=y, month=m, sales_person__isnull=False)
+    }
     result = []
     
     for sp in salespersons:
-        qs = Enquiry.objects.filter(sales_person=sp, date_of_travel__year=y, date_of_travel__month=m)
-        total_leads = qs.count()
-        booked = qs.filter(status__in=['booked', 'travelled']).count()
-        collected = qs.aggregate(Sum('advance_paid'))['advance_paid__sum'] or Decimal('0.00')
-        target = sp.target_amount or Decimal('200000.00')
+        all_sp_qs = Enquiry.objects.filter(sales_person=sp)
+        month_qs = all_sp_qs.filter(created_at__year=y, created_at__month=m)
+        total_leads = all_sp_qs.count()
+        open_leads = all_sp_qs.filter(status__in=['new', 'contacted']).count()
+        booked = all_sp_qs.filter(status__in=['booked', 'travelled']).count()
+        collected = month_qs.aggregate(Sum('advance_paid'))['advance_paid__sum'] or Decimal('0.00')
+        target = target_overrides.get(sp.id) or sp.target_amount or Decimal('200000.00')
         pct = float((collected / target) * 100) if target > 0 else 0.0
         
         result.append({
             "salesperson_id": sp.id,
             "name": sp.display_name,
+            "email": sp.email,
             "role": sp.role,
+            "is_active": sp.is_active,
+            "is_approved": sp.is_approved,
+            "open_leads": open_leads,
             "total_leads": total_leads,
             "confirmed_bookings": booked,
             "advance_collected": collected,

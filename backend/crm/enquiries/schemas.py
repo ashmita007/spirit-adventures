@@ -81,6 +81,7 @@ class EnquiryOut(BaseModel):
     departure_city: str
     tour_name: str
     tour_package_id: Optional[int] = None
+    custom_tour_name: Optional[str] = None
     date_of_travel: date
     followup_date: Optional[date] = None
     pnr_up: Optional[str] = None
@@ -111,6 +112,7 @@ class DashboardStatsOut(BaseModel):
     total_enquiries: int
     new_leads: int
     confirmed_bookings: int
+    unassigned_count: int = 0
     total_revenue_booked: Decimal
     total_advance_collected: Decimal
     total_balance_pending: Decimal

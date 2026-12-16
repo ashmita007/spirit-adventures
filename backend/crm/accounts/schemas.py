@@ -13,7 +13,8 @@ class RegisterSchema(BaseModel):
     first_name: str
     last_name: Optional[str] = ""
     phone: Optional[str] = ""
-    role: Optional[str] = "sales_person"
+    role: Optional[str] = "counselor"
+    is_staff: Optional[bool] = False
     target_amount: Optional[Decimal] = Decimal("200000.00")
 
 class UserUpdateSchema(BaseModel):
@@ -23,6 +24,8 @@ class UserUpdateSchema(BaseModel):
     role: Optional[str] = None
     is_approved: Optional[bool] = None
     is_active: Optional[bool] = None
+    is_staff: Optional[bool] = None
+    password: Optional[str] = None
     target_amount: Optional[Decimal] = None
 
 class UserOutSchema(BaseModel):
@@ -36,8 +39,13 @@ class UserOutSchema(BaseModel):
     target_amount: Decimal
     is_approved: bool = True
     is_active: bool = True
+    is_staff: bool = False
     is_superuser: bool = False
     is_manager_or_admin: bool = False
+    open_leads_count: int = 0
+    total_leads_count: int = 0
+    booked_count: int = 0
+    advance_collected: Decimal = Decimal("0.00")
     permissions: List[str] = []
 
     class Config:

@@ -179,8 +179,8 @@ export default function OwnerSettingsPage() {
     <div className="p-4 sm:p-8 max-w-5xl mx-auto space-y-8">
       {/* Toast Notification */}
       {toastMessage && (
-        <div className="fixed top-6 right-6 z-50 bg-brand-navy text-white px-5 py-3.5 rounded-2xl shadow-2xl flex items-center space-x-2.5 font-bold text-xs border border-emerald-400/40 animate-bounce">
-          <CheckCircle2 className="w-5 h-5 text-emerald-400" />
+        <div className="fixed top-6 right-6 z-50 bg-[#062c4a] text-white px-5 py-3.5 rounded-2xl border-2 border-[#ffd60a] shadow-[0_6px_0_#041d31,0_16px_32px_rgba(6,44,74,0.3)] flex items-center space-x-2.5 font-bold text-xs animate-fade-in">
+          <CheckCircle2 className="w-5 h-5 text-[#ffd60a]" />
           <span>{toastMessage}</span>
         </div>
       )}
@@ -188,18 +188,19 @@ export default function OwnerSettingsPage() {
       {/* Clean Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-display font-bold text-slate-900">
+          <h1 className="text-2xl sm:text-3xl font-display font-black text-[#062c4a]">
             Settings
           </h1>
-          <p className="text-xs text-slate-500 mt-0.5">
+          <p className="text-xs text-slate-600 mt-0.5">
             Google reviews, scheduled tasks and business details.
           </p>
         </div>
 
         <button
+          type="button"
           onClick={() => handleTriggerCron("sync_google_reviews")}
           disabled={triggeringJobId !== null}
-          className="inline-flex items-center space-x-1.5 px-4 py-2.5 rounded-xl bg-brand-ocean hover:bg-brand-ocean-light text-white text-xs font-bold transition shadow-sm active:scale-[0.98] cursor-pointer disabled:opacity-50 w-fit"
+          className="sa-3d-btn sa-3d-primary !px-4 !py-2.5 !text-xs !rounded-xl min-h-[42px] disabled:opacity-50 w-fit"
         >
           <RefreshCw className={`w-3.5 h-3.5 ${triggeringJobId ? "animate-spin" : ""}`} />
           <span>Sync All Reviews & Crons</span>
@@ -207,12 +208,14 @@ export default function OwnerSettingsPage() {
       </div>
 
       {/* Database backup */}
-      <div className="bg-white rounded-3xl border border-slate-200/80 shadow-xs p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="sa-3d-card !rounded-3xl p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="flex items-start gap-3">
-          <Database className="w-5 h-5 text-brand-ocean mt-0.5 shrink-0" />
+          <span className="sa-3d-icon flex h-9 w-9 items-center justify-center rounded-xl text-[#0b71b3] shrink-0">
+            <Database className="w-4 h-4" />
+          </span>
           <div>
-            <h2 className="text-base font-bold text-brand-navy">Database backup</h2>
-            <p className="text-xs text-slate-500 mt-0.5 max-w-xl">
+            <h2 className="font-display text-base font-extrabold text-[#062c4a]">Database backup</h2>
+            <p className="text-xs text-slate-600 mt-0.5 max-w-xl">
               Leads, CRM, trips, gallery and team carry over on every deploy automatically. Download a copy now and then
               and keep it in Google Drive, in case the server itself is ever lost.
             </p>
@@ -220,32 +223,33 @@ export default function OwnerSettingsPage() {
         </div>
         <a
           href="/api/v1/owner/backup/download/"
-          className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-brand-navy hover:bg-brand-ocean text-white text-xs font-bold transition shadow-sm active:scale-[0.98] w-fit whitespace-nowrap"
+          className="sa-3d-btn sa-3d-navy !text-[#ffd60a] !px-4 !py-2.5 !text-xs !rounded-xl min-h-[42px] w-fit whitespace-nowrap"
         >
           <Database className="w-3.5 h-3.5" />
           <span>Download backup</span>
         </a>
       </div>
 
-      {/* 1. CRON JOBS & AUTOMATED SCHEDULES TABLE (WHITE CARD) */}
-      <div className="bg-white rounded-3xl border border-slate-200/80 shadow-xs overflow-hidden">
-        <div className="p-6 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-slate-50/50">
+      {/* 1. CRON JOBS & AUTOMATED SCHEDULES TABLE */}
+      <div className="sa-3d-card !rounded-3xl overflow-hidden">
+        <div className="p-5 sm:p-6 border-b-2 border-[#dbe8f4] flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-[#eef5fb]/60">
           <div>
             <div className="flex items-center space-x-2">
-              <Clock className="w-5 h-5 text-brand-ocean" />
-              <h2 className="text-base font-bold text-brand-navy">Scheduled tasks</h2>
-              <span className="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 text-[10px] font-bold border border-emerald-200">
+              <Clock className="w-5 h-5 text-[#0b71b3]" />
+              <h2 className="font-display text-base font-extrabold text-[#062c4a]">Scheduled tasks</h2>
+              <span className="sa-3d-badge !text-emerald-700">
                 4 scheduled
               </span>
             </div>
-            <p className="text-xs text-slate-500 mt-0.5">
+            <p className="text-xs text-slate-600 mt-0.5">
               Scheduled background jobs for review sync, CRM follow-ups, lead cleanup, and revenue digests.
             </p>
           </div>
           <button
+            type="button"
             onClick={() => handleTriggerCron("sync_google_reviews")}
             disabled={triggeringJobId !== null}
-            className="inline-flex items-center space-x-1.5 px-4 py-2 rounded-xl bg-brand-ocean hover:bg-brand-ocean-light text-white text-xs font-bold transition shadow-md cursor-pointer disabled:opacity-50"
+            className="sa-3d-btn sa-3d-primary !px-4 !py-2 !text-xs !rounded-xl min-h-[40px] w-fit disabled:opacity-50"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${triggeringJobId ? "animate-spin" : ""}`} />
             <span>Trigger All Active</span>
@@ -254,7 +258,7 @@ export default function OwnerSettingsPage() {
 
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs text-slate-700">
-            <thead className="bg-slate-50/90 border-b border-slate-200 text-[10px] font-black text-slate-500">
+            <thead className="bg-[#eef5fb] border-b-2 border-[#dbe8f4] text-[10px] font-black text-[#062c4a]">
               <tr>
                 <th className="py-3.5 px-4">Task Name & Description</th>
                 <th className="py-3.5 px-4">Cron Schedule</th>
@@ -287,11 +291,12 @@ export default function OwnerSettingsPage() {
 
                   <td className="py-3.5 px-4">
                     <button
+                      type="button"
                       onClick={() => handleToggleCron(job.id, job.status)}
-                      className={`px-2.5 py-1 rounded-full text-[10px] font-bold uppercase transition cursor-pointer border ${
+                      className={`sa-3d-btn !px-3 !py-1.5 !rounded-full text-[10px] font-extrabold uppercase min-h-[34px] ${
                         job.status === "ACTIVE"
-                          ? "bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-100"
-                          : "bg-slate-100 text-slate-500 border-slate-200 hover:bg-slate-200"
+                          ? "sa-3d-wa"
+                          : "sa-3d-light"
                       }`}
                     >
                       {job.status === "ACTIVE" ? "● Active" : "○ Paused"}
@@ -300,12 +305,13 @@ export default function OwnerSettingsPage() {
 
                   <td className="py-3.5 px-4 text-right">
                     <button
+                      type="button"
                       onClick={() => handleTriggerCron(job.id)}
                       disabled={triggeringJobId === job.id}
-                      className="inline-flex items-center space-x-1 px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-brand-ocean hover:text-white text-slate-700 text-xs font-bold transition border border-slate-200 cursor-pointer disabled:opacity-50"
+                      className="sa-3d-btn sa-3d-light !px-3.5 !py-2 !rounded-xl text-xs font-bold min-h-[38px] disabled:opacity-50"
                       title="Run job immediately"
                     >
-                      <Play className="w-3 h-3 fill-current" />
+                      <Play className="w-3 h-3 fill-current text-[#0b71b3]" />
                       <span>{triggeringJobId === job.id ? "Running..." : "Run Now"}</span>
                     </button>
                   </td>
@@ -326,11 +332,11 @@ export default function OwnerSettingsPage() {
         />
       </div>
 
-      {/* 2. RATE LIMITING & SECURITY MONITOR (WHITE CARD) */}
-      <div className="bg-white p-6 sm:p-8 rounded-3xl border border-slate-200/80 shadow-xs space-y-6">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-4 border-b border-slate-100 gap-4">
+      {/* 2. RATE LIMITING & SECURITY MONITOR */}
+      <div className="sa-3d-card !rounded-3xl p-6 sm:p-8 space-y-6">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-4 border-b-2 border-[#dbe8f4] gap-4">
           <div className="flex items-center space-x-3">
-            <div className="w-10 h-10 rounded-xl bg-sky-50 border border-sky-100 text-brand-ocean flex items-center justify-center font-bold">
+            <div className="sa-3d-icon w-10 h-10 rounded-xl text-[#0b71b3] flex items-center justify-center font-bold">
               <ShieldCheck className="w-5 h-5" />
             </div>
             <div>
@@ -393,11 +399,11 @@ export default function OwnerSettingsPage() {
         </div>
       </div>
 
-      {/* 3. Google Reviews Realtime Sync Card (White Card) */}
-      <div className="bg-white p-6 sm:p-8 rounded-3xl border border-slate-200/80 shadow-xs space-y-6">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-4 border-b border-slate-100 gap-4">
+      {/* 3. Google Reviews Realtime Sync Card */}
+      <div className="sa-3d-card !rounded-3xl p-6 sm:p-8 space-y-6">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-4 border-b-2 border-[#dbe8f4] gap-4">
           <div className="flex items-center space-x-3">
-            <div className="w-10 h-10 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-center p-2 shadow-2xs">
+            <div className="sa-3d-icon w-10 h-10 rounded-xl flex items-center justify-center p-2">
               <svg viewBox="0 0 24 24" className="w-full h-full">
                 <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
                 <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
@@ -406,22 +412,23 @@ export default function OwnerSettingsPage() {
               </svg>
             </div>
             <div>
-              <h2 className="text-base font-bold text-brand-navy flex items-center space-x-2">
+              <h2 className="font-display text-base font-extrabold text-[#062c4a] flex flex-wrap items-center gap-2">
                 <span>Google Reviews Real-Time Integration</span>
                 <span className="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 text-[10px] font-bold border border-emerald-200">
                   LIVE SYNC ACTIVE
                 </span>
               </h2>
-              <p className="text-xs text-slate-500">
+              <p className="text-xs text-slate-600">
                 Sync 5.0★ verified Google reviews directly to website homepage & trip pages.
               </p>
             </div>
           </div>
 
           <button
+            type="button"
             onClick={handleSyncGoogleReviews}
             disabled={isSyncing}
-            className="inline-flex items-center space-x-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs transition shadow-md cursor-pointer disabled:opacity-50 active:scale-[0.98]"
+            className="sa-3d-btn sa-3d-wa !px-4 !py-2.5 !rounded-xl font-extrabold text-xs min-h-[42px] w-fit disabled:opacity-50"
           >
             <RefreshCw className={`w-4 h-4 ${isSyncing ? "animate-spin" : ""}`} />
             <span>{isSyncing ? "Fetching..." : "Sync reviews"}</span>
@@ -430,39 +437,39 @@ export default function OwnerSettingsPage() {
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-5 text-xs text-slate-700">
           <div>
-            <label className="block text-xs font-bold text-slate-600 mb-1.5 flex items-center space-x-1.5">
-              <Globe className="w-3.5 h-3.5 text-brand-ocean" />
+            <label className="block text-xs font-bold text-[#062c4a] mb-1.5 flex items-center space-x-1.5">
+              <Globe className="w-3.5 h-3.5 text-[#0b71b3]" />
               <span>Google Place ID</span>
             </label>
             <input
               type="text"
               defaultValue="ChIJ_SPIRIT_ADVENTURES_HYD_KPHB"
-              className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-900 focus:outline-none focus:border-brand-ocean font-mono"
+              className="sa-3d-input w-full px-4 py-3 text-sm sm:text-xs text-slate-900 font-mono min-h-[44px]"
             />
             <p className="text-[11px] text-slate-500 mt-1">Place ID for Spirit Adventures KPHB, Hyderabad.</p>
           </div>
 
           <div>
-            <label className="block text-xs font-bold text-slate-600 mb-1.5 flex items-center space-x-1.5">
-              <Key className="w-3.5 h-3.5 text-brand-ocean" />
+            <label className="block text-xs font-bold text-[#062c4a] mb-1.5 flex items-center space-x-1.5">
+              <Key className="w-3.5 h-3.5 text-[#0b71b3]" />
               <span>Google Places API Key</span>
             </label>
             <input
               type="password"
               defaultValue="AIzaSyA8948_SPIRIT_GOOGLE_MAPS_KEY_PROD"
-              className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-900 focus:outline-none focus:border-brand-ocean font-mono"
+              className="sa-3d-input w-full px-4 py-3 text-sm sm:text-xs text-slate-900 font-mono min-h-[44px]"
             />
             <p className="text-[11px] text-slate-500 mt-1">Secured in backend vault for real-time webhooks.</p>
           </div>
 
           <div>
-            <label className="block text-xs font-bold text-slate-600 mb-1.5 flex items-center space-x-1.5">
+            <label className="block text-xs font-bold text-[#062c4a] mb-1.5 flex items-center space-x-1.5">
               <Star className="w-3.5 h-3.5 text-amber-500" />
               <span>Minimum Star Filter for Public Display</span>
             </label>
             <Select
               defaultValue="5"
-              className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-900 focus:outline-none focus:border-brand-ocean cursor-pointer"
+              className="sa-3d-input w-full px-4 py-3 text-sm sm:text-xs font-bold text-[#062c4a] min-h-[44px]"
             >
               <option value="5">5.0 Stars Only (Recommended)</option>
               <option value="4">4.0 Stars and Above</option>
@@ -471,12 +478,12 @@ export default function OwnerSettingsPage() {
           </div>
 
           <div>
-            <label className="block text-xs font-bold text-slate-600 mb-1.5">
+            <label className="block text-xs font-bold text-[#062c4a] mb-1.5">
               Sync Frequency
             </label>
             <Select
               defaultValue="realtime"
-              className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-900 focus:outline-none focus:border-brand-ocean cursor-pointer"
+              className="sa-3d-input w-full px-4 py-3 text-sm sm:text-xs font-bold text-[#062c4a] min-h-[44px]"
             >
               <option value="realtime">Realtime Webhook Trigger</option>
               <option value="hourly">Hourly Automated Cron</option>
@@ -485,75 +492,76 @@ export default function OwnerSettingsPage() {
           </div>
         </div>
 
-        <div className="bg-slate-50 p-4 rounded-2xl border border-slate-200 flex items-center justify-between text-xs">
+        <div className="bg-[#eef5fb] p-4 rounded-2xl border-2 border-[#dbe8f4] flex items-center justify-between text-xs">
           <div className="flex items-center space-x-2">
             <span className="w-2 h-2 rounded-full bg-emerald-500" />
-            <span className="text-slate-600">Last synced: <strong className="text-slate-900">{lastSyncTime}</strong></span>
+            <span className="text-slate-600">Last synced: <strong className="text-[#062c4a]">{lastSyncTime}</strong></span>
           </div>
           
         </div>
       </div>
 
-      {/* 4. Official Business & Operation Settings (White Card) */}
-      <div className="bg-white p-6 sm:p-8 rounded-3xl border border-slate-200/80 shadow-xs space-y-5 text-xs text-slate-700">
-        <h2 className="text-base font-bold text-brand-navy pb-3 border-b border-slate-100 flex items-center space-x-2">
-          <MapPin className="w-4 h-4 text-brand-ocean" />
+      {/* 4. Official Business & Operation Settings */}
+      <div className="sa-3d-card !rounded-3xl p-6 sm:p-8 space-y-5 text-xs text-slate-700">
+        <h2 className="font-display text-base font-extrabold text-[#062c4a] pb-3 border-b-2 border-[#dbe8f4] flex items-center space-x-2">
+          <MapPin className="w-4 h-4 text-[#0b71b3]" />
           <span>Official Business Coordinates & Dispatch</span>
         </h2>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
           <div>
-            <label className="block text-xs font-bold text-slate-600 mb-1.5 flex items-center space-x-1.5">
+            <label className="block text-xs font-bold text-[#062c4a] mb-1.5 flex items-center space-x-1.5">
               <MessageCircle className="w-3.5 h-3.5 text-emerald-600" />
               <span>Official WhatsApp Dispatch (+91)</span>
             </label>
             <input
               type="text"
               defaultValue="+91 96665 67551"
-              className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-900 focus:outline-none focus:border-brand-ocean font-mono"
+              className="sa-3d-input w-full px-4 py-3 text-base sm:text-sm text-slate-900 font-mono min-h-[44px]"
             />
             <p className="text-[11px] text-slate-500 mt-1">Used for 1-click WhatsApp quote & itinerary dispatches.</p>
           </div>
 
           <div>
-            <label className="block text-xs font-bold text-slate-600 mb-1.5 flex items-center space-x-1.5">
-              <Mail className="w-3.5 h-3.5 text-brand-ocean" />
+            <label className="block text-xs font-bold text-[#062c4a] mb-1.5 flex items-center space-x-1.5">
+              <Mail className="w-3.5 h-3.5 text-[#0b71b3]" />
               <span>Official Support Email</span>
             </label>
             <input
               type="email"
               defaultValue="info@spiritadventures.in"
-              className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-900 focus:outline-none focus:border-brand-ocean font-mono"
+              className="sa-3d-input w-full px-4 py-3 text-base sm:text-sm text-slate-900 font-mono min-h-[44px]"
             />
           </div>
         </div>
 
         <div>
-          <label className="block text-xs font-bold text-slate-600 mb-1.5">
+          <label className="block text-xs font-bold text-[#062c4a] mb-1.5">
             Registered Headquarters Address
           </label>
           <textarea
             rows={2}
             defaultValue="Vasantha Sai Apartments, Opposite Rishi Towers, KPHB, Kukatpally, Hyderabad, Telangana - 500072"
-            className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-900 focus:outline-none focus:border-brand-ocean"
+            className="sa-3d-input w-full px-4 py-3 text-base sm:text-sm text-slate-900"
           />
         </div>
 
         <div>
-          <label className="block text-xs font-bold text-slate-600 mb-1.5">
+          <label className="block text-xs font-bold text-[#062c4a] mb-1.5">
             Departure cities
           </label>
           <input
             type="text"
             defaultValue="Hyderabad (KPHB / Gachibowli), Bengaluru, Hubli, Mysore, Dehradun"
-            className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-900 focus:outline-none focus:border-brand-ocean"
+            className="sa-3d-input w-full px-4 py-3 text-base sm:text-sm text-slate-900 min-h-[44px]"
           />
         </div>
 
-        <div className="pt-4 border-t border-slate-100 flex justify-end">
+        <div className="pt-4 border-t-2 border-[#dbe8f4] flex justify-end">
           <button
+            type="button"
             onClick={() => showToast("Business configuration & Google API settings saved successfully!")}
-            className="px-6 py-2.5 rounded-xl bg-brand-ocean hover:bg-brand-ocean-light text-white font-bold text-xs transition shadow-md flex items-center space-x-1.5 cursor-pointer"
+            className="sa-3d-btn sa-3d-primary !px-6 !py-3 !rounded-xl font-extrabold text-xs min-h-[44px]"
           >
             <Save className="w-4 h-4" />
             <span>Save Settings</span>

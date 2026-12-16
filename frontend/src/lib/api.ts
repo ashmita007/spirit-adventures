@@ -20,7 +20,10 @@ export const getApiBaseUrl = (): string => {
     return "/api/v1";
   }
   // In server-side Node.js (SSR / ISR), use full internal loopback IPv4 address
-  return process.env.DJANGO_API_URL || process.env.INTERNAL_API_URL || "http://127.0.0.1:8000/api/v1";
+  if (process.env.DJANGO_API_URL) return process.env.DJANGO_API_URL;
+  if (process.env.INTERNAL_API_URL) return process.env.INTERNAL_API_URL;
+  if (process.env.BACKEND_URL) return `${process.env.BACKEND_URL.replace(/\/$/, "")}/api/v1`;
+  return "http://127.0.0.1:8000/api/v1";
 };
 
 const API_BASE_URL = getApiBaseUrl();

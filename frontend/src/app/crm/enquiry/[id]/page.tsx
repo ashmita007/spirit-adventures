@@ -1,221 +1,134 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
-import { useParams, useRouter } from 'next/navigation';
+import React, { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
+import { useParams, useRouter } from 'next/navigation';
 import {
-  User,
-  Phone,
-  MessageCircle,
-  Edit,
-  Info,
-  CreditCard,
-  MessageSquare,
-  Send,
-  Calendar as CalendarIcon,
-  Clock,
   ArrowLeft,
-  Trash2,
-  CheckCircle,
-  AlertCircle,
-  Compass,
+  Calendar,
+  Check,
+  CreditCard,
+  Loader2,
   MapPin,
-  Bed,
-  Train,
-  CheckCircle2,
-  X,
-  Users
+  MessageCircle,
+  MessageSquare,
+  Phone,
+  Send,
+  User as UserIcon,
 } from 'lucide-react';
-import { Enquiry, EnquiryComment } from '@/lib/crm/types';
 import { api } from '@/lib/crm/api';
+import { Enquiry, User } from '@/lib/crm/types';
 import { useAuth } from '@/components/crm/auth-context';
-import { Select } from "@/components/ui/select";
+import { CALL_STATUS_OPTIONS, formatCrmDate, STATUS_OPTIONS, statusMeta, whatsappHref } from '@/lib/crm/utils';
+import { Select } from '@/components/ui/select';
 
-export default function EnquiryProfilePage() {
-  const auth = useAuth();
-  const params = useParams();
+export default function EnquiryFullProfilePage() {
+  const params = useParams<{ id: string }>();
   const router = useRouter();
-  const enquiryId = Number(params?.id);
+  const auth = useAuth();
+  const id = Number(params?.id);
 
   const [enquiry, setEnquiry] = useState<Enquiry | null>(null);
+  const [salespersons, setSalespersons] = useState<User[]>([]);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState('');
+  const [toast, setToast] = useState('');
 
-  // New Comment state
-  const [commentText, setCommentText] = useState('');
+  const [newComment, setNewComment] = useState('');
   const [callStatus, setCallStatus] = useState('connected');
-  const [submittingComment, setSubmittingComment] = useState(false);
+  const [posting, setPosting] = useState(false);
 
-  // Modals state
-  const [showStatusModal, setShowStatusModal] = useState(false);
-  const [newStatus, setNewStatus] = useState('');
-  const [statusNote, setStatusNote] = useState('');
-  const [updatingStatus, setUpdatingStatus] = useState(false);
+  const [statusVal, setStatusVal] = useState('new');
+  const [followupVal, setFollowupVal] = useState('');
+  const [counsellorVal, setCounsellorVal] = useState('');
+  const [payAmount, setPayAmount] = useState('');
 
-  const [showPaymentModal, setShowPaymentModal] = useState(false);
-  const [paymentAmount, setPaymentAmount] = useState('');
-  const [paymentMode, setPaymentMode] = useState('upi');
-  const [paymentNote, setPaymentNote] = useState('');
-  const [updatingPayment, setUpdatingPayment] = useState(false);
-
-  const [showFollowupModal, setShowFollowupModal] = useState(false);
-  const [newFollowupDate, setNewFollowupDate] = useState('');
-  const [updatingFollowup, setUpdatingFollowup] = useState(false);
-
-  const [showDeleteModal, setShowDeleteModal] = useState(false);
-  const [deleting, setDeleting] = useState(false);
-
-  // Toast notification
-  const [toastMessage, setToastMessage] = useState<{ text: string; type: 'success' | 'error' } | null>(null);
-
-  const showToast = (text: string, type: 'success' | 'error' = 'success') => {
-    setToastMessage({ text, type });
-    setTimeout(() => setToastMessage(null), 3500);
+  const showToast = (msg: string) => {
+    setToast(msg);
+    window.setTimeout(() => setToast(''), 3500);
   };
 
-  const loadEnquiry = async () => {
-    if (!enquiryId || isNaN(enquiryId)) {
-      setError('Invalid Enquiry ID');
+  const load = useCallback(async () => {
+    if (!id || Number.isNaN(id)) {
+      setError('Invalid enquiry ID.');
       setLoading(false);
       return;
     }
+    setLoading(true);
     try {
-      setLoading(true);
-      const data = await api.getEnquiry(enquiryId);
-      setEnquiry(data);
-      setNewStatus(data.status);
-      setNewFollowupDate(data.followup_date || '');
-    } catch (err: any) {
-      console.error(err);
-      setError(err.message || 'Failed to load enquiry profile');
+      const [enq, sps] = await Promise.all([
+        api.getEnquiry(id),
+        api.getSalespersons().catch(() => []),
+      ]);
+      setEnquiry(enq);
+      setSalespersons(sps);
+      setStatusVal(enq.status);
+      setFollowupVal(enq.followup_date || '');
+      setCounsellorVal(enq.sales_person_id ? String(enq.sales_person_id) : '');
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : 'Enquiry not found or access denied.');
     } finally {
       setLoading(false);
     }
-  };
+  }, [id]);
 
   useEffect(() => {
-    loadEnquiry();
-  }, [enquiryId]);
-
-  // Handle Add Comment
-  const handleAddComment = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!commentText.trim() || !enquiry) return;
-
-    setSubmittingComment(true);
-    try {
-      await api.addComment(enquiry.id, commentText.trim(), callStatus);
-      setCommentText('');
-      showToast('Comment added successfully!');
-      await loadEnquiry();
-    } catch (err: any) {
-      console.error(err);
-      showToast('Failed to add comment', 'error');
-    } finally {
-      setSubmittingComment(false);
-    }
-  };
-
-  // Handle Status Update
-  const handleSaveStatus = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!enquiry || !newStatus) return;
-
-    setUpdatingStatus(true);
-    try {
-      await api.updateStatus(enquiry.id, newStatus, statusNote.trim() || undefined);
-      setShowStatusModal(false);
-      setStatusNote('');
-      showToast(`Status updated to ${newStatus}!`);
-      await loadEnquiry();
-    } catch (err: any) {
-      console.error(err);
-      showToast('Failed to update status', 'error');
-    } finally {
-      setUpdatingStatus(false);
-    }
-  };
-
-  // Handle Payment Update
-  const handleSavePayment = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!enquiry || !paymentAmount) return;
-
-    const added = parseFloat(paymentAmount);
-    if (isNaN(added) || added <= 0) {
-      alert('Please enter a valid amount');
+    if (auth.isLoading) return;
+    if (!auth.user) {
+      router.replace(`/owner/login?next=/crm/enquiry/${id}`);
       return;
     }
+    load();
+  }, [auth.isLoading, auth.user, id, load, router]);
 
-    setUpdatingPayment(true);
-    try {
-      const currentAdv = parseFloat(String(enquiry.advance_paid || 0));
-      const totalAmount = parseFloat(String(enquiry.total_amount || 0));
-      const newTotalAdvance = currentAdv + added;
-
-      await api.updatePayment(enquiry.id, newTotalAdvance);
-
-      // Also record payment log in comments
-      const noteStr = paymentNote.trim() ? ` (${paymentNote.trim()})` : '';
-      await api.addComment(
-        enquiry.id,
-        `Payment Recorded: ₹${added.toLocaleString()} via ${paymentMode.toUpperCase()}${noteStr}. Total Advance: ₹${newTotalAdvance.toLocaleString()} / Balance: ₹${Math.max(0, totalAmount - newTotalAdvance).toLocaleString()}`,
-        'payment_followup'
-      );
-
-      setShowPaymentModal(false);
-      setPaymentAmount('');
-      setPaymentNote('');
-      showToast(`Payment of ₹${added.toLocaleString()} recorded successfully!`);
-      await loadEnquiry();
-    } catch (err: any) {
-      console.error(err);
-      showToast('Failed to record payment', 'error');
-    } finally {
-      setUpdatingPayment(false);
-    }
-  };
-
-  // Handle Follow-up Date Update
-  const handleSaveFollowup = async (e: React.FormEvent) => {
+  const handleSaveStatusAndMeta = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!enquiry || !newFollowupDate) return;
-
-    setUpdatingFollowup(true);
-    try {
-      await api.updateFollowupDate(enquiry.id, newFollowupDate);
-      setShowFollowupModal(false);
-      showToast(`Follow-up date updated to ${newFollowupDate}!`);
-      await loadEnquiry();
-    } catch (err: any) {
-      console.error(err);
-      showToast('Failed to update follow-up date', 'error');
-    } finally {
-      setUpdatingFollowup(false);
-    }
-  };
-
-  // Handle Delete Enquiry
-  const handleDeleteEnquiry = async () => {
     if (!enquiry) return;
-    setDeleting(true);
     try {
-      await api.deleteEnquiry(enquiry.id);
-      showToast('Enquiry deleted successfully');
-      router.push('/crm');
-    } catch (err: any) {
-      console.error(err);
-      showToast('Failed to delete enquiry', 'error');
-      setDeleting(false);
+      await api.updateEnquiry(enquiry.id, {
+        status: statusVal as Enquiry['status'],
+        followup_date: followupVal || null,
+        ...(auth.isManager ? { sales_person_id: counsellorVal ? Number(counsellorVal) : null } : {}),
+      });
+      showToast('Lead details updated.');
+      await load();
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : 'Failed to update lead.');
     }
   };
 
-  if (loading) {
+  const handleAddComment = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!enquiry || !newComment.trim()) return;
+    setPosting(true);
+    try {
+      await api.addComment(enquiry.id, newComment.trim(), callStatus);
+      setNewComment('');
+      showToast('Note posted.');
+      await load();
+    } finally {
+      setPosting(false);
+    }
+  };
+
+  const handleRecordPayment = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!enquiry || !payAmount) return;
+    const added = Number(payAmount);
+    if (!added || added <= 0) return;
+    const newAdv = Number(enquiry.advance_paid || 0) + added;
+    await api.updatePayment(enquiry.id, newAdv);
+    await api.addComment(enquiry.id, `Recorded ₹${added.toLocaleString('en-IN')} payment.`, 'advance_collected');
+    setPayAmount('');
+    showToast(`Recorded ₹${added.toLocaleString('en-IN')} payment.`);
+    await load();
+  };
+
+  if (auth.isLoading || loading) {
     return (
-      <div className="min-h-dvh bg-[#f8f9fa] flex items-center justify-center">
-        <div className="text-center">
-          <div className="w-12 h-12 border-4 border-[#062B49] border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
-          <p className="text-slate-600 font-medium">Loading Enquiry Profile...</p>
+      <div className="min-h-dvh bg-[#f8fafc] flex items-center justify-center p-6">
+        <div className="flex items-center gap-2 text-xs font-semibold text-slate-600">
+          <Loader2 className="h-4 w-4 animate-spin text-[#0A6FAE]" /> Loading profile…
         </div>
       </div>
     );
@@ -223,731 +136,177 @@ export default function EnquiryProfilePage() {
 
   if (error || !enquiry) {
     return (
-      <div className="min-h-dvh bg-[#f8f9fa] p-8">
-        <div className="max-w-2xl mx-auto bg-white rounded-xl shadow-xs border border-slate-200 p-8 text-center">
-          <AlertCircle className="w-12 h-12 text-rose-500 mx-auto mb-4" />
-          <h2 className="text-xl font-bold text-slate-800 mb-2">Enquiry Not Found</h2>
-          <p className="text-slate-600 mb-6">{error || 'Could not find the requested enquiry.'}</p>
-          <Link
-            href="/crm"
-            className="inline-flex items-center gap-2 px-5 py-2.5 bg-gradient-to-r from-[#0A6FAE] to-[#062B49] text-white font-semibold rounded-lg shadow-sm hover:opacity-95"
-          >
-            <ArrowLeft className="w-4 h-4" /> Back to Dashboard
+      <div className="min-h-dvh bg-[#f8fafc] p-6 flex items-center justify-center">
+        <div className="crm-card p-6 max-w-md w-full text-center space-y-4">
+          <p className="text-sm font-semibold text-rose-700">{error || 'Enquiry not found.'}</p>
+          <Link href="/crm" className="crm-btn crm-btn-primary h-9 px-4 text-xs">
+            <ArrowLeft className="h-3.5 w-3.5" /> Back to Sales CRM
           </Link>
         </div>
       </div>
     );
   }
 
-  // Calculations for payment
-  const totalAmount = parseFloat(String(enquiry.total_amount || 0));
-  const advancePaid = parseFloat(String(enquiry.advance_paid || 0));
-  const balanceAmount = parseFloat(String(enquiry.balance_amount || 0));
-  const paidPercent = totalAmount > 0 ? Math.min(100, Math.round((advancePaid / totalAmount) * 100)) : 0;
-  const isFullyPaid = totalAmount > 0 && advancePaid >= totalAmount;
+  const sm = statusMeta(enquiry.status);
 
   return (
-    <div className="min-h-dvh bg-[#f8f9fa] text-slate-800 pb-16 font-sans">
-      {/* Toast Notification Container */}
-      {toastMessage && (
-        <div className="fixed top-5 right-5 z-50 slide-in-from-top-4 duration-300">
-          <div
-            className={`flex items-center gap-2.5 px-4 py-3 rounded-lg shadow-lg border text-sm font-semibold ${
-              toastMessage.type === 'success'
-                ? 'bg-[#d4edda] text-[#155724] border-[#c3e6cb]'
-                : 'bg-[#f8d7da] text-[#721c24] border-[#f5c6cb]'
-            }`}
-          >
-            {toastMessage.type === 'success' ? (
-              <CheckCircle className="w-4 h-4 text-emerald-600" />
-            ) : (
-              <AlertCircle className="w-4 h-4 text-rose-600" />
-            )}
-            <span>{toastMessage.text}</span>
-          </div>
+    <div className="min-h-dvh bg-[#f8fafc] py-5 px-4 sm:px-6">
+      {toast && (
+        <div role="status" className="fixed bottom-5 right-5 z-50 bg-slate-900 text-white px-4 py-2.5 rounded-lg shadow-lg text-xs font-semibold">
+          {toast}
         </div>
       )}
 
-      {/* Main Container */}
-      <div className="max-w-6xl mx-auto px-4 pt-6">
-        {/* Breadcrumb */}
-        <nav className="mb-4 text-sm text-slate-600" aria-label="breadcrumb">
-          <ol className="flex items-center space-x-2">
-            <li>
-              <Link href="/crm" className="text-[#0A6FAE] hover:underline font-medium">
-                Home
-              </Link>
-            </li>
-            <li>/</li>
-            <li>
-              <Link href="/crm" className="text-[#0A6FAE] hover:underline font-medium">
-                Enquiries
-              </Link>
-            </li>
-            <li>/</li>
-            <li className="text-slate-500 font-normal truncate max-w-xs">{enquiry.name}</li>
-          </ol>
-        </nav>
+      <div className="max-w-5xl mx-auto space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <Link href="/crm" className="crm-btn crm-btn-secondary h-8 px-3 text-xs">
+            <ArrowLeft className="h-3.5 w-3.5" /> Back to CRM
+          </Link>
+          <span className={`px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase border ${sm.badge}`}>
+            ENQ #{enquiry.id} · {sm.label}
+          </span>
+        </div>
 
-        {/* Profile Header Card */}
-        <div className="bg-white rounded-t-xl shadow-xs border border-slate-200 overflow-hidden mb-6">
-          <div
-            className="p-6 text-white relative flex flex-col md:flex-row items-start md:items-center justify-between gap-4"
-            style={{
-              background: 'linear-gradient(135deg, #0A6FAE 0%, #062B49 100%)',
-            }}
-          >
-            <div className="flex items-center gap-5">
-              {/* Profile Picture Circle */}
-              <div className="w-20 h-20 md:w-24 md:h-24 rounded-full bg-white text-[#0A6FAE] flex items-center justify-center font-bold text-3xl md:text-4xl shadow-md border-4 border-white shrink-0">
-                <User className="w-10 h-10 md:w-12 md:h-12 text-[#062B49]" />
-              </div>
-
-              {/* Profile Info */}
-              <div>
-                <h1 className="text-2xl md:text-3xl font-bold tracking-tight mb-1 text-white">
-                  {enquiry.name}
-                </h1>
-                <div className="flex flex-wrap items-center gap-2 md:gap-3 text-white/90 text-sm">
-                  <span className="flex items-center gap-1 font-medium">
-                    <Phone className="w-3.5 h-3.5 transform rotate-90" />
-                    {enquiry.contact}
-                  </span>
-
-                  <a
-                    href={`tel:${enquiry.contact}`}
-                    className="inline-flex items-center gap-1.5 px-3 py-1 bg-white text-slate-800 rounded-md text-xs font-semibold hover:bg-slate-100 transition-colors shadow-2xs"
-                  >
-                    <Phone className="w-3 h-3 text-emerald-600" /> Call
-                  </a>
-
-                  <a
-                    href={`https://wa.me/91${enquiry.contact.replace(/\D/g, '')}`}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="inline-flex items-center gap-1.5 px-3 py-1 bg-white text-slate-800 rounded-md text-xs font-semibold hover:bg-slate-100 transition-colors shadow-2xs"
-                  >
-                    <MessageCircle className="w-3 h-3 text-emerald-600" /> WhatsApp
-                  </a>
-
-                  <button
-                    onClick={() => setShowStatusModal(true)}
-                    className="inline-flex items-center gap-1.5 px-3 py-1 bg-white text-slate-800 rounded-md text-xs font-semibold hover:bg-slate-100 transition-colors shadow-2xs"
-                    title="Edit Status"
-                  >
-                    <Edit className="w-3 h-3 text-[#0A6FAE]" /> Edit Status
-                  </button>
-                </div>
-              </div>
+        <div className="crm-card p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="flex items-center gap-3.5">
+            <div className="w-11 h-11 rounded-lg bg-sky-50 text-[#0A6FAE] flex items-center justify-center shrink-0">
+              <UserIcon className="h-5 w-5" />
             </div>
-
-            {/* Status Badge Top Right */}
-            <div className="md:self-start">
-              <span
-                className={`inline-block px-4 py-1.5 rounded-full text-xs font-bold shadow-xs ${
-                  enquiry.status === 'booked' || enquiry.status === 'travelled'
-                    ? 'bg-emerald-500 text-white'
-                    : enquiry.status === 'cancelled'
-                    ? 'bg-rose-600 text-white'
-                    : 'bg-amber-400 text-slate-900'
-                }`}
-              >
-                {enquiry.status}
-              </span>
+            <div>
+              <h1 className="text-lg sm:text-xl font-bold text-slate-900">{enquiry.name}</h1>
+              <p className="text-xs text-slate-500 flex flex-wrap items-center gap-2 mt-0.5">
+                <span className="font-semibold text-[#0A6FAE]">{enquiry.tour_name}</span>
+                <span>•</span>
+                <span className="inline-flex items-center gap-1"><MapPin className="h-3 w-3" /> {enquiry.departure_city}</span>
+                <span>•</span>
+                <span className="inline-flex items-center gap-1"><Calendar className="h-3 w-3" /> {formatCrmDate(enquiry.date_of_travel)}</span>
+              </p>
             </div>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2">
+            <a href={`tel:${enquiry.contact}`} className="crm-btn crm-btn-secondary h-8 px-3 text-xs">
+              <Phone className="h-3.5 w-3.5 text-[#0A6FAE]" /> {enquiry.contact}
+            </a>
+            <a href={whatsappHref(enquiry.contact)} target="_blank" rel="noopener noreferrer" className="crm-btn crm-btn-whatsapp h-8 px-3 text-xs">
+              <MessageCircle className="h-3.5 w-3.5" /> WhatsApp
+            </a>
           </div>
         </div>
 
-        {/* Two-Column Information Section */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
-          {/* Card 1: Traveler & Expedition Information */}
-          <div className="bg-white rounded-xl shadow-xs border border-slate-200 overflow-hidden flex flex-col h-full">
-            <div className="bg-slate-50 px-5 py-3.5 border-b border-slate-200 flex items-center gap-2 font-bold text-slate-700 text-sm">
-              <Info className="w-4 h-4 text-[#0A6FAE]" />
-              Traveler & Expedition Information
-            </div>
-
-            <div className="p-5 flex-1 space-y-3 text-sm">
-              <div className="flex border-b border-slate-100 pb-2.5">
-                <span className="w-40 font-semibold text-slate-500 shrink-0">Subject / Tour</span>
-                <span className="font-semibold text-slate-800 flex items-center gap-1.5">
-                  <Compass className="w-3.5 h-3.5 text-[#062B49]" />
-                  {enquiry.tour_name}
-                </span>
-              </div>
-
-              <div className="flex border-b border-slate-100 pb-2.5">
-                <span className="w-40 font-semibold text-slate-500 shrink-0">Counsellor / Sales</span>
-                <span className="text-slate-800 font-medium">{enquiry.sales_person_name || 'Unassigned'}</span>
-              </div>
-
-              <div className="flex border-b border-slate-100 pb-2.5">
-                <span className="w-40 font-semibold text-slate-500 shrink-0">Departure City</span>
-                <span className="text-slate-800 flex items-center gap-1.5">
-                  <MapPin className="w-3.5 h-3.5 text-slate-400" />
-                  {enquiry.departure_city || 'Not specified'}
-                </span>
-              </div>
-
-              <div className="flex border-b border-slate-100 pb-2.5">
-                <span className="w-40 font-semibold text-slate-500 shrink-0">Accommodation</span>
-                <span className="text-slate-800 capitalize flex items-center gap-1.5 font-medium">
-                  <Bed className="w-3.5 h-3.5 text-slate-400" />
-                  {enquiry.accommodation_type || 'Sharing'}
-                </span>
-              </div>
-
-              <div className="flex border-b border-slate-100 pb-2.5">
-                <span className="w-40 font-semibold text-slate-500 shrink-0">Date of Travel</span>
-                <span className="text-slate-800 font-medium">
-                  {enquiry.date_of_travel
-                    ? new Date(enquiry.date_of_travel).toLocaleDateString('en-US', {
-                        month: 'short',
-                        day: 'numeric',
-                        year: 'numeric',
-                      })
-                    : 'Not specified'}
-                </span>
-              </div>
-
-              <div className="flex border-b border-slate-100 pb-2.5">
-                <span className="w-40 font-semibold text-slate-500 shrink-0">PNR (Outbound / Up)</span>
-                <span className="font-mono text-slate-800 font-medium flex items-center gap-1.5">
-                  <Train className="w-3.5 h-3.5 text-slate-400" />
-                  {enquiry.pnr_up || '—'}
-                </span>
-              </div>
-
-              <div className="flex border-b border-slate-100 pb-2.5">
-                <span className="w-40 font-semibold text-slate-500 shrink-0">PNR (Return / Down)</span>
-                <span className="font-mono text-slate-800 font-medium flex items-center gap-1.5">
-                  <Train className="w-3.5 h-3.5 text-slate-400" />
-                  {enquiry.pnr_down || '—'}
-                </span>
-              </div>
-
-              <div className="flex border-b border-slate-100 pb-2.5">
-                <span className="w-40 font-semibold text-slate-500 shrink-0">Group Breakdown</span>
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="px-2 py-0.5 rounded bg-slate-100 font-bold text-slate-700 text-xs">
-                    {enquiry.total_people} Total
-                  </span>
-                  <span className="px-2 py-0.5 rounded bg-blue-50 text-blue-700 font-medium text-xs">
-                    {enquiry.boys_count} Boys
-                  </span>
-                  <span className="px-2 py-0.5 rounded bg-pink-50 text-pink-700 font-medium text-xs">
-                    {enquiry.girls_count} Girls
-                  </span>
-                  <span className="px-2 py-0.5 rounded bg-purple-50 text-purple-700 font-medium text-xs">
-                    {enquiry.couples_count} Couples
-                  </span>
-                </div>
-              </div>
-
-              <div className="flex border-b border-slate-100 pb-2.5 items-center justify-between">
-                <div className="flex items-center">
-                  <span className="w-40 font-semibold text-slate-500 shrink-0">Follow-up Date</span>
-                  <span className="text-slate-800 font-semibold">
-                    {enquiry.followup_date || 'Not scheduled'}
-                  </span>
-                </div>
-                <button
-                  onClick={() => setShowFollowupModal(true)}
-                  className="px-2 py-1 text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 rounded flex items-center gap-1 transition-colors"
-                  title="Update Follow-up Date"
-                >
-                  <Edit className="w-3 h-3 text-[#0A6FAE]" /> Edit
-                </button>
-              </div>
-
-              <div className="flex items-center pt-1">
-                <span className="w-40 font-semibold text-slate-500 shrink-0">Created On</span>
-                <span className="text-slate-600">
-                  {new Date(enquiry.created_at).toLocaleDateString('en-US', {
-                    month: 'long',
-                    day: 'numeric',
-                    year: 'numeric',
-                  })}
-                </span>
-              </div>
-            </div>
-          </div>
-
-          {/* Card 2: Payment Information */}
-          <div className="bg-white rounded-xl shadow-xs border border-slate-200 overflow-hidden flex flex-col h-full">
-            <div className="bg-slate-50 px-5 py-3.5 border-b border-slate-200 flex items-center gap-2 font-bold text-slate-700 text-sm">
-              <CreditCard className="w-4 h-4 text-[#0A6FAE]" />
-              Payment Information
-            </div>
-
-            <div className="p-5 flex-1 flex flex-col justify-between">
-              {/* .payment-info container */}
-              <div className="bg-[#f8f9fa] rounded-lg p-5 border border-slate-200/80 mb-5">
-                {/* Progress Header */}
-                <div className="flex items-center justify-between mb-3">
-                  <h4 className="font-bold text-slate-800 text-base">Payment Progress</h4>
-                  {isFullyPaid ? (
-                    <span className="px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold">
-                      Paid in Full
-                    </span>
-                  ) : (
-                    <span className="px-3 py-1 rounded-full bg-amber-100 text-amber-800 text-xs font-bold">
-                      Pending
-                    </span>
-                  )}
-                </div>
-
-                {/* Progress Bar */}
-                <div className="w-full bg-slate-200 rounded-full h-5 mb-4 overflow-hidden relative shadow-inner">
-                  <div
-                    className="bg-[#17a2b8] h-full text-white text-[11px] font-bold flex items-center justify-center transition duration-500"
-                    style={{ width: `${paidPercent}%` }}
-                  >
-                    {paidPercent}%
-                  </div>
-                </div>
-
-                {/* Payment Breakdown 3 columns */}
-                <div className="grid grid-cols-3 gap-2 text-center py-2 border-y border-slate-200">
-                  <div>
-                    <div className="text-xs text-slate-500 font-medium">Target Fees</div>
-                    <div className="text-base font-bold text-slate-800 mt-0.5">
-                      ₹{totalAmount.toLocaleString()}
-                    </div>
-                  </div>
-                  <div>
-                    <div className="text-xs text-slate-500 font-medium">Fees Paid</div>
-                    <div className="text-base font-bold text-emerald-600 mt-0.5">
-                      ₹{advancePaid.toLocaleString()}
-                    </div>
-                  </div>
-                  <div>
-                    <div className="text-xs text-slate-500 font-medium">Balance</div>
-                    <div className="text-base font-bold text-rose-600 mt-0.5">
-                      ₹{balanceAmount.toLocaleString()}
-                    </div>
-                  </div>
-                </div>
-
-                {/* Extra info lines */}
-                <div className="mt-4 space-y-2 text-xs text-slate-600">
-                  <div className="flex justify-between items-center">
-                    <span className="font-medium text-slate-500">Payment Status</span>
-                    <span className="font-semibold text-slate-700">
-                      {enquiry.payment_status || (isFullyPaid ? 'Paid' : 'Unpaid')}
-                    </span>
-                  </div>
-                  <div className="flex justify-between items-center">
-                    <span className="font-medium text-slate-500">Last Payment Date</span>
-                    <span className="font-semibold text-slate-700">
-                      {new Date(enquiry.updated_at).toLocaleDateString()}
-                    </span>
-                  </div>
-                </div>
-              </div>
-
-              {/* Add Payment Button */}
-              <button
-                onClick={() => setShowPaymentModal(true)}
-                className="w-full py-2.5 px-4 bg-[#0A6FAE] hover:bg-[#062B49] text-white font-bold rounded-lg shadow-sm flex items-center justify-center gap-2 transition-colors cursor-pointer"
-              >
-                <CreditCard className="w-4 h-4" /> Add Payment
-              </button>
-            </div>
-          </div>
-        </div>
-
-        {/* Full-Width Comments & Follow-ups Card */}
-        <div className="bg-white rounded-xl shadow-xs border border-slate-200 overflow-hidden mb-6">
-          <div className="bg-slate-50 px-5 py-3.5 border-b border-slate-200 flex items-center justify-between">
-            <div className="flex items-center gap-2 font-bold text-slate-700 text-sm">
-              <MessageSquare className="w-4 h-4 text-[#0A6FAE]" />
-              Comments & Follow-ups
-              <span className="ml-1 text-xs px-2 py-0.5 bg-slate-200 rounded-full text-slate-700 font-semibold">
-                {enquiry.comments?.length || 0}
-              </span>
-            </div>
-          </div>
-
-          <div className="p-6">
-            {/* Add Comment Form */}
-            <form onSubmit={handleAddComment} className="mb-6">
-              <div className="grid grid-cols-1 md:grid-cols-4 gap-3 mb-3">
-                <div className="md:col-span-1">
-                  <label className="block text-xs font-semibold text-slate-600 mb-1">
-                    Call / Follow-up Status
-                  </label>
-                  <Select
-                    value={callStatus}
-                    onChange={(e) => setCallStatus(e.target.value)}
-                    className="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-sm text-slate-800 focus:outline-hidden focus:border-[#062B49]"
-                  >
-                    <option value="connected">Connected</option>
-                    <option value="interested">Interested</option>
-                    <option value="call_busy">Call Busy</option>
-                    <option value="call_not_picked">Not Picked</option>
-                    <option value="callback_requested">Callback Req</option>
-                    <option value="whatsapp_sent">WhatsApp Sent</option>
-                    <option value="advance_collected">Advance Collected</option>
-                    <option value="payment_followup">Payment Followup</option>
-                    <option value="general_note">General Note</option>
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+          <div className="space-y-4">
+            <form onSubmit={handleSaveStatusAndMeta} className="crm-card p-4 space-y-3 text-xs">
+              <h2 className="text-sm font-bold text-slate-900">Pipeline &amp; Assignment</h2>
+              <label className="block">
+                <span className="block font-medium text-slate-600 mb-1">Status</span>
+                <Select value={statusVal} onChange={(e) => setStatusVal(e.target.value)} className="crm-input w-full px-3 py-1.5 text-xs">
+                  {STATUS_OPTIONS.map((opt) => (
+                    <option key={opt.value} value={opt.value}>{opt.label}</option>
+                  ))}
+                </Select>
+              </label>
+              <label className="block">
+                <span className="block font-medium text-slate-600 mb-1">Follow-up Date</span>
+                <input type="date" value={followupVal} onChange={(e) => setFollowupVal(e.target.value)} className="crm-input w-full px-3 py-1.5 text-xs" />
+              </label>
+              {auth.isManager && (
+                <label className="block">
+                  <span className="block font-medium text-slate-600 mb-1">Assigned Counsellor</span>
+                  <Select value={counsellorVal} onChange={(e) => setCounsellorVal(e.target.value)} className="crm-input w-full px-3 py-1.5 text-xs">
+                    <option value="">Unassigned</option>
+                    {salespersons.map((sp) => (
+                      <option key={sp.id} value={String(sp.id)}>{sp.display_name}</option>
+                    ))}
                   </Select>
-                </div>
-
-                <div className="md:col-span-3">
-                  <label className="block text-xs font-semibold text-slate-600 mb-1">
-                    Add Note or Follow-up Summary
-                  </label>
-                  <textarea
-                    rows={2}
-                    value={commentText}
-                    onChange={(e) => setCommentText(e.target.value)}
-                    placeholder="Add a comment or note about this enquiry..."
-                    className="w-full px-3.5 py-2 bg-white border border-slate-300 rounded-lg text-sm text-slate-800 focus:outline-hidden focus:border-[#062B49] placeholder-slate-400"
-                    required
-                  />
-                </div>
-              </div>
-
-              <div className="text-right">
-                <button
-                  type="submit"
-                  disabled={submittingComment || !commentText.trim()}
-                  className="inline-flex items-center gap-2 px-5 py-2 bg-gradient-to-r from-[#0A6FAE] to-[#062B49] hover:opacity-95 text-white font-bold rounded-lg shadow-sm text-sm disabled:opacity-50 transition-opacity cursor-pointer"
-                >
-                  <Send className="w-3.5 h-3.5" />
-                  {submittingComment ? 'Posting...' : 'Add Comment'}
-                </button>
-              </div>
+                </label>
+              )}
+              <button type="submit" className="crm-btn crm-btn-primary w-full h-8 text-xs">
+                <Check className="h-3.5 w-3.5" /> Save Pipeline
+              </button>
             </form>
 
-            {/* Comments Timeline */}
-            <div className="space-y-3">
+            <form onSubmit={handleRecordPayment} className="crm-card p-4 space-y-3 text-xs">
+              <h2 className="text-sm font-bold text-slate-900 flex items-center gap-1.5">
+                <CreditCard className="h-3.5 w-3.5 text-[#0A6FAE]" /> Payments
+              </h2>
+              <div className="grid grid-cols-3 gap-2 text-center py-2 border-y border-slate-100 font-mono">
+                <div>
+                  <span className="text-[10px] text-slate-500 font-sans block">Total</span>
+                  <strong>₹{Number(enquiry.total_amount).toLocaleString('en-IN')}</strong>
+                </div>
+                <div>
+                  <span className="text-[10px] text-slate-500 font-sans block">Paid</span>
+                  <strong className="text-emerald-600">₹{Number(enquiry.advance_paid).toLocaleString('en-IN')}</strong>
+                </div>
+                <div>
+                  <span className="text-[10px] text-slate-500 font-sans block">Due</span>
+                  <strong className="text-rose-600">₹{Number(enquiry.balance_amount).toLocaleString('en-IN')}</strong>
+                </div>
+              </div>
+              <input
+                type="number"
+                min="1"
+                placeholder="Collect installment (₹)"
+                value={payAmount}
+                onChange={(e) => setPayAmount(e.target.value)}
+                className="crm-input w-full px-3 py-1.5 font-mono font-semibold text-xs"
+              />
+              <button type="submit" disabled={!payAmount} className="crm-btn crm-btn-primary w-full h-8 text-xs disabled:opacity-50">
+                Record Payment
+              </button>
+            </form>
+          </div>
+
+          <div className="lg:col-span-2 crm-card p-4 space-y-3">
+            <h2 className="text-sm font-bold text-slate-900 flex items-center gap-2">
+              <MessageSquare className="h-4 w-4 text-[#0A6FAE]" /> Call Log &amp; Notes ({enquiry.comments?.length || 0})
+            </h2>
+
+            <form onSubmit={handleAddComment} className="flex flex-col sm:flex-row gap-2">
+              <Select value={callStatus} onChange={(e) => setCallStatus(e.target.value)} className="crm-input px-2.5 py-1.5 text-xs sm:w-44">
+                {CALL_STATUS_OPTIONS.map((opt) => (
+                  <option key={opt.value} value={opt.value}>{opt.label}</option>
+                ))}
+              </Select>
+              <input
+                type="text"
+                required
+                placeholder="Write a call note or follow-up update…"
+                value={newComment}
+                onChange={(e) => setNewComment(e.target.value)}
+                className="crm-input flex-1 px-3 py-1.5 text-xs"
+              />
+              <button type="submit" disabled={posting} className="crm-btn crm-btn-primary h-8 px-3.5 text-xs">
+                <Send className="h-3.5 w-3.5" /> Post
+              </button>
+            </form>
+
+            <div className="space-y-2">
               {enquiry.comments && enquiry.comments.length > 0 ? (
                 enquiry.comments.map((c) => (
-                  <div
-                    key={c.id}
-                    className="bg-[#f9f9fb] border border-[#dee2e6] rounded-xl p-3.5 shadow-2xs hover:bg-white hover:shadow-xs transition"
-                  >
-                    <div className="flex items-center justify-between mb-1.5">
+                  <div key={c.id} className="p-3 rounded-lg bg-slate-50 border border-slate-200 text-xs space-y-1">
+                    <div className="flex items-center justify-between">
                       <div className="flex items-center gap-2">
-                        <span className="font-bold text-sm text-[#0A6FAE]">
-                          {c.author_name || 'Team Member'}
-                        </span>
-                        <span className="px-2 py-0.5 text-[11px] font-semibold rounded bg-slate-200 text-slate-700 capitalize">
+                        <span className="font-semibold text-[#0A6FAE]">{c.author_name || 'System'}</span>
+                        <span className="px-1.5 py-px rounded bg-white border border-slate-200 text-[10px] text-slate-600">
                           {c.call_status.replace(/_/g, ' ')}
                         </span>
                       </div>
-
-                      <div className="text-xs text-slate-400 flex items-center gap-2">
-                        <span className="flex items-center gap-1">
-                          <CalendarIcon className="w-3 h-3" />
-                          {new Date(c.created_at).toLocaleDateString('en-US', {
-                            month: 'short',
-                            day: 'numeric',
-                            year: 'numeric',
-                          })}
-                        </span>
-                        <span className="flex items-center gap-1">
-                          <Clock className="w-3 h-3" />
-                          {new Date(c.created_at).toLocaleTimeString([], {
-                            hour: '2-digit',
-                            minute: '2-digit',
-                          })}
-                        </span>
-                      </div>
+                      <span className="text-[11px] text-slate-400">
+                        {new Date(c.created_at).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}
+                      </span>
                     </div>
-
-                    <p className="text-slate-800 text-sm whitespace-pre-wrap leading-relaxed">
-                      {c.comment_text}
-                    </p>
+                    <p className="text-slate-700">{c.comment_text}</p>
                   </div>
                 ))
               ) : (
-                <div className="text-center py-8 text-slate-400">
-                  <MessageSquare className="w-8 h-8 mx-auto mb-2 opacity-40" />
-                  <p className="text-sm">No comments yet. Add the first comment above!</p>
-                </div>
+                <p className="text-xs text-slate-400 text-center py-8">No comments yet.</p>
               )}
             </div>
           </div>
         </div>
-
-        {/* Action Buttons Footer */}
-        <div className="flex flex-wrap items-center justify-between gap-3 bg-white p-4 rounded-xl border border-slate-200 shadow-xs">
-          <div className="flex items-center gap-2">
-            <button
-              onClick={() => setShowStatusModal(true)}
-              className="px-4 py-2 border border-[#0A6FAE] text-[#0A6FAE] hover:bg-sky-50 font-semibold rounded-lg text-sm flex items-center gap-1.5 transition-colors cursor-pointer"
-            >
-              <CheckCircle2 className="w-4 h-4" /> Update Status
-            </button>
-            <Link
-              href="/crm"
-              className="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold rounded-lg text-sm flex items-center gap-1.5 transition-colors"
-            >
-              <ArrowLeft className="w-4 h-4" /> Back to List
-            </Link>
-          </div>
-
-          <div className="flex items-center gap-2">
-            {auth.canDelete && (
-              <button
-                onClick={() => setShowDeleteModal(true)}
-                className="px-3 py-2 text-rose-600 hover:bg-rose-50 border border-rose-200 font-semibold rounded-lg text-sm flex items-center gap-1.5 transition-colors cursor-pointer"
-              >
-                <Trash2 className="w-4 h-4" /> Delete
-              </button>
-            )}
-          </div>
-        </div>
       </div>
-
-      {/* MODAL 1: UPDATE STATUS MODAL */}
-      {showStatusModal && (
-        <div data-crm-fade className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
-          <div data-crm-pop className="bg-white rounded-xl shadow-xl w-full max-w-md border border-slate-200 max-h-[calc(100dvh-2rem)] overflow-y-auto overscroll-contain">
-            <div className="px-5 py-4 border-b border-slate-200 flex items-center justify-between bg-slate-50">
-              <h3 className="font-bold text-slate-800 text-base">Update Status</h3>
-              <button
-                onClick={() => setShowStatusModal(false)}
-                className="text-slate-400 hover:text-slate-600"
-              >
-                <X className="w-5 h-5" />
-              </button>
-            </div>
-            <form onSubmit={handleSaveStatus}>
-              <div className="p-5 space-y-4 text-sm">
-                <div>
-                  <label className="block font-semibold text-slate-700 mb-1">Status</label>
-                  <Select
-                    value={newStatus}
-                    onChange={(e) => setNewStatus(e.target.value)}
-                    className="w-full px-3 py-2 border border-slate-300 rounded-lg text-slate-800 focus:outline-hidden focus:border-[#062B49]"
-                  >
-                    <option value="new">New Lead</option>
-                    <option value="contacted">Contacted / In Discussion</option>
-                    <option value="booked">Booked / Advance Received</option>
-                    <option value="travelled">Travelled / Completed</option>
-                    <option value="cancelled">Cancelled / Dropout</option>
-                  </Select>
-                </div>
-                <div>
-                  <label className="block font-semibold text-slate-700 mb-1">
-                    Note (Optional)
-                  </label>
-                  <textarea
-                    rows={2}
-                    value={statusNote}
-                    onChange={(e) => setStatusNote(e.target.value)}
-                    placeholder="Add an optional status change note..."
-                    className="w-full px-3 py-2 border border-slate-300 rounded-lg text-slate-800 focus:outline-hidden focus:border-[#062B49]"
-                  />
-                </div>
-              </div>
-              <div className="px-5 py-3.5 bg-slate-50 border-t border-slate-200 flex justify-end gap-2">
-                <button
-                  type="button"
-                  onClick={() => setShowStatusModal(false)}
-                  className="px-4 py-2 bg-slate-200 hover:bg-slate-300 text-slate-700 font-semibold rounded-lg text-sm"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  disabled={updatingStatus}
-                  className="px-4 py-2 bg-[#0A6FAE] hover:bg-[#062B49] text-white font-semibold rounded-lg text-sm disabled:opacity-50"
-                >
-                  {updatingStatus ? 'Updating...' : 'Update Status'}
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
-      )}
-
-      {/* MODAL 2: ADD PAYMENT MODAL */}
-      {showPaymentModal && (
-        <div data-crm-fade className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
-          <div data-crm-pop className="bg-white rounded-xl shadow-xl w-full max-w-md border border-slate-200 max-h-[calc(100dvh-2rem)] overflow-y-auto overscroll-contain">
-            <div className="px-5 py-4 border-b border-slate-200 flex items-center justify-between bg-slate-50">
-              <h3 className="font-bold text-slate-800 text-base">Add Payment</h3>
-              <button
-                onClick={() => setShowPaymentModal(false)}
-                className="text-slate-400 hover:text-slate-600"
-              >
-                <X className="w-5 h-5" />
-              </button>
-            </div>
-            <form onSubmit={handleSavePayment}>
-              <div className="p-5 space-y-4 text-sm">
-                <div className="bg-slate-50 p-3 rounded-lg border border-slate-200 text-xs flex justify-between">
-                  <div>
-                    <span className="text-slate-500">Current Balance:</span>{' '}
-                    <span className="font-bold text-rose-600">₹{balanceAmount.toLocaleString()}</span>
-                  </div>
-                  <div>
-                    <span className="text-slate-500">Total Fee:</span>{' '}
-                    <span className="font-bold text-slate-800">₹{totalAmount.toLocaleString()}</span>
-                  </div>
-                </div>
-
-                <div>
-                  <label className="block font-semibold text-slate-700 mb-1">
-                    Payment Amount (₹)
-                  </label>
-                  <input
-                    type="number"
-                    step="0.01"
-                    min="1"
-                    value={paymentAmount}
-                    onChange={(e) => setPaymentAmount(e.target.value)}
-                    placeholder="e.g. 5000"
-                    className="w-full px-3 py-2 border border-slate-300 rounded-lg text-slate-800 focus:outline-hidden focus:border-[#062B49] font-semibold"
-                    required
-                  />
-                </div>
-
-                <div>
-                  <label className="block font-semibold text-slate-700 mb-1">
-                    Payment Mode
-                  </label>
-                  <Select
-                    value={paymentMode}
-                    onChange={(e) => setPaymentMode(e.target.value)}
-                    className="w-full px-3 py-2 border border-slate-300 rounded-lg text-slate-800 focus:outline-hidden focus:border-[#062B49]"
-                  >
-                    <option value="upi">UPI (GPay / PhonePe / Paytm)</option>
-                    <option value="cash">Cash</option>
-                    <option value="bank_transfer">Bank Transfer (NEFT/IMPS)</option>
-                    <option value="card">Credit / Debit Card</option>
-                    <option value="cheque">Cheque</option>
-                  </Select>
-                </div>
-
-                <div>
-                  <label className="block font-semibold text-slate-700 mb-1">
-                    Note (Optional)
-                  </label>
-                  <textarea
-                    rows={2}
-                    value={paymentNote}
-                    onChange={(e) => setPaymentNote(e.target.value)}
-                    placeholder="Reference number, transaction ID, etc."
-                    className="w-full px-3 py-2 border border-slate-300 rounded-lg text-slate-800 focus:outline-hidden focus:border-[#062B49]"
-                  />
-                </div>
-              </div>
-
-              <div className="px-5 py-3.5 bg-slate-50 border-t border-slate-200 flex justify-end gap-2">
-                <button
-                  type="button"
-                  onClick={() => setShowPaymentModal(false)}
-                  className="px-4 py-2 bg-slate-200 hover:bg-slate-300 text-slate-700 font-semibold rounded-lg text-sm"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  disabled={updatingPayment}
-                  className="px-4 py-2 bg-[#0A6FAE] hover:bg-[#062B49] text-white font-semibold rounded-lg text-sm disabled:opacity-50"
-                >
-                  {updatingPayment ? 'Saving...' : 'Save Payment'}
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
-      )}
-
-      {/* MODAL 3: UPDATE FOLLOW-UP DATE */}
-      {showFollowupModal && (
-        <div data-crm-fade className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
-          <div data-crm-pop className="bg-white rounded-xl shadow-xl w-full max-w-sm border border-slate-200 max-h-[calc(100dvh-2rem)] overflow-y-auto overscroll-contain">
-            <div className="px-5 py-4 border-b border-slate-200 flex items-center justify-between bg-slate-50">
-              <h3 className="font-bold text-slate-800 text-base">Update Follow-up Date</h3>
-              <button
-                onClick={() => setShowFollowupModal(false)}
-                className="text-slate-400 hover:text-slate-600"
-              >
-                <X className="w-5 h-5" />
-              </button>
-            </div>
-            <form onSubmit={handleSaveFollowup}>
-              <div className="p-5 text-sm">
-                <label className="block font-semibold text-slate-700 mb-1.5">
-                  Next Follow-up Date
-                </label>
-                <input
-                  type="date"
-                  value={newFollowupDate}
-                  onChange={(e) => setNewFollowupDate(e.target.value)}
-                  className="w-full px-3 py-2 border border-slate-300 rounded-lg text-slate-800 focus:outline-hidden focus:border-[#062B49]"
-                  required
-                />
-              </div>
-              <div className="px-5 py-3.5 bg-slate-50 border-t border-slate-200 flex justify-end gap-2">
-                <button
-                  type="button"
-                  onClick={() => setShowFollowupModal(false)}
-                  className="px-4 py-2 bg-slate-200 hover:bg-slate-300 text-slate-700 font-semibold rounded-lg text-sm"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  disabled={updatingFollowup}
-                  className="px-4 py-2 bg-[#0A6FAE] hover:bg-[#062B49] text-white font-semibold rounded-lg text-sm disabled:opacity-50"
-                >
-                  {updatingFollowup ? 'Saving...' : 'Update Date'}
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
-      )}
-
-      {/* MODAL 4: DELETE CONFIRMATION */}
-      {showDeleteModal && (
-        <div data-crm-fade className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
-          <div data-crm-pop className="bg-white rounded-xl shadow-xl w-full max-w-sm border border-slate-200 max-h-[calc(100dvh-2rem)] overflow-y-auto overscroll-contain">
-            <div className="px-5 py-4 border-b border-slate-200 flex items-center justify-between bg-slate-50">
-              <h3 className="font-bold text-slate-800 text-base">Confirm Deletion</h3>
-              <button
-                onClick={() => setShowDeleteModal(false)}
-                className="text-slate-400 hover:text-slate-600"
-              >
-                <X className="w-5 h-5" />
-              </button>
-            </div>
-            <div className="p-5 text-sm">
-              <p className="text-slate-700 mb-2">
-                Are you sure you want to delete the enquiry for <strong>{enquiry.name}</strong>?
-              </p>
-              <p className="text-rose-600 font-semibold text-xs">
-                This action cannot be undone.
-              </p>
-            </div>
-            <div className="px-5 py-3.5 bg-slate-50 border-t border-slate-200 flex justify-end gap-2">
-              <button
-                type="button"
-                onClick={() => setShowDeleteModal(false)}
-                className="px-4 py-2 bg-slate-200 hover:bg-slate-300 text-slate-700 font-semibold rounded-lg text-sm"
-              >
-                Cancel
-              </button>
-              <button
-                type="button"
-                onClick={handleDeleteEnquiry}
-                disabled={deleting}
-                className="px-4 py-2 bg-rose-600 hover:bg-rose-700 text-white font-semibold rounded-lg text-sm disabled:opacity-50"
-              >
-                {deleting ? 'Deleting...' : 'Delete Permanently'}
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
     </div>
   );
 }

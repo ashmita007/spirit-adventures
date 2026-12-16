@@ -30,8 +30,14 @@ def get_current_monthly_target(request, sales_person_id: Optional[int] = None, m
         month=target_month,
         sales_person_id=sales_person_id
     ).first()
-    
-    target_amount = target_obj.target_amount if target_obj else Decimal('500000.00')
+
+    sp = CustomUser.objects.filter(id=sales_person_id).first() if sales_person_id else None
+    if target_obj:
+        target_amount = target_obj.target_amount
+    elif sp and sp.target_amount:
+        target_amount = sp.target_amount
+    else:
+        target_amount = Decimal('500000.00')
     
     # Calculate revenue collected
     enquiries_qs = Enquiry.objects.filter(

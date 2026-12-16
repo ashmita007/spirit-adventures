@@ -46,17 +46,19 @@ export default function LoginForm() {
   return (
     <form
       onSubmit={submit}
-      className="w-full max-w-sm rounded-3xl border border-slate-200 bg-white p-8 shadow-xl shadow-brand-navy/5"
+      className="sa-3d-card w-full max-w-sm !rounded-3xl p-7 sm:p-8"
       aria-labelledby="owner-login-title"
     >
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src="/images/logo.png" alt="Spirit Adventures" className="mx-auto mb-6 h-10 w-auto" />
-      <h1 id="owner-login-title" className="text-center font-display text-2xl font-bold text-brand-navy">
+      <div className="mx-auto mb-5 flex w-fit items-center justify-center rounded-2xl border-2 border-[#083D68] bg-white px-4 py-2 shadow-[0_3px_0_#083D68]">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/images/logo.png" alt="Spirit Adventures" className="h-9 w-auto" />
+      </div>
+      <h1 id="owner-login-title" className="text-center font-display text-2xl font-black text-[#062c4a]">
         Team sign in
       </h1>
-      <p className="mt-1 mb-6 text-center text-sm text-slate-500">Owner portal and sales CRM, one login.</p>
+      <p className="mt-1 mb-6 text-center text-sm text-slate-600">Owner portal and sales CRM, one login.</p>
 
-      <label htmlFor="owner-username" className="block text-xs font-semibold text-slate-700">Email</label>
+      <label htmlFor="owner-username" className="block text-xs font-bold text-[#062c4a]">Email</label>
       <input
         id="owner-username"
         type="email"
@@ -65,10 +67,10 @@ export default function LoginForm() {
         required
         value={username}
         onChange={(e) => setUsername(e.target.value)}
-        className="mt-1 mb-4 w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-base sm:text-sm outline-none transition focus:border-brand-ocean focus:ring-2 focus:ring-brand-ocean/20"
+        className="sa-3d-input mt-1.5 mb-4 w-full px-3.5 py-2.5 text-base sm:text-sm min-h-[44px]"
       />
 
-      <label htmlFor="owner-password" className="block text-xs font-semibold text-slate-700">Password</label>
+      <label htmlFor="owner-password" className="block text-xs font-bold text-[#062c4a]">Password</label>
       <input
         id="owner-password"
         type="password"
@@ -76,11 +78,11 @@ export default function LoginForm() {
         required
         value={password}
         onChange={(e) => setPassword(e.target.value)}
-        className="mt-1 w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-base sm:text-sm outline-none transition focus:border-brand-ocean focus:ring-2 focus:ring-brand-ocean/20"
+        className="sa-3d-input mt-1.5 w-full px-3.5 py-2.5 text-base sm:text-sm min-h-[44px]"
       />
 
       {error && (
-        <p role="alert" className="mt-4 rounded-xl bg-rose-50 px-3 py-2 text-xs font-medium text-rose-700">
+        <p role="alert" className="mt-4 rounded-xl border-2 border-rose-300 bg-rose-50 px-3 py-2 text-xs font-semibold text-rose-700">
           {error}
         </p>
       )}
@@ -88,7 +90,7 @@ export default function LoginForm() {
       <button
         type="submit"
         disabled={loading}
-        className="mt-6 flex w-full items-center justify-center gap-2 rounded-xl bg-brand-ocean py-3 text-sm font-bold text-white shadow-lg shadow-brand-ocean/20 transition hover:bg-brand-navy active:scale-[0.98] disabled:opacity-60 cursor-pointer"
+        className="sa-3d-btn sa-3d-primary mt-6 flex w-full !py-3 text-sm font-extrabold min-h-[46px] disabled:opacity-60"
       >
         {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Lock className="h-4 w-4" />}
         {loading ? "Signing in…" : "Sign in"}

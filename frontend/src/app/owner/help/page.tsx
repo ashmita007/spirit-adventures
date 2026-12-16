@@ -80,19 +80,19 @@ export default function OwnerHelpPage() {
   return (
     <div className="mx-auto max-w-3xl p-4 sm:p-8 space-y-6">
       <div>
-        <h1 className="text-2xl sm:text-3xl font-display font-bold text-slate-900">Help</h1>
-        <p className="mt-1 text-sm text-slate-500">Everything you need to run the website day to day.</p>
+        <h1 className="text-2xl sm:text-3xl font-display font-black text-[#062c4a]">Help</h1>
+        <p className="mt-1 text-sm text-slate-600">Everything you need to run the website day to day.</p>
       </div>
 
       {sections.map(({ icon: Icon, title, steps }) => (
-        <section key={title} className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 shadow-2xs">
-          <h2 className="flex items-center gap-2.5 text-base font-bold text-brand-navy">
-            <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-brand-light text-brand-ocean">
+        <section key={title} className="sa-3d-card p-5 sm:p-6">
+          <h2 className="flex items-center gap-3 font-display text-base font-extrabold text-[#062c4a]">
+            <span className="sa-3d-icon flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-[#0b71b3]">
               <Icon className="h-4 w-4" aria-hidden />
             </span>
             {title}
           </h2>
-          <ol className="mt-4 space-y-2.5 text-sm text-slate-700 list-decimal pl-5 marker:text-brand-ocean marker:font-bold [&_code]:rounded [&_code]:bg-slate-100 [&_code]:px-1 [&_code]:py-0.5 [&_code]:font-mono [&_code]:text-[12px]">
+          <ol className="mt-4 space-y-2.5 text-sm text-slate-700 list-decimal pl-5 marker:text-[#0b71b3] marker:font-bold [&_code]:rounded-md [&_code]:bg-[#eef5fb] [&_code]:border [&_code]:border-[#dbe8f4] [&_code]:px-1.5 [&_code]:py-0.5 [&_code]:font-mono [&_code]:text-[12px]">
             {steps.map((s, i) => <li key={i}>{s}</li>)}
           </ol>
         </section>

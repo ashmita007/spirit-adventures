@@ -57,17 +57,17 @@ export function AnalyticsClient({ data }: { data: any }) {
       {/* Clean Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-display font-bold text-slate-900">
+          <h1 className="text-2xl sm:text-3xl font-display font-black text-[#062c4a]">
             Analytics
           </h1>
-          <p className="text-xs text-slate-500 mt-0.5">
+          <p className="text-xs text-slate-600 mt-0.5">
             Leads, bookings and booked value for each destination.
           </p>
         </div>
 
         <Link
           href="/owner/leads"
-          className="inline-flex items-center space-x-2 px-5 py-2.5 rounded-xl bg-brand-ocean hover:bg-brand-ocean-light text-white text-xs font-bold transition shadow-sm active:scale-[0.98] cursor-pointer w-fit"
+          className="sa-3d-btn sa-3d-primary !px-5 !py-2.5 !text-xs !rounded-xl min-h-[42px] w-fit"
         >
           <span>Open leads</span>
           <ArrowRight className="w-4 h-4" />
@@ -75,25 +75,25 @@ export function AnalyticsClient({ data }: { data: any }) {
       </div>
 
       {/* Search Bar */}
-      <div className="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-xs flex flex-col sm:flex-row items-center justify-between gap-3">
+      <div className="sa-3d-card p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div className="relative w-full sm:w-96">
-          <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+          <Search className="w-4 h-4 text-[#0b71b3] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
           <input
             type="text"
             placeholder="Search region, destination or state..."
             value={searchTerm}
             onChange={(e) => handleSearchChange(e.target.value)}
-            className="w-full pl-10 pr-4 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-brand-ocean"
+            className="sa-3d-input w-full !pl-10 pr-4 py-2.5 text-sm sm:text-xs text-slate-900 placeholder:text-slate-400 min-h-[42px]"
           />
         </div>
-        <span className="text-xs text-slate-500 font-semibold">{filteredDestinations.length} Destinations</span>
+        <span className="sa-3d-badge !text-[#062c4a] w-fit">{filteredDestinations.length} Destinations</span>
       </div>
 
-      {/* MASTER DESTINATIONS ANALYTICS SPREADSHEET (CLEAN WHITE) */}
-      <div className="bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden">
+      {/* MASTER DESTINATIONS ANALYTICS SPREADSHEET */}
+      <div className="sa-3d-card overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs text-slate-700">
-            <thead className="bg-slate-50/90 border-b border-slate-200 text-[10px] font-black text-slate-500">
+            <thead className="bg-[#eef5fb] border-b-2 border-[#dbe8f4] text-[10px] font-black text-[#062c4a]">
               <tr>
                 <th className="py-4 px-4">#</th>
                 <th className="py-4 px-4">Destination</th>

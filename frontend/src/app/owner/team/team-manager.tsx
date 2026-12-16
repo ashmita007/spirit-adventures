@@ -9,6 +9,8 @@ import {
 import { ownerFetch } from "@/lib/owner-fetch";
 import { cn } from "@/lib/utils";
 import MediaUploadButton from "@/components/owner/media-upload-button";
+import { CounsellorManagerPanel } from "@/components/crm/CounsellorManagerPanel";
+import { api as crmApi } from "@/lib/crm/api";
 
 interface Member {
   id: number;
@@ -33,19 +35,26 @@ const EMPTY: Draft = {
 };
 
 const field =
-  "w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-sm text-slate-900 focus:outline-none focus:border-brand-ocean";
+  "sa-3d-input w-full px-3.5 py-2.5 text-base sm:text-sm text-slate-900";
 
 export default function TeamManager() {
+  const [section, setSection] = useState<"crm" | "public">("crm");
+  const [unassignedCount, setUnassignedCount] = useState(0);
   const [items, setItems] = useState<Member[]>([]);
   const [loading, setLoading] = useState(true);
   const [editing, setEditing] = useState<Draft | null>(null);
   const [saving, setSaving] = useState(false);
   const [toast, setToast] = useState<{ msg: string; bad?: boolean } | null>(null);
 
-  const say = (msg: string, bad = false) => {
+  const say = useCallback((msg: string, bad = false) => {
     setToast({ msg, bad });
     window.setTimeout(() => setToast(null), 4000);
-  };
+  }, []);
+
+  const loadUnassigned = useCallback(async () => {
+    const stats = await crmApi.getDashboardStats().catch(() => null);
+    if (stats) setUnassignedCount(stats.unassigned_count || 0);
+  }, []);
 
   const load = useCallback(async () => {
     const j = await ownerFetch("/api/v1/owner/team/").then((r) => r.json()).catch(() => null);
@@ -55,7 +64,8 @@ export default function TeamManager() {
 
   useEffect(() => {
     load();
-  }, [load]);
+    loadUnassigned();
+  }, [load, loadUnassigned]);
 
   const call = async (url: string, method: string, body?: unknown) => {
     const res = await ownerFetch(url, { method, body: body ? JSON.stringify(body) : undefined });
@@ -107,32 +117,71 @@ export default function TeamManager() {
   const live = items.filter((m) => m.is_published).length;
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+    <div className="mx-auto max-w-5xl p-4 sm:p-8 space-y-6">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="font-display text-2xl font-black text-brand-navy">Team</h1>
-          <p className="mt-1 text-sm text-slate-500">
-            {items.length} people · {live} shown on{" "}
-            <Link href="/about" target="_blank" className="font-semibold text-brand-ocean hover:underline">
-              About us <ExternalLink className="inline h-3 w-3" />
-            </Link>
-            . Changes show on the site within a minute.
+          <h1 className="font-display text-2xl sm:text-3xl font-black text-[#062c4a]">Team &amp; Counsellors</h1>
+          <p className="mt-1 text-sm text-slate-600">
+            Create Sales CRM counsellor logins with auto-allocation, or manage the public About Us team cards.
           </p>
         </div>
-        <button
-          onClick={() => setEditing({ ...EMPTY })}
-          className="inline-flex items-center justify-center gap-2 rounded-xl bg-brand-ocean px-4 py-2.5 text-sm font-bold text-white shadow-sm transition hover:bg-brand-navy active:scale-[0.97]"
-        >
-          <Plus className="h-4 w-4" /> Add team member
-        </button>
+
+        <div className="flex items-center gap-2 shrink-0">
+          <button
+            type="button"
+            onClick={() => setSection("crm")}
+            className={cn(
+              "sa-3d-btn whitespace-nowrap !px-4 !py-2 !text-xs !rounded-xl min-h-[40px]",
+              section === "crm" ? "sa-3d-primary" : "sa-3d-light"
+            )}
+          >
+            CRM Counsellors
+          </button>
+          <button
+            type="button"
+            onClick={() => setSection("public")}
+            className={cn(
+              "sa-3d-btn whitespace-nowrap !px-4 !py-2 !text-xs !rounded-xl min-h-[40px]",
+              section === "public" ? "sa-3d-primary" : "sa-3d-light"
+            )}
+          >
+            Public Website Team ({items.length})
+          </button>
+        </div>
       </div>
+
+      {section === "crm" ? (
+        <CounsellorManagerPanel
+          isManager={true}
+          unassignedCount={unassignedCount}
+          onChanged={loadUnassigned}
+          onNotify={say}
+        />
+      ) : (
+        <>
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+            <p className="text-sm text-slate-600">
+              {items.length} people · {live} shown on{" "}
+              <Link href="/about" target="_blank" className="font-semibold text-[#0b71b3] hover:underline">
+                About us <ExternalLink className="inline h-3 w-3" />
+              </Link>
+              . Changes show on the site within a minute.
+            </p>
+            <button
+              type="button"
+              onClick={() => setEditing({ ...EMPTY })}
+              className="sa-3d-btn sa-3d-primary !px-4 !py-2.5 !text-sm !rounded-xl min-h-[44px] w-fit"
+            >
+              <Plus className="h-4 w-4" /> Add team member
+            </button>
+          </div>
 
       {loading ? (
         <div className="flex justify-center py-16">
-          <Loader2 className="h-6 w-6 animate-spin text-brand-ocean" />
+          <Loader2 className="h-6 w-6 animate-spin text-[#0b71b3]" />
         </div>
       ) : items.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-slate-300 bg-white py-16 text-center text-sm text-slate-500">
+        <div className="sa-3d-card border-dashed py-16 text-center text-sm text-slate-500">
           <UserRound className="mx-auto mb-3 h-8 w-8 text-slate-300" />
           No team members yet. Add your founders and trip captains and they will appear on the About page.
         </div>
@@ -142,11 +191,11 @@ export default function TeamManager() {
             <li
               key={m.id}
               className={cn(
-                "flex items-center gap-4 rounded-2xl border bg-white p-3 shadow-sm",
-                m.is_published ? "border-slate-200" : "border-dashed border-slate-300 opacity-70"
+                "sa-3d-card flex flex-wrap sm:flex-nowrap items-center gap-3.5 p-3.5",
+                !m.is_published && "opacity-75"
               )}
             >
-              <div className="relative h-16 w-14 shrink-0 overflow-hidden rounded-xl bg-slate-100">
+              <div className="relative h-16 w-14 shrink-0 overflow-hidden rounded-xl border-2 border-[#dbe8f4] bg-slate-100">
                 {m.photo_url ? (
                   <Image src={m.photo_url} alt="" fill sizes="56px" className="object-cover" />
                 ) : (
@@ -154,34 +203,35 @@ export default function TeamManager() {
                 )}
               </div>
               <div className="min-w-0 flex-1">
-                <p className="flex items-center gap-1.5 truncate font-bold text-brand-navy">
+                <p className="flex items-center gap-1.5 truncate font-display font-extrabold text-[#062c4a]">
                   {m.name}
-                  {m.is_lead && <Crown className="h-3.5 w-3.5 text-amber-500" aria-label="Leadership card" />}
+                  {m.is_lead && <Crown className="h-3.5 w-3.5 shrink-0 text-amber-500" aria-label="Leadership card" />}
                 </p>
-                <p className="truncate text-xs text-slate-500">
+                <p className="truncate text-xs font-medium text-slate-500">
                   {m.role}
                   {m.city ? ` · ${m.city}` : ""}
                 </p>
               </div>
-              <div className="flex shrink-0 items-center">
-                <button onClick={() => move(i, -1)} disabled={i === 0} aria-label="Move up" className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100 disabled:opacity-30">
+              <div className="flex w-full sm:w-auto shrink-0 items-center justify-end gap-1.5 pt-2 sm:pt-0 border-t sm:border-t-0 border-[#dbe8f4]">
+                <button type="button" onClick={() => move(i, -1)} disabled={i === 0} aria-label="Move up" className="sa-3d-btn sa-3d-light !p-2 !rounded-xl min-h-[40px] min-w-[40px] disabled:opacity-35">
                   <ArrowUp className="h-4 w-4" />
                 </button>
-                <button onClick={() => move(i, 1)} disabled={i === items.length - 1} aria-label="Move down" className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100 disabled:opacity-30">
+                <button type="button" onClick={() => move(i, 1)} disabled={i === items.length - 1} aria-label="Move down" className="sa-3d-btn sa-3d-light !p-2 !rounded-xl min-h-[40px] min-w-[40px] disabled:opacity-35">
                   <ArrowDown className="h-4 w-4" />
                 </button>
                 <button
+                  type="button"
                   onClick={() => patch(m, { is_published: !m.is_published })}
                   aria-label={m.is_published ? "Hide from site" : "Show on site"}
                   title={m.is_published ? "Hide from site" : "Show on site"}
-                  className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100 hover:text-brand-navy"
+                  className="sa-3d-btn sa-3d-light !p-2 !rounded-xl min-h-[40px] min-w-[40px]"
                 >
-                  {m.is_published ? <Eye className="h-4 w-4" /> : <EyeOff className="h-4 w-4" />}
+                  {m.is_published ? <Eye className="h-4 w-4 text-[#0b71b3]" /> : <EyeOff className="h-4 w-4 text-slate-400" />}
                 </button>
-                <button onClick={() => setEditing({ ...m })} aria-label="Edit" className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100 hover:text-brand-navy">
+                <button type="button" onClick={() => setEditing({ ...m })} aria-label="Edit" className="sa-3d-btn sa-3d-light !p-2 !rounded-xl min-h-[40px] min-w-[40px]">
                   <Pencil className="h-4 w-4" />
                 </button>
-                <button onClick={() => remove(m)} aria-label="Remove" className="rounded-lg p-1.5 text-slate-500 hover:bg-rose-50 hover:text-rose-600">
+                <button type="button" onClick={() => remove(m)} aria-label="Remove" className="sa-3d-btn sa-3d-light !p-2 !rounded-xl min-h-[40px] min-w-[40px] !text-rose-600 hover:!bg-rose-50">
                   <Trash2 className="h-4 w-4" />
                 </button>
               </div>
@@ -189,13 +239,15 @@ export default function TeamManager() {
           ))}
         </ul>
       )}
+        </>
+      )}
 
       {editing && (
-        <div className="fixed inset-0 z-50 flex items-end justify-center bg-slate-900/50 sm:items-center sm:p-4" role="dialog" aria-modal="true" aria-label={editing.id ? "Edit team member" : "Add team member"}>
-          <form onSubmit={submit} className="max-h-[92dvh] w-full max-w-lg overflow-y-auto rounded-t-3xl bg-white p-5 sm:rounded-3xl">
-            <div className="mb-4 flex items-center justify-between">
-              <h3 className="font-bold text-brand-navy">{editing.id ? "Edit team member" : "Add team member"}</h3>
-              <button type="button" onClick={() => setEditing(null)} aria-label="Close" className="rounded-lg p-1.5 hover:bg-slate-100">
+        <div className="fixed inset-0 z-50 flex items-end justify-center bg-[#062c4a]/55 backdrop-blur-[2px] sm:items-center sm:p-4" role="dialog" aria-modal="true" aria-label={editing.id ? "Edit team member" : "Add team member"}>
+          <form onSubmit={submit} className="sa-3d-card max-h-[92dvh] w-full max-w-lg overflow-y-auto !rounded-t-3xl p-5 sm:!rounded-3xl">
+            <div className="mb-4 flex items-center justify-between pb-3 border-b-2 border-[#dbe8f4]">
+              <h3 className="font-display text-lg font-extrabold text-[#062c4a]">{editing.id ? "Edit team member" : "Add team member"}</h3>
+              <button type="button" onClick={() => setEditing(null)} aria-label="Close" className="sa-3d-btn sa-3d-light !p-2 !rounded-xl min-h-[44px] min-w-[44px]">
                 <X className="h-5 w-5" />
               </button>
             </div>
@@ -263,8 +315,9 @@ export default function TeamManager() {
             </div>
 
             <button
+              type="submit"
               disabled={saving}
-              className="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-brand-ocean py-3 text-sm font-bold text-white hover:bg-brand-navy disabled:opacity-70"
+              className="sa-3d-btn sa-3d-primary mt-5 flex w-full !py-3 text-sm font-extrabold min-h-[46px] disabled:opacity-70"
             >
               {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Check className="h-4 w-4" />}
               {editing.id ? "Save changes" : "Add to team"}

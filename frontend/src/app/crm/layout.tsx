@@ -1,10 +1,9 @@
 import type { Metadata } from "next";
 import { AuthProvider } from "@/components/crm/auth-context";
-import CrmMotion from "@/components/crm/crm-motion";
 import "./crm.css";
 
 export const metadata: Metadata = {
-  title: "Sales CRM",
+  title: "Sales CRM | Spirit Adventures",
   robots: { index: false, follow: false },
 };
 
@@ -12,8 +11,9 @@ export const metadata: Metadata = {
 export default function CrmLayout({ children }: { children: React.ReactNode }) {
   return (
     <AuthProvider>
-      <CrmMotion />
-      <div className="min-h-dvh bg-[#f8f9fa] text-slate-800 -mb-16 md:mb-0">{children}</div>
+      <div className="min-h-dvh bg-[#f8fafc] text-slate-900 antialiased -mb-16 md:mb-0">
+        {children}
+      </div>
     </AuthProvider>
   );
 }
