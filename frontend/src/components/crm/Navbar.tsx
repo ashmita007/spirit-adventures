@@ -77,13 +77,13 @@ export const Navbar: React.FC<NavbarProps> = ({
     'w-full text-left px-3.5 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 hover:text-[#0A6FAE] flex items-center gap-2 transition cursor-pointer';
 
   const navBtn = (active: boolean) =>
-    `inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[13px] font-medium transition cursor-pointer whitespace-nowrap ${
-      active ? 'bg-white/15 text-white font-semibold' : 'text-slate-200 hover:text-white hover:bg-white/10'
+    `inline-flex items-center gap-1.5 h-8 px-2.5 rounded-md text-[13px] font-medium transition cursor-pointer whitespace-nowrap ${
+      active ? 'bg-[#ebebeb] text-[#333333]' : 'text-[#666666] hover:text-[#333333] hover:bg-[#f1f1f1]'
     }`;
 
   return (
-    <header className="sticky top-0 z-40 w-full bg-[#062B49] text-white border-b border-slate-800/80 shadow-xs" ref={dropdownRef}>
-      <div className="max-w-[1480px] mx-auto px-3 sm:px-5 h-14 flex items-center justify-between gap-3">
+    <header className="sticky top-0 z-40 w-full bg-white text-[#333333] border-b border-[#ebebeb]" ref={dropdownRef}>
+      <div className="max-w-[1480px] mx-auto px-3 sm:px-5 h-12 flex items-center justify-between gap-3">
         {/* Left: Brand + Primary Tabs */}
         <div className="flex items-center gap-4 min-w-0">
           <button
@@ -91,11 +91,11 @@ export const Navbar: React.FC<NavbarProps> = ({
             onClick={() => setActiveTab('enquiries')}
             className="flex items-center gap-2 text-left cursor-pointer shrink-0"
           >
-            <span className="bg-white rounded-md px-2 py-1 shadow-2xs">
+            <span className="px-1 py-1">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src="/images/logo.png" alt="Spirit Adventures" width={564} height={149} className="h-5 w-auto" />
             </span>
-            <span className="hidden xl:inline font-semibold text-sm tracking-tight text-white">
+            <span className="hidden xl:inline font-medium text-[13px] text-[#666666] border-l border-[#ebebeb] pl-2">
               Sales CRM
             </span>
           </button>
@@ -137,7 +137,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               </button>
 
               {openDropdown === 'management' && (
-                <div className="crm-pop absolute left-0 mt-1.5 w-56 bg-white rounded-xl border border-slate-200 shadow-lg py-1.5 z-50">
+                <div className="crm-pop absolute left-0 mt-1.5 w-56 bg-white rounded-lg border border-[#ebebeb] shadow-[0_2px_4px_rgba(0,0,0,0.04),0_0_4px_rgba(0,0,0,0.08)] py-1 z-50">
                   <button
                     type="button"
                     onClick={() => {
@@ -193,13 +193,13 @@ export const Navbar: React.FC<NavbarProps> = ({
           <button
             type="button"
             onClick={onOpenNewModal}
-            className="hidden sm:inline-flex items-center gap-1.5 h-8 px-3 rounded-lg bg-[#38BDF8] hover:bg-sky-300 text-[#062B49] text-xs font-bold transition cursor-pointer whitespace-nowrap"
+            className="hidden sm:inline-flex items-center gap-1.5 h-8 px-3 rounded-md bg-[#0A6FAE] hover:bg-[#085c91] text-white text-[13px] font-medium transition cursor-pointer whitespace-nowrap"
           >
             <Plus className="h-3.5 w-3.5" />
             <span>New Lead</span>
           </button>
 
-          <div className="relative pl-1 border-l border-white/15">
+          <div className="relative pl-2 border-l border-[#ebebeb]">
             <button
               type="button"
               onClick={() => {
@@ -208,18 +208,18 @@ export const Navbar: React.FC<NavbarProps> = ({
               }}
               aria-expanded={userMenuOpen}
               aria-label="Account menu"
-              className="flex items-center gap-2 px-1.5 py-1 rounded-lg hover:bg-white/10 transition cursor-pointer"
+              className="flex items-center gap-2 px-1.5 py-1 rounded-md hover:bg-[#f1f1f1] transition cursor-pointer"
             >
-              <UserCircle2 className="h-6 w-6 text-sky-200" />
+              <UserCircle2 className="h-6 w-6 text-[#999999]" />
               <div className="hidden 2xl:block text-left leading-tight">
-                <p className="text-xs font-semibold text-white">{auth.user?.display_name || 'Team'}</p>
-                <p className="text-[10px] text-sky-200/80">{roleLabel(auth.user?.role)}</p>
+                <p className="text-xs font-medium text-[#333333]">{auth.user?.display_name || 'Team'}</p>
+                <p className="text-[10px] text-[#999999]">{roleLabel(auth.user?.role)}</p>
               </div>
-              <ChevronDown className="h-3 w-3 text-slate-300 hidden sm:block" />
+              <ChevronDown className="h-3 w-3 text-[#999999] hidden sm:block" />
             </button>
 
             {userMenuOpen && (
-              <div className="crm-pop absolute right-0 mt-1.5 w-64 bg-white rounded-xl border border-slate-200 shadow-lg py-1.5 z-50">
+              <div className="crm-pop absolute right-0 mt-1.5 w-64 bg-white rounded-lg border border-[#ebebeb] shadow-[0_2px_4px_rgba(0,0,0,0.04),0_0_4px_rgba(0,0,0,0.08)] py-1 z-50">
                 <div className="px-3.5 py-2 border-b border-slate-100">
                   <div className="flex items-center justify-between gap-2">
                     <span className="text-xs font-bold text-slate-900 truncate">{auth.user?.display_name}</span>
@@ -269,7 +269,7 @@ export const Navbar: React.FC<NavbarProps> = ({
       </div>
 
       {/* Mobile Tab Rail */}
-      <div className="lg:hidden bg-[#08385E] border-t border-white/10">
+      <div className="lg:hidden bg-white border-t border-[#ebebeb]">
         <div
           className="flex gap-1.5 overflow-x-auto px-3 py-1.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
           role="tablist"
@@ -289,7 +289,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               aria-selected={activeTab === key}
               onClick={() => setActiveTab(key)}
               className={`shrink-0 rounded-md px-3 py-1.5 text-xs font-semibold transition ${
-                activeTab === key ? 'bg-white text-[#062B49]' : 'text-slate-200 hover:bg-white/10'
+                activeTab === key ? 'bg-[#ebebeb] text-[#333333]' : 'text-[#666666] hover:bg-[#f1f1f1]'
               }`}
             >
               {label}
@@ -298,7 +298,7 @@ export const Navbar: React.FC<NavbarProps> = ({
           <button
             type="button"
             onClick={onOpenNewModal}
-            className="shrink-0 rounded-md bg-[#38BDF8] px-3 py-1.5 text-xs font-bold text-[#062B49]"
+            className="shrink-0 rounded-md bg-[#0A6FAE] px-3 py-1.5 text-xs font-semibold text-white"
           >
             + New
           </button>

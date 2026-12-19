@@ -17,7 +17,7 @@ const points = [
 
 export default function OwnerLoginPage() {
   return (
-    <div className="min-h-[100dvh] grid lg:grid-cols-[1.1fr_1fr] bg-[#eef5fb]">
+    <div className="min-h-[100dvh] grid lg:grid-cols-[1.1fr_1fr] bg-[#f1f1f1]">
       {/* Brand panel (desktop) */}
       <aside className="relative hidden lg:flex flex-col justify-between overflow-hidden bg-gradient-to-br from-brand-navy via-[#08406B] to-brand-ocean p-12 text-white">
         <svg aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 w-full text-white/10" viewBox="0 0 800 300" preserveAspectRatio="none">
@@ -27,22 +27,22 @@ export default function OwnerLoginPage() {
         <div aria-hidden className="absolute -top-40 -right-32 h-[28rem] w-[28rem] rounded-full bg-brand-sky/25 blur-3xl" />
 
         <div className="relative">
-          <span className="inline-flex rounded-2xl border-2 border-[#083D68] bg-white px-4 py-2.5 shadow-[0_4px_0_#083D68,0_12px_24px_rgba(6,44,74,0.25)]">
+          <span className="inline-flex rounded-lg border border-[#d6d6d6] bg-white px-4 py-2.5 shadow-sm">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src="/images/logo.png" alt="Spirit Adventures" width={564} height={149} className="h-8 w-auto" />
           </span>
         </div>
 
         <div className="relative max-w-md">
-          <p className="sa-3d-badge !text-[#062c4a]">Team workspace</p>
-          <h2 className="mt-4 font-display text-4xl font-black leading-tight">
+          <p className="sa-3d-badge !text-[#333333]">Team workspace</p>
+          <h2 className="mt-4 font-display text-4xl font-semibold leading-tight">
             Run every trip, lead and booking from one place.
           </h2>
           <ul className="mt-8 space-y-4">
             {points.map(({ icon: Icon, text }) => (
               <li key={text} className="flex items-start gap-3 text-sm text-sky-50/90">
                 <span className="sa-3d-icon-dark mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl">
-                  <Icon className="h-4 w-4 text-[#ffd60a]" />
+                  <Icon className="h-4 w-4 text-white" />
                 </span>
                 {text}
               </li>

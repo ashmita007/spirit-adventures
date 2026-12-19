@@ -100,7 +100,7 @@ class LeadImportTests(TestCase):
         self.client.force_login(self.staff)
         self.post({'leads': [{'full_name': 'Restored', 'phone': '9000000032',
                               'created_at': '2026-12-11T13:49:00+05:30'}]})
-        rows = {e['full_name']: e for e in self.client.get('/api/v1/owner/overview/').json()['data']['enquiries']}
+        rows = {e['full_name']: e for e in self.client.get('/api/v1/owner/enquiries/?page_size=50').json()['data']['items']}
         self.assertTrue(rows['Restored']['restored'])
         self.assertFalse(rows['Website lead']['restored'])
         self.assertEqual(rows['Restored']['created_iso'], '2026-12-11T13:49:00+05:30')

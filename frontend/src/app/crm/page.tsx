@@ -183,15 +183,15 @@ export default function CrmHomePage() {
 
   if (auth.isLoading || !auth.user) {
     return (
-      <div className="min-h-dvh bg-[#f8fafc] flex flex-col items-center justify-center p-6 text-slate-600">
-        <div className="w-8 h-8 border-2 border-[#0A6FAE] border-t-transparent rounded-full animate-spin mb-2.5" />
+      <div className="min-h-dvh bg-[#fcfcfc] flex flex-col items-center justify-center p-6 text-slate-600">
+        <div className="w-8 h-8 border border-[#0A6FAE] border-t-transparent rounded-full animate-spin mb-2.5" />
         <p className="text-xs font-medium text-slate-600">Loading CRM…</p>
       </div>
     );
   }
 
   return (
-    <div className="min-h-dvh bg-[#f8fafc] text-slate-900 flex flex-col font-sans selection:bg-[#0A6FAE] selection:text-white">
+    <div className="min-h-dvh bg-[#fcfcfc] text-slate-900 flex flex-col font-sans selection:bg-[#0A6FAE] selection:text-white">
       <Navbar
         activeTab={activeTab}
         setActiveTab={setActiveTab}
@@ -209,7 +209,7 @@ export default function CrmHomePage() {
       <main className="flex-1 max-w-[1480px] w-full mx-auto px-3 sm:px-5 py-4 space-y-4">
         {loading ? (
           <div className="crm-card flex flex-col items-center justify-center py-24 text-slate-500">
-            <div className="w-8 h-8 border-2 border-[#0A6FAE] border-t-transparent rounded-full animate-spin mb-2.5" />
+            <div className="w-8 h-8 border border-[#0A6FAE] border-t-transparent rounded-full animate-spin mb-2.5" />
             <p className="text-xs font-medium text-slate-600">Loading pipeline…</p>
           </div>
         ) : (

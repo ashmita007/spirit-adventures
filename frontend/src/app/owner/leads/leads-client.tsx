@@ -1,7 +1,7 @@
 "use client";
 
 import { ownerFetch } from "@/lib/owner-fetch";
-import React, { useState, useMemo } from "react";
+import React, { useRef, useState } from "react";
 import Link from "next/link";
 import { 
   Users, DollarSign, Search, Filter, Plus, Phone, MessageCircle, Clock, 
@@ -12,6 +12,8 @@ import { OwnerOverviewData, OwnerEnquiry, updateEnquiryStatus } from "@/lib/api"
 import { formatCurrency, cn } from "@/lib/utils";
 import { TablePagination } from "@/components/ui/table-pagination";
 import { Select } from "@/components/ui/select";
+import { HeaderActions } from "@/components/owner/header-actions";
+import { fetchOwnerMetrics, useOwnerEnquiries } from "@/lib/owner-enquiries";
 
 const PIPELINE_STAGES: Array<{
   key: OwnerEnquiry["status"];
@@ -64,6 +66,12 @@ export default function LeadsClientPage({ initialData }: { initialData: OwnerOve
   // Pagination State
   const [currentPage, setCurrentPage] = useState<number>(1);
   const [pageSize, setPageSize] = useState<number>(10);
+  const leads = useOwnerEnquiries(
+    { q: searchTerm, status: statusFilter, priority: priorityFilter, destination: destinationFilter },
+    currentPage,
+    pageSize,
+  );
+  const destinations = Array.from(new Set(data.trips.map((t) => t.destination_name))).sort();
 
   // Modals & Drawers
   const [isAddLeadOpen, setIsAddLeadOpen] = useState(false);
@@ -111,59 +119,40 @@ export default function LeadsClientPage({ initialData }: { initialData: OwnerOve
     setCurrentPage(1);
   };
 
-  const filteredEnquiries = useMemo(() => {
-    return data.enquiries.filter((e) => {
-      if (statusFilter !== "ALL" && e.status !== statusFilter) return false;
-      if (priorityFilter !== "ALL" && e.priority !== priorityFilter) return false;
-      if (destinationFilter !== "ALL") {
-        if (!e.trip_title.toLowerCase().includes(destinationFilter.toLowerCase())) return false;
+  // Saves run one after another, so a notes save on blur and the stage click that caused
+  // the blur reach the server in order and neither undoes the other.
+  const saveQueue = useRef<Promise<unknown>>(Promise.resolve());
+
+  const saveLead = (id: number, change: Pick<OwnerEnquiry, "status" | "admin_notes">) => {
+    const run = saveQueue.current.then(async () => {
+      try {
+        const res = await ownerFetch(`/api/v1/owner/enquiries/${id}/status/`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(change),
+        });
+        if (!res.ok) throw new Error();
+      } catch {
+        showToast("Couldn't save. Check the connection and try again.");
+        return false;
       }
-      if (searchTerm) {
-        const s = searchTerm.toLowerCase();
-        return (
-          e.full_name.toLowerCase().includes(s) ||
-          e.email.toLowerCase().includes(s) ||
-          e.phone.toLowerCase().includes(s) ||
-          e.trip_title.toLowerCase().includes(s) ||
-          (e.departure_city && e.departure_city.toLowerCase().includes(s))
-        );
-      }
+      leads.patchItem(id, change);
+      setSelectedLead((prev) => (prev && prev.id === id ? { ...prev, ...change } : prev));
       return true;
     });
-  }, [data.enquiries, statusFilter, priorityFilter, destinationFilter, searchTerm]);
-
-  const paginatedEnquiries = useMemo(() => {
-    const startIndex = (currentPage - 1) * pageSize;
-    return filteredEnquiries.slice(startIndex, startIndex + pageSize);
-  }, [filteredEnquiries, currentPage, pageSize]);
-
-  const totalRevenue = useMemo(() => {
-    return data.enquiries.reduce((acc, curr) => acc + curr.trip_price * (curr.travelers_count || 1), 0);
-  }, [data.enquiries]);
-
-  const confirmedRevenue = useMemo(() => {
-    return data.enquiries
-      .filter((e) => e.status === "CONVERTED")
-      .reduce((acc, curr) => acc + curr.trip_price * (curr.travelers_count || 1), 0);
-  }, [data.enquiries]);
+    saveQueue.current = run;
+    return run;
+  };
 
   const handleStatusChange = async (id: number, newStatus: OwnerEnquiry["status"]) => {
-    try {
-      await ownerFetch(`/api/v1/owner/enquiries/${id}/status/`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ status: newStatus }),
-      });
-    } catch (err) {}
-
-    setData((prev) => ({
-      ...prev,
-      enquiries: prev.enquiries.map((e) => (e.id === id ? { ...e, status: newStatus } : e)),
-    }));
-    if (selectedLead && selectedLead.id === id) {
-      setSelectedLead({ ...selectedLead, status: newStatus });
+    // The open drawer holds the latest typed notes; the table row may not have them yet.
+    const lead = selectedLead?.id === id ? selectedLead : leads.items.find((e) => e.id === id);
+    if (!lead) return;
+    if (await saveLead(id, { status: newStatus, admin_notes: lead.admin_notes || "" })) {
+      showToast(`Stage changed to "${PIPELINE_STAGES.find((st) => st.key === newStatus)?.label ?? newStatus}"`);
+      const metrics = await fetchOwnerMetrics();
+      if (metrics) setData((prev) => ({ ...prev, metrics }));
     }
-    showToast(`Lead status updated to "${newStatus.replace("_", " ")}"`);
   };
 
   const handleCreateLead = async (e: React.FormEvent) => {
@@ -192,7 +181,6 @@ export default function LeadsClientPage({ initialData }: { initialData: OwnerOve
       message: "Lead manually ingested via Owner CRM Desk."
     };
 
-    let createdId: number;
     try {
       const res = await ownerFetch("/api/v1/owner/leads/create/", {
         method: "POST",
@@ -204,71 +192,24 @@ export default function LeadsClientPage({ initialData }: { initialData: OwnerOve
         showToast(resJson.message || "Couldn't save the lead. Please try again.");
         return;
       }
-      createdId = resJson.data.id;
     } catch {
       showToast("Can't reach the server. The lead was not saved.");
       return;
     }
 
-    const createdLead: OwnerEnquiry = {
-      id: createdId,
-      full_name: payload.full_name,
-      email: payload.email,
-      phone: payload.phone,
-      travel_date: payload.travel_date,
-      travelers_count: payload.travelers_count,
-      message: payload.message,
-      status: payload.status,
-      priority: payload.priority,
-      departure_city: payload.departure_city,
-      follow_up_date: payload.follow_up_date,
-      admin_notes: payload.admin_notes,
-      trip_title: payload.trip_title,
-      trip_slug: matchedTrip ? matchedTrip.slug : "",
-      trip_price: price,
-      created_at: "Just now"
-    };
-
     setData(prev => ({
       ...prev,
-      enquiries: [createdLead, ...prev.enquiries],
       metrics: {
         ...prev.metrics,
         total_leads: prev.metrics.total_leads + 1,
         new_leads: prev.metrics.new_leads + 1
       }
     }));
+    setCurrentPage(1);
+    leads.reload();
 
     setIsAddLeadOpen(false);
-    showToast(`Lead for "${createdLead.full_name}" added to CRM.`);
-  };
-
-  const handleExportCSV = () => {
-    const headers = ["ID", "Full Name", "Phone", "Email", "Trip Title", "Pax", "Price (INR)", "City", "Stage", "Priority", "Follow Up", "Notes"];
-    const rows = filteredEnquiries.map(e => [
-      e.id,
-      `"${e.full_name.replace(/"/g, '""')}"`,
-      `"${e.phone}"`,
-      `"${e.email}"`,
-      `"${e.trip_title.replace(/"/g, '""')}"`,
-      e.travelers_count,
-      e.trip_price,
-      `"${e.departure_city || ""}"`,
-      e.status,
-      e.priority,
-      `"${e.follow_up_date || ""}"`,
-      `"${(e.admin_notes || "").replace(/"/g, '""')}"`
-    ]);
-
-    const csvContent = "data:text/csv;charset=utf-8," + [headers.join(","), ...rows.map(r => r.join(","))].join("\n");
-    const encodedUri = encodeURI(csvContent);
-    const link = document.createElement("a");
-    link.setAttribute("href", encodedUri);
-    link.setAttribute("download", `spirit_adventures_leads_${new Date().toISOString().slice(0,10)}.csv`);
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-    showToast("Downloaded CRM Lead Database (CSV)");
+    showToast(`Lead for "${payload.full_name}" added to CRM.`);
   };
 
   const openWhatsAppLead = (lead: OwnerEnquiry, templateId: string = "itinerary") => {
@@ -280,40 +221,29 @@ export default function LeadsClientPage({ initialData }: { initialData: OwnerOve
   };
 
   return (
-    <div className="p-4 sm:p-8 max-w-7xl mx-auto space-y-6">
+    <div className="p-3 sm:p-4 space-y-3">
       {/* Toast Notification */}
       {toastMessage && (
-        <div className="fixed top-6 right-6 z-50 bg-[#062c4a] text-white px-5 py-3 rounded-2xl border-2 border-[#ffd60a] shadow-[0_6px_0_#041d31,0_16px_32px_rgba(6,44,74,0.3)] flex items-center space-x-2.5 font-bold text-xs animate-fade-in">
-          <CheckCircle2 className="w-5 h-5 text-[#ffd60a]" />
+        <div className="fixed top-6 right-6 z-50 bg-[#333333] text-white px-5 py-3 rounded-lg border border-white/10 shadow-lg flex items-center space-x-2.5 font-bold text-xs animate-fade-in">
+          <CheckCircle2 className="w-5 h-5 text-white" />
           <span>{toastMessage}</span>
         </div>
       )}
-
-      {/* Clean Header with Add Lead Button */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl sm:text-3xl font-display font-black text-[#062c4a]">
-            Leads
-          </h1>
-          <p className="text-xs text-slate-600 mt-0.5">
-            Every enquiry from the website. Change the stage as you talk to each person.
-          </p>
-        </div>
-
+      <HeaderActions>
         <button
           type="button"
           onClick={() => setIsAddLeadOpen(true)}
-          className="sa-3d-btn sa-3d-primary !px-5 !py-2.5 !text-xs !rounded-xl min-h-[44px] w-fit"
+          className="sa-3d-btn sa-3d-primary"
         >
           <UserPlus className="w-4 h-4" />
           <span>Add lead</span>
         </button>
-      </div>
+      </HeaderActions>
 
       {/* Filter & Search Bar */}
-      <div className="sa-3d-card !rounded-2xl p-4 flex flex-col md:flex-row items-center justify-between gap-3">
+      <div className="sa-3d-card !rounded-lg p-4 flex flex-col md:flex-row items-center justify-between gap-3">
         <div className="relative w-full md:w-96">
-          <Search className="w-4 h-4 text-[#0b71b3] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+          <Search className="w-4 h-4 text-[#0A6FAE] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
           <input
             type="text"
             placeholder="Search customer, phone, trip, city, email..."
@@ -327,7 +257,7 @@ export default function LeadsClientPage({ initialData }: { initialData: OwnerOve
           <Select
             value={priorityFilter}
             onChange={(e) => handlePriorityFilterChange(e.target.value)}
-            aria-label="Filter by priority" className="sa-3d-input w-full md:w-auto py-2 px-3 text-base sm:text-xs font-bold text-[#062c4a] min-h-[42px]"
+            aria-label="Filter by priority" className="sa-3d-input w-full md:w-auto py-2 px-3 text-base sm:text-xs font-bold text-[#333333] min-h-[42px]"
           >
             <option value="ALL">All priorities</option>
             <option value="HIGH">High (VIP)</option>
@@ -338,7 +268,7 @@ export default function LeadsClientPage({ initialData }: { initialData: OwnerOve
           <Select
             value={statusFilter}
             onChange={(e) => handleStatusFilterChange(e.target.value)}
-            aria-label="Filter by stage" className="sa-3d-input w-full md:w-auto py-2 px-3 text-base sm:text-xs font-bold text-[#062c4a] min-h-[42px]"
+            aria-label="Filter by stage" className="sa-3d-input w-full md:w-auto py-2 px-3 text-base sm:text-xs font-bold text-[#333333] min-h-[42px]"
           >
             <option value="ALL">All stages</option>
             <option value="NEW">Fresh Inquiries</option>
@@ -352,32 +282,26 @@ export default function LeadsClientPage({ initialData }: { initialData: OwnerOve
           <Select
             value={destinationFilter}
             onChange={(e) => handleDestinationFilterChange(e.target.value)}
-            aria-label="Filter by destination" className="sa-3d-input col-span-2 w-full md:w-auto py-2 px-3 text-base sm:text-xs font-bold text-[#062c4a] min-h-[42px]"
+            aria-label="Filter by destination" className="sa-3d-input col-span-2 w-full md:w-auto py-2 px-3 text-base sm:text-xs font-bold text-[#333333] min-h-[42px]"
           >
             <option value="ALL">All destinations</option>
-            <option value="Hampi">Hampi & Gokarna</option>
-            <option value="Dandeli">Dandeli</option>
-            <option value="Coorg">Coorg</option>
-            <option value="Goa">Goa</option>
-            <option value="Chikmagalur">Chikmagalur</option>
-            <option value="Ooty">Ooty & Kodaikanal</option>
-            <option value="Wayanad">Wayanad</option>
-            <option value="Ladakh">Ladakh</option>
-            <option value="Kedarkantha">Kedarkantha</option>
+            {destinations.map((name) => (
+              <option key={name} value={name}>{name}</option>
+            ))}
           </Select>
         </div>
       </div>
 
       {/* MASTER DATA TABLE */}
-      <div className="sa-3d-card !rounded-2xl overflow-hidden">
+      <div className="sa-3d-card !rounded-lg overflow-hidden">
         {/* Phones: one card per lead (a 9-column table cannot fit) */}
-        <ul className="md:hidden divide-y-2 divide-[#dbe8f4]">
-          {paginatedEnquiries.map((lead) => (
+        <ul className="md:hidden divide-y divide-[#ebebeb]">
+          {leads.items.map((lead) => (
             <li key={lead.id} className="p-4 space-y-3">
               <button type="button" onClick={() => setSelectedLead(lead)} className="w-full text-left">
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0">
-                    <p className="font-display font-extrabold text-[#062c4a] text-[15px] truncate">{lead.full_name}</p>
+                    <p className="font-display font-semibold text-[#333333] text-[15px] truncate">{lead.full_name}</p>
                     <p className="text-xs text-slate-500 mt-0.5">{lead.phone} · {lead.departure_city || "Hyderabad"}</p>
                   </div>
                   <span className={cn(
@@ -391,7 +315,7 @@ export default function LeadsClientPage({ initialData }: { initialData: OwnerOve
                 <p className="mt-2 text-sm font-semibold text-slate-800 line-clamp-2">{lead.trip_title}</p>
                 <p className="text-xs text-slate-500 mt-0.5">
                   {lead.travel_date || "Date not set"} · {lead.travelers_count} {lead.travelers_count === 1 ? "person" : "people"}
-                  {lead.trip_price ? <> · <span className="font-bold text-[#0b71b3]">{formatCurrency(lead.trip_price * (lead.travelers_count || 1))}</span></> : null}
+                  {lead.trip_price ? <> · <span className="font-bold text-[#0A6FAE]">{formatCurrency(lead.trip_price * (lead.travelers_count || 1))}</span></> : null}
                 </p>
               </button>
               <div className="flex items-center gap-2">
@@ -419,20 +343,20 @@ export default function LeadsClientPage({ initialData }: { initialData: OwnerOve
                   <MessageCircle className="w-4 h-4" />
                 </button>
                 <a href={`tel:${lead.phone}`} aria-label={`Call ${lead.full_name}`} className="sa-3d-btn sa-3d-light !p-3 !rounded-xl min-h-[44px] min-w-[44px]">
-                  <Phone className="w-4 h-4 text-[#0b71b3]" />
+                  <Phone className="w-4 h-4 text-[#0A6FAE]" />
                 </a>
               </div>
               {lead.follow_up_date && <p className="text-xs font-semibold text-amber-700">Follow up: {lead.follow_up_date}</p>}
             </li>
           ))}
-          {paginatedEnquiries.length === 0 && (
+          {leads.items.length === 0 && (
             <li className="py-12 text-center text-slate-400">No leads match these filters.</li>
           )}
         </ul>
 
         <div className="hidden md:block overflow-x-auto">
           <table className="w-full text-left text-xs text-slate-700">
-            <thead className="bg-[#eef5fb] border-b-2 border-[#dbe8f4] text-[10px] font-black text-[#062c4a] whitespace-nowrap">
+            <thead className="bg-[#fcfcfc] border-b border-[#ebebeb] text-[10px] font-semibold text-[#333333] whitespace-nowrap">
               <tr>
                 <th className="py-4 px-3 w-10 text-center hidden xl:table-cell">#</th>
                 <th className="py-4 px-4 min-w-[180px]">Customer</th>
@@ -442,11 +366,11 @@ export default function LeadsClientPage({ initialData }: { initialData: OwnerOve
                 <th className="py-4 px-4 min-w-[150px]">Stage</th>
                 <th className="py-4 px-4">Priority</th>
                 <th className="py-4 px-4 min-w-[110px] pr-6">Follow-up</th>
-                <th className="py-4 px-4 text-right sticky right-0 bg-[#eef5fb] shadow-[-8px_0_12px_-10px_rgba(15,23,42,0.25)]">Actions</th>
+                <th className="py-4 px-4 text-right sticky right-0 bg-[#f1f1f1] shadow-[-8px_0_12px_-10px_rgba(15,23,42,0.25)]">Actions</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
-              {paginatedEnquiries.map((lead, idx) => (
+              {leads.items.map((lead, idx) => (
                 <tr
                   key={lead.id}
                   onClick={() => setSelectedLead(lead)}
@@ -473,7 +397,7 @@ export default function LeadsClientPage({ initialData }: { initialData: OwnerOve
                       <span>{lead.travelers_count} Pax</span>
                     </span>
                   </td>
-                  <td className="py-3.5 px-4 font-display font-black text-brand-ocean text-sm whitespace-nowrap">
+                  <td className="py-3.5 px-4 font-display font-semibold text-brand-ocean text-sm whitespace-nowrap">
                     {lead.trip_price ? formatCurrency(lead.trip_price * (lead.travelers_count || 1)) : <span className="text-slate-400 font-medium">Not priced</span>}
                   </td>
                   <td className="py-3.5 px-4 whitespace-nowrap" onClick={(e) => e.stopPropagation()}>
@@ -500,7 +424,7 @@ export default function LeadsClientPage({ initialData }: { initialData: OwnerOve
                   <td className="py-3.5 px-4 whitespace-nowrap">
                     <span className={cn(
                       "px-2.5 py-1 rounded-full text-[10px] font-bold border inline-block",
-                      lead.priority === "HIGH" ? "bg-rose-50 text-rose-700 border-rose-200 font-black" :
+                      lead.priority === "HIGH" ? "bg-rose-50 text-rose-700 border-rose-200 font-semibold" :
                       lead.priority === "MEDIUM" ? "bg-amber-50 text-amber-700 border-amber-200" : "bg-slate-100 text-slate-600 border-slate-200"
                     )}>
                       {lead.priority === "HIGH" ? "VIP" : (lead.priority === "MEDIUM" ? "Medium" : "Low")}
@@ -527,7 +451,7 @@ export default function LeadsClientPage({ initialData }: { initialData: OwnerOve
                         title="Call Customer"
                         aria-label={`Call ${lead.full_name}`}
                       >
-                        <Phone className="w-4 h-4 text-[#0b71b3]" />
+                        <Phone className="w-4 h-4 text-[#0A6FAE]" />
                       </a>
 
                       <button
@@ -537,14 +461,14 @@ export default function LeadsClientPage({ initialData }: { initialData: OwnerOve
                         title="Open Lead Profile"
                         aria-label={`Open ${lead.full_name}`}
                       >
-                        <ArrowUpRight className="w-4 h-4 text-[#0b71b3]" />
+                        <ArrowUpRight className="w-4 h-4 text-[#0A6FAE]" />
                       </button>
                     </div>
                   </td>
                 </tr>
               ))}
 
-              {paginatedEnquiries.length === 0 && (
+              {leads.items.length === 0 && (
                 <tr>
                   <td colSpan={9} className="py-12 text-center text-slate-400 italic">
                     No inquiries found matching your filters.
@@ -559,7 +483,7 @@ export default function LeadsClientPage({ initialData }: { initialData: OwnerOve
         <TablePagination
           currentPage={currentPage}
           pageSize={pageSize}
-          totalItems={filteredEnquiries.length}
+          totalItems={leads.total}
           onPageChange={setCurrentPage}
           onPageSizeChange={setPageSize}
           itemLabel="CRM leads"
@@ -568,16 +492,14 @@ export default function LeadsClientPage({ initialData }: { initialData: OwnerOve
 
       {/* ADD LEAD MODAL */}
       {isAddLeadOpen && (
-        <div className="fixed inset-0 z-50 bg-[#062c4a]/60 backdrop-blur-xs flex items-end sm:items-center justify-center sm:p-4 animate-fade-in">
-          <div className="sa-3d-card w-full max-w-xl !rounded-t-3xl sm:!rounded-3xl max-h-[calc(100dvh-2rem)] overflow-y-auto overscroll-contain text-slate-800">
-            <div className="bg-[#062c4a] p-5 flex items-center justify-between border-b-2 border-[#083D68] text-white">
+        <div className="fixed inset-0 z-50 bg-black/30 flex items-end sm:items-center justify-center sm:p-4 animate-fade-in">
+          <div className="sa-3d-card w-full max-w-xl !rounded-t-3xl sm:!rounded-xl max-h-[calc(100dvh-2rem)] overflow-y-auto overscroll-contain text-slate-800">
+            <div className="bg-white px-5 py-4 flex items-center justify-between border-b border-[#ebebeb]">
               <div>
-                <span className="text-[10px] font-extrabold text-[#ffd60a] uppercase tracking-wide">
-                  Lead Ingestion
-                </span>
-                <h3 className="font-display font-bold text-lg text-white">Add Customer Inquiry Row</h3>
+                <h3 className="font-semibold text-[15px] text-[#333333]">Add lead</h3>
+                <p className="text-xs text-[#999999]">Customer enquiry from phone, walk-in or social</p>
               </div>
-              <button type="button" onClick={() => setIsAddLeadOpen(false)} aria-label="Close" className="sa-3d-btn sa-3d-glass !p-2 !rounded-xl min-h-[40px] min-w-[40px]">
+              <button type="button" onClick={() => setIsAddLeadOpen(false)} aria-label="Close" className="sa-3d-btn sa-3d-light !p-2 !rounded-xl min-h-[40px] min-w-[40px]">
                 <X className="w-5 h-5" />
               </button>
             </div>
@@ -585,7 +507,7 @@ export default function LeadsClientPage({ initialData }: { initialData: OwnerOve
             <form onSubmit={handleCreateLead} className="p-6 space-y-4 text-xs">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                 <div>
-                  <label className="block font-bold text-[11px] text-[#062c4a] mb-1">Customer Name *</label>
+                  <label className="block font-bold text-[11px] text-[#333333] mb-1">Customer Name *</label>
                   <input
                     type="text"
                     required
@@ -597,7 +519,7 @@ export default function LeadsClientPage({ initialData }: { initialData: OwnerOve
                 </div>
 
                 <div>
-                  <label className="block font-bold text-[11px] text-[#062c4a] mb-1">WhatsApp / Phone *</label>
+                  <label className="block font-bold text-[11px] text-[#333333] mb-1">WhatsApp / Phone *</label>
                   <input
                     type="tel"
                     required
@@ -609,7 +531,7 @@ export default function LeadsClientPage({ initialData }: { initialData: OwnerOve
                 </div>
 
                 <div>
-                  <label className="block font-bold text-[11px] text-[#062c4a] mb-1">Email Address</label>
+                  <label className="block font-bold text-[11px] text-[#333333] mb-1">Email Address</label>
                   <input
                     type="email"
                     placeholder="rahul@example.com"
@@ -620,7 +542,7 @@ export default function LeadsClientPage({ initialData }: { initialData: OwnerOve
                 </div>
 
                 <div>
-                  <label className="block font-bold text-[11px] text-[#062c4a] mb-1">Departure City</label>
+                  <label className="block font-bold text-[11px] text-[#333333] mb-1">Departure City</label>
                   <input
                     type="text"
                     placeholder="Hyderabad / Bengaluru"
@@ -631,11 +553,11 @@ export default function LeadsClientPage({ initialData }: { initialData: OwnerOve
                 </div>
 
                 <div>
-                  <label className="block font-bold text-[11px] text-[#062c4a] mb-1">Trip Package</label>
+                  <label className="block font-bold text-[11px] text-[#333333] mb-1">Trip Package</label>
                   <Select
                     value={newLeadForm.trip_title}
                     onChange={(e) => setNewLeadForm({ ...newLeadForm, trip_title: e.target.value })}
-                    className="sa-3d-input w-full px-3.5 py-2.5 text-base sm:text-xs font-bold text-[#062c4a] min-h-[42px]"
+                    className="sa-3d-input w-full px-3.5 py-2.5 text-base sm:text-xs font-bold text-[#333333] min-h-[42px]"
                   >
                     {data.trips.map(t => (
                       <option key={t.id} value={t.title}>{t.title} ({t.destination_name})</option>
@@ -644,7 +566,7 @@ export default function LeadsClientPage({ initialData }: { initialData: OwnerOve
                 </div>
 
                 <div>
-                  <label className="block font-bold text-[11px] text-[#062c4a] mb-1">Group Size (Pax)</label>
+                  <label className="block font-bold text-[11px] text-[#333333] mb-1">People</label>
                   <input
                     type="number"
                     min={1}
@@ -655,20 +577,20 @@ export default function LeadsClientPage({ initialData }: { initialData: OwnerOve
                 </div>
 
                 <div>
-                  <label className="block font-bold text-[11px] text-[#062c4a] mb-1">Priority</label>
+                  <label className="block font-bold text-[11px] text-[#333333] mb-1">Priority</label>
                   <Select
                     value={newLeadForm.priority}
                     onChange={(e) => setNewLeadForm({ ...newLeadForm, priority: e.target.value as any })}
-                    className="sa-3d-input w-full px-3.5 py-2.5 text-base sm:text-xs font-bold text-[#062c4a] min-h-[42px]"
+                    className="sa-3d-input w-full px-3.5 py-2.5 text-base sm:text-xs font-bold text-[#333333] min-h-[42px]"
                   >
-                    <option value="HIGH">High Priority (VIP)</option>
+                    <option value="HIGH">High priority</option>
                     <option value="MEDIUM">Medium</option>
                     <option value="LOW">Low</option>
                   </Select>
                 </div>
 
                 <div>
-                  <label className="block font-bold text-[11px] text-[#062c4a] mb-1">Follow-Up Date</label>
+                  <label className="block font-bold text-[11px] text-[#333333] mb-1">Follow-Up Date</label>
                   <input
                     type="text"
                     placeholder="Today 4:00 PM"
@@ -680,7 +602,7 @@ export default function LeadsClientPage({ initialData }: { initialData: OwnerOve
               </div>
 
               <div>
-                <label className="block font-bold text-[11px] text-[#062c4a] mb-1">Notes & Requirements</label>
+                <label className="block font-bold text-[11px] text-[#333333] mb-1">Notes</label>
                 <textarea
                   rows={2}
                   placeholder="Tentative dates, corporate queries, tent requirements..."
@@ -690,7 +612,7 @@ export default function LeadsClientPage({ initialData }: { initialData: OwnerOve
                 />
               </div>
 
-              <div className="pt-3 border-t-2 border-[#dbe8f4] flex items-center justify-end space-x-2.5">
+              <div className="pt-3 border-t border-[#ebebeb] flex items-center justify-end space-x-2.5">
                 <button
                   type="button"
                   onClick={() => setIsAddLeadOpen(false)}
@@ -700,7 +622,7 @@ export default function LeadsClientPage({ initialData }: { initialData: OwnerOve
                 </button>
                 <button
                   type="submit"
-                  className="sa-3d-btn sa-3d-primary !px-6 !py-2.5 !rounded-xl text-xs font-extrabold min-h-[42px]"
+                  className="sa-3d-btn sa-3d-primary !px-6 !py-2.5 !rounded-xl text-xs font-semibold min-h-[42px]"
                 >
                   Save Lead
                 </button>
@@ -712,24 +634,24 @@ export default function LeadsClientPage({ initialData }: { initialData: OwnerOve
 
       {/* LEAD DETAIL & WHATSAPP DRAWER */}
       {selectedLead && (
-        <div className="fixed inset-0 z-50 bg-[#062c4a]/60 backdrop-blur-xs flex justify-end animate-fade-in">
-          <div className="bg-white w-full max-w-lg h-full shadow-2xl flex flex-col justify-between border-l-2 border-[#083D68] overflow-y-auto text-slate-800">
-            <div className="p-6 bg-[#062c4a] text-white flex items-start justify-between border-b-2 border-[#083D68]">
+        <div className="fixed inset-0 z-50 bg-black/30 flex justify-end animate-fade-in">
+          <div className="bg-white w-full max-w-lg h-full shadow-2xl flex flex-col justify-between border-l border-[#ebebeb] overflow-y-auto text-slate-800">
+            <div className="px-6 py-5 bg-white flex items-start justify-between border-b border-[#ebebeb]">
               <div>
                 <div className="flex items-center space-x-2 mb-1.5">
-                  <span className="px-2.5 py-0.5 rounded-full bg-[#0b71b3] text-white text-[10px] font-bold">
-                    {selectedLead.status}
+                  <span className="px-2.5 py-0.5 rounded-full bg-[#0A6FAE] text-white text-[10px] font-bold">
+                    {PIPELINE_STAGES.find((st) => st.key === selectedLead.status)?.label ?? selectedLead.status}
                   </span>
                   {selectedLead.priority === "HIGH" && (
-                    <span className="px-2 py-0.5 rounded bg-[#ffd60a] text-[#062c4a] text-[10px] font-black">
-                      VIP LEAD
+                    <span className="px-2 py-0.5 rounded bg-amber-100 text-amber-800 text-[10px] font-semibold">
+                      VIP lead
                     </span>
                   )}
                 </div>
-                <h3 className="font-display font-bold text-xl text-white">
+                <h3 className="font-display font-bold text-xl text-[#333333]">
                   {selectedLead.full_name}
                 </h3>
-                <p className="text-xs text-sky-200 font-semibold mt-0.5">
+                <p className="text-xs text-[#666666] font-medium mt-0.5">
                   {selectedLead.trip_title}
                 </p>
               </div>
@@ -738,7 +660,7 @@ export default function LeadsClientPage({ initialData }: { initialData: OwnerOve
                 type="button"
                 onClick={() => setSelectedLead(null)}
                 aria-label="Close"
-                className="sa-3d-btn sa-3d-glass !p-2 !rounded-xl min-h-[40px] min-w-[40px]"
+                className="sa-3d-btn sa-3d-light !p-2 !rounded-xl min-h-[40px] min-w-[40px]"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -746,8 +668,8 @@ export default function LeadsClientPage({ initialData }: { initialData: OwnerOve
 
             <div className="p-6 space-y-6 flex-grow overflow-y-auto">
               <div className="space-y-2.5">
-                <span className="text-[11px] font-bold text-[#062c4a] block">
-                  1-Click WhatsApp Dispatch (Choose Template)
+                <span className="text-[11px] font-bold text-[#333333] block">
+                  Send on WhatsApp
                 </span>
                 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
@@ -760,7 +682,7 @@ export default function LeadsClientPage({ initialData }: { initialData: OwnerOve
                         openWhatsAppLead(selectedLead, tmpl.id);
                       }}
                       className={cn(
-                        "sa-3d-btn !justify-between !p-3 !rounded-xl text-[11px] font-extrabold text-left min-h-[42px]",
+                        "sa-3d-btn !justify-between !p-3 !rounded-xl text-[11px] font-semibold text-left min-h-[42px]",
                         activeWaTemplate === tmpl.id
                           ? "sa-3d-wa"
                           : "sa-3d-light hover:!border-emerald-600"
@@ -773,17 +695,17 @@ export default function LeadsClientPage({ initialData }: { initialData: OwnerOve
                 </div>
               </div>
 
-              <div className="bg-[#eef5fb] p-4 rounded-2xl border-2 border-[#dbe8f4] space-y-2.5 text-xs">
+              <div className="bg-[#f1f1f1] p-4 rounded-lg border border-[#ebebeb] space-y-2.5 text-xs">
                 <div className="flex justify-between gap-2">
                   <span className="text-slate-500 font-semibold">Phone</span>
-                  <span className="font-bold text-[#062c4a] font-mono">{selectedLead.phone}</span>
+                  <span className="font-bold text-[#333333] font-mono">{selectedLead.phone}</span>
                 </div>
                 <div className="flex justify-between gap-2">
                   <span className="text-slate-500 font-semibold">Email</span>
                   {selectedLead.email ? (
                     <a
                       href={`/owner/inbox?to=${encodeURIComponent(selectedLead.email)}&subject=${encodeURIComponent("Your Spirit Adventures trip")}`}
-                      className="font-bold text-[#0b71b3] hover:underline truncate"
+                      className="font-bold text-[#0A6FAE] hover:underline truncate"
                       title="Write an email from info@spiritadventures.in"
                     >
                       {selectedLead.email} ✉
@@ -794,23 +716,23 @@ export default function LeadsClientPage({ initialData }: { initialData: OwnerOve
                 </div>
                 <div className="flex justify-between gap-2">
                   <span className="text-slate-500 font-semibold">Group Size</span>
-                  <span className="font-bold text-[#0b71b3]">{selectedLead.travelers_count || 1} Travelers</span>
+                  <span className="font-bold text-[#0A6FAE]">{selectedLead.travelers_count || 1} Travelers</span>
                 </div>
                 <div className="flex justify-between gap-2">
                   <span className="text-slate-500 font-semibold">Departure City</span>
-                  <span className="font-bold text-[#062c4a]">{selectedLead.departure_city || "Hyderabad"}</span>
+                  <span className="font-bold text-[#333333]">{selectedLead.departure_city || "Hyderabad"}</span>
                 </div>
                 <div className="flex justify-between gap-2">
-                  <span className="text-slate-500 font-semibold">Quoted Total Value</span>
-                  <span className="font-display font-black text-[#0b71b3] text-sm">
+                  <span className="text-slate-500 font-semibold">Quoted total</span>
+                  <span className="font-display font-semibold text-[#0A6FAE] text-sm">
                     {selectedLead.trip_price ? formatCurrency(selectedLead.trip_price * (selectedLead.travelers_count || 1)) : "Not priced yet"}
                   </span>
                 </div>
               </div>
 
               <div>
-                <label className="block font-bold text-[11px] text-[#062c4a] mb-2">
-                  Update Lead Pipeline Stage
+                <label className="block font-bold text-[11px] text-[#333333] mb-2">
+                  Stage
                 </label>
                 <div className="grid grid-cols-2 gap-2.5">
                   {PIPELINE_STAGES.map(st => (
@@ -819,40 +741,40 @@ export default function LeadsClientPage({ initialData }: { initialData: OwnerOve
                       key={st.key}
                       onClick={() => handleStatusChange(selectedLead.id, st.key)}
                       className={cn(
-                        "sa-3d-btn !justify-between !py-2.5 !px-3 !rounded-xl text-[11px] font-extrabold text-left min-h-[42px]",
+                        "sa-3d-btn !justify-between !py-2.5 !px-3 !rounded-xl text-[11px] font-semibold text-left min-h-[42px]",
                         selectedLead.status === st.key
-                          ? "sa-3d-navy !text-[#ffd60a]"
+                          ? "sa-3d-navy !text-white"
                           : "sa-3d-light"
                       )}
                     >
                       <span>{st.label}</span>
-                      {selectedLead.status === st.key && <Check className="w-3.5 h-3.5 text-[#ffd60a]" />}
+                      {selectedLead.status === st.key && <Check className="w-3.5 h-3.5 text-white" />}
                     </button>
                   ))}
                 </div>
               </div>
 
               <div>
-                <label className="block font-bold text-[11px] text-[#062c4a] mb-1">
-                  Follow-Up Notes & Requests
+                <label className="block font-bold text-[11px] text-[#333333] mb-1">
+                  Notes
                 </label>
                 <textarea
                   rows={3}
                   value={selectedLead.admin_notes || ""}
-                  onChange={(e) => {
-                    const val = e.target.value;
-                    setSelectedLead({ ...selectedLead, admin_notes: val });
-                    setData(prev => ({
-                      ...prev,
-                      enquiries: prev.enquiries.map(enq => enq.id === selectedLead.id ? { ...enq, admin_notes: val } : enq)
-                    }));
+                  onChange={(e) => setSelectedLead({ ...selectedLead, admin_notes: e.target.value })}
+                  onBlur={async () => {
+                    const saved = leads.items.find((row) => row.id === selectedLead.id);
+                    if (saved && (saved.admin_notes || "") === (selectedLead.admin_notes || "")) return;
+                    if (await saveLead(selectedLead.id, { status: selectedLead.status, admin_notes: selectedLead.admin_notes || "" })) {
+                      showToast("Notes saved");
+                    }
                   }}
                   className="sa-3d-input w-full px-3.5 py-2.5 text-base sm:text-xs text-slate-900"
                 />
               </div>
             </div>
 
-            <div className="p-4 bg-[#eef5fb] border-t-2 border-[#dbe8f4] flex items-center justify-between">
+            <div className="p-4 bg-[#f1f1f1] border-t border-[#ebebeb] flex items-center justify-between">
               <span className="text-[10px] text-slate-500 font-mono">ID: #{selectedLead.id}</span>
               <button
                 type="button"
@@ -860,9 +782,9 @@ export default function LeadsClientPage({ initialData }: { initialData: OwnerOve
                   showToast("Customer lead saved!");
                   setSelectedLead(null);
                 }}
-                className="sa-3d-btn sa-3d-primary !px-5 !py-2.5 !rounded-xl text-xs font-extrabold min-h-[42px]"
+                className="sa-3d-btn sa-3d-primary !px-5 !py-2.5 !rounded-xl text-xs font-semibold min-h-[42px]"
               >
-                Close Profile
+                Close
               </button>
             </div>
           </div>

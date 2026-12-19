@@ -355,7 +355,7 @@ export const CounsellorManagerPanel: React.FC<CounsellorManagerPanelProps> = ({
                 <div>
                   <div className="flex items-start justify-between gap-2.5 mb-3">
                     <div className="flex items-center gap-2.5 min-w-0">
-                      <div className="h-9 w-9 rounded-lg bg-[#062B49] flex items-center justify-center font-bold text-white text-xs shrink-0">
+                      <div className="h-9 w-9 rounded-lg bg-[#333333] flex items-center justify-center font-bold text-white text-xs shrink-0">
                         {initials}
                       </div>
                       <div className="min-w-0">
@@ -617,7 +617,7 @@ export const CounsellorManagerPanel: React.FC<CounsellorManagerPanelProps> = ({
               <label className="block">
                 <span className="mb-1 block text-xs font-medium text-slate-700">Target Scope</span>
                 <Select value={targetSpId} onChange={(e) => setTargetSpId(e.target.value)} className={field}>
-                  <option value="">Company Overall Target</option>
+                  <option value="">Company target</option>
                   {users.map((u) => (
                     <option key={u.id} value={u.id.toString()}>
                       {u.display_name} ({roleLabel(u.role)})

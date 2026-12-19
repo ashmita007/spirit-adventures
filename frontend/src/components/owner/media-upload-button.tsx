@@ -82,8 +82,8 @@ export default function MediaUploadButton({
         <span>{busy ? `${status} · ${pct}%` : label || (accept === "video" ? "Upload video" : multiple ? "Upload photos" : "Upload photo")}</span>
       </button>
       {busy && (
-        <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#dbe8f4]" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100}>
-          <div className="h-full bg-[#0b71b3] transition-[width] duration-200" style={{ width: `${pct}%` }} />
+        <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#ebebeb]" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100}>
+          <div className="h-full bg-[#0A6FAE] transition-[width] duration-200" style={{ width: `${pct}%` }} />
         </div>
       )}
     </div>

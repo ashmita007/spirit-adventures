@@ -7,6 +7,7 @@ import {
 } from "lucide-react";
 import { ownerFetch } from "@/lib/owner-fetch";
 import { cn } from "@/lib/utils";
+import { HeaderActions } from "@/components/owner/header-actions";
 
 type Addr = { name: string; email: string };
 type FolderT = { name: string; label: string; role: string | null; unread: number; total: number };
@@ -247,11 +248,11 @@ export default function InboxClient({ composeTo, composeSubject }: { composeTo?:
             <span className="sa-3d-icon flex h-10 w-10 items-center justify-center rounded-xl text-amber-500">
               <MailWarning className="w-5 h-5" />
             </span>
-            <h1 className="font-display text-lg font-extrabold text-[#062c4a]">Inbox is not connected yet</h1>
+            <h1 className="font-display text-lg font-semibold text-[#333333]">Inbox is not connected yet</h1>
           </div>
           <p className="text-sm text-slate-600 leading-relaxed">
             To read and reply to <b>{address || "info@spiritadventures.in"}</b> here, add the mailbox password on the server:
-            Render dashboard → <b>spirit-adventures</b> → <b>Environment</b> → add <code className="px-1.5 py-0.5 bg-[#eef5fb] border border-[#dbe8f4] rounded font-mono text-xs">MAIL_PASSWORD</code>, then save.
+            Render dashboard → <b>spirit-adventures</b> → <b>Environment</b> → add <code className="px-1.5 py-0.5 bg-[#f1f1f1] border border-[#ebebeb] rounded font-mono text-xs">MAIL_PASSWORD</code>, then save.
             New lead alert emails turn on at the same time.
           </p>
           {error && <p className="mt-3 text-xs text-rose-600">{error}</p>}
@@ -261,8 +262,8 @@ export default function InboxClient({ composeTo, composeSubject }: { composeTo?:
   }
 
   const listPane = (
-    <section className={cn("flex flex-col min-h-0 min-w-0 flex-1 lg:flex-none border-r-2 border-[#dbe8f4] bg-white lg:w-[380px] lg:flex-shrink-0", openUid !== null && "hidden lg:flex")}>
-      <div className="p-3 border-b-2 border-[#dbe8f4] flex items-center gap-2">
+    <section className={cn("flex flex-col min-h-0 min-w-0 flex-1 lg:flex-none border-r border-[#ebebeb] bg-white lg:w-[380px] lg:flex-shrink-0", openUid !== null && "hidden lg:flex")}>
+      <div className="p-3 border-b border-[#ebebeb] flex items-center gap-2">
         <form
           className="relative flex-1"
           onSubmit={(e) => {
@@ -271,7 +272,7 @@ export default function InboxClient({ composeTo, composeSubject }: { composeTo?:
             setSearch(query.trim());
           }}
         >
-          <Search className="w-4 h-4 text-[#0b71b3] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true" />
+          <Search className="w-4 h-4 text-[#0A6FAE] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true" />
           <input
             value={query}
             onChange={(e) => setQuery(e.target.value)}
@@ -332,7 +333,7 @@ export default function InboxClient({ composeTo, composeSubject }: { composeTo?:
         ))}
       </ul>
 
-      <div className="p-2.5 border-t-2 border-[#dbe8f4] bg-[#eef5fb]/40 flex items-center justify-between text-xs text-slate-600">
+      <div className="p-2.5 border-t border-[#ebebeb] bg-[#f1f1f1]/40 flex items-center justify-between text-xs text-slate-600">
         <span className="pl-2 font-semibold">{total ? `${(page - 1) * PAGE_SIZE + 1}–${Math.min(page * PAGE_SIZE, total)} of ${total}` : ""}</span>
         <div className="flex gap-1.5">
           <button type="button" disabled={page <= 1} onClick={() => setPage((p) => p - 1)} aria-label="Newer" className="sa-3d-btn sa-3d-light !p-2 !rounded-xl min-h-[38px] min-w-[38px] disabled:opacity-35">
@@ -351,14 +352,14 @@ export default function InboxClient({ composeTo, composeSubject }: { composeTo?:
       {openUid === null ? (
         <div className="flex-1 flex items-center justify-center text-sm text-slate-400">Select an email to read it</div>
       ) : msgLoading || !msg ? (
-        <div className="flex-1 flex items-center justify-center"><Loader2 className="w-6 h-6 animate-spin text-[#0b71b3]" /></div>
+        <div className="flex-1 flex items-center justify-center"><Loader2 className="w-6 h-6 animate-spin text-[#0A6FAE]" /></div>
       ) : (
         <>
-          <div className="p-4 border-b-2 border-[#dbe8f4]">
+          <div className="p-4 border-b border-[#ebebeb]">
             <button type="button" onClick={() => setOpenUid(null)} className="lg:hidden mb-3 sa-3d-btn sa-3d-light !px-3.5 !py-2 !text-xs !rounded-xl min-h-[40px]">
               <ArrowLeft className="w-4 h-4" /> Back
             </button>
-            <h2 className="font-display text-lg font-extrabold text-[#062c4a] break-words">{msg.subject}</h2>
+            <h2 className="font-display text-lg font-semibold text-[#333333] break-words">{msg.subject}</h2>
             <div className="mt-2 text-sm text-slate-700">
               <b>{who(msg.from)}</b> <span className="text-slate-500">&lt;{msg.from[0]?.email}&gt;</span>
             </div>
@@ -380,8 +381,8 @@ export default function InboxClient({ composeTo, composeSubject }: { composeTo?:
           <div className="flex-1 overflow-y-auto min-h-0 p-4" data-lenis-prevent>
             <EmailBody m={msg} />
             {msg.attachments.length > 0 && (
-              <div className="mt-6 pt-4 border-t-2 border-[#dbe8f4]">
-                <p className="text-xs font-bold text-[#062c4a] mb-2">Attachments</p>
+              <div className="mt-6 pt-4 border-t border-[#ebebeb]">
+                <p className="text-xs font-bold text-[#333333] mb-2">Attachments</p>
                 <div className="flex flex-wrap gap-2">
                   {msg.attachments.map((a) => (
                     <a
@@ -389,7 +390,7 @@ export default function InboxClient({ composeTo, composeSubject }: { composeTo?:
                       href={`${BASE}/messages/${msg.uid}/attachments/${a.index}/?folder=${encodeURIComponent(msg.folder)}`}
                       className="sa-3d-btn sa-3d-light !px-3 !py-2 !text-xs !rounded-xl max-w-full"
                     >
-                      <Paperclip className="w-3.5 h-3.5 text-[#0b71b3] flex-shrink-0" />
+                      <Paperclip className="w-3.5 h-3.5 text-[#0A6FAE] flex-shrink-0" />
                       <span className="truncate">{a.filename}</span>
                       <span className="text-slate-400 flex-shrink-0">{Math.max(1, Math.round(a.size / 1024))} KB</span>
                     </a>
@@ -404,24 +405,20 @@ export default function InboxClient({ composeTo, composeSubject }: { composeTo?:
   );
 
   return (
-    <div className="flex flex-col h-[calc(100dvh-70px)] lg:h-[calc(100dvh-66px)] min-h-0">
-      <header className="px-4 py-3 border-b-2 border-[#dbe8f4] bg-white flex items-center justify-between gap-3">
-        <div className="min-w-0">
-          <h1 className="font-display text-lg font-extrabold text-[#062c4a]">Inbox</h1>
-          <p className="text-xs text-slate-500 truncate">{address}</p>
-        </div>
+    <div className="flex flex-col h-full min-h-0">
+      <HeaderActions>
         <button
           type="button"
           onClick={() => { setSendError(""); setCompose({ to: "", cc: "", subject: "", body: "" }); }}
-          className="sa-3d-btn sa-3d-primary !px-4 !py-2 !text-sm !rounded-xl min-h-[42px]"
+          className="sa-3d-btn sa-3d-primary"
         >
-          <PenSquare className="w-4 h-4" /> Compose
+          <PenSquare className="w-4 h-4" /> <span>Compose</span>
         </button>
-      </header>
+      </HeaderActions>
 
       {/* Folders: chips on phones, a column on desktop */}
       <div className="flex flex-1 min-h-0 flex-col lg:flex-row">
-        <nav aria-label="Folders" className="lg:w-48 lg:flex-shrink-0 bg-[#eef5fb] border-b-2 lg:border-b-0 lg:border-r-2 border-[#dbe8f4] flex lg:flex-col gap-2 px-2.5 pt-2 pb-3 lg:p-2.5 overflow-x-auto">
+        <nav aria-label="Folders" className="lg:w-48 lg:flex-shrink-0 bg-[#f1f1f1] border-b lg:border-b-0 lg:border-r border-[#ebebeb] flex lg:flex-col gap-2 px-2.5 pt-2 pb-3 lg:p-2.5 overflow-x-auto">
           {(folders.length ? folders : [{ name: "INBOX", label: "Inbox", role: "Inbox", unread: 0, total: 0 }]).map((f) => {
             const Icon = FOLDER_ICON[f.role || ""] || Folder;
             const active = f.name === folder;
@@ -432,14 +429,14 @@ export default function InboxClient({ composeTo, composeSubject }: { composeTo?:
                 onClick={() => { setFolder(f.name); setPage(1); setOpenUid(null); setMsg(null); }}
                 className={cn(
                   "sa-3d-btn !justify-between gap-2 !px-3.5 !py-2 !rounded-xl text-sm whitespace-nowrap min-h-[40px] lg:w-full",
-                  active ? "sa-3d-navy !text-[#ffd60a] font-extrabold" : "sa-3d-light font-semibold"
+                  active ? "sa-3d-navy !text-white font-semibold" : "sa-3d-light font-semibold"
                 )}
               >
                 <span className="flex items-center gap-2">
-                  <Icon className={cn("w-4 h-4", active ? "text-[#ffd60a]" : "text-slate-400")} />
+                  <Icon className={cn("w-4 h-4", active ? "text-white" : "text-slate-400")} />
                   {f.label.charAt(0).toUpperCase() + f.label.slice(1)}
                 </span>
-                {f.unread > 0 && <span className="text-[10px] font-extrabold px-1.5 py-0.5 rounded-full bg-[#ffd60a] text-[#062c4a]">{f.unread}</span>}
+                {f.unread > 0 && <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded-full bg-amber-300 text-[#333333]">{f.unread}</span>}
               </button>
             );
           })}
@@ -452,10 +449,10 @@ export default function InboxClient({ composeTo, composeSubject }: { composeTo?:
 
       {compose && (
         <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center sm:p-4" role="dialog" aria-modal="true" aria-label="New email">
-          <div className="fixed inset-0 bg-[#062c4a]/50 backdrop-blur-[2px]" onClick={() => !sending && setCompose(null)} />
-          <div className="sa-3d-card relative w-full max-w-2xl !rounded-t-3xl sm:!rounded-3xl flex flex-col max-h-[92dvh] z-10 overflow-hidden">
-            <div className="flex items-center justify-between px-5 py-3.5 border-b-2 border-[#dbe8f4] bg-[#eef5fb]">
-              <h2 className="font-display font-extrabold text-[#062c4a]">{compose.inReplyTo ? "Reply" : "New email"}</h2>
+          <div className="fixed inset-0 bg-black/30" onClick={() => !sending && setCompose(null)} />
+          <div className="sa-3d-card relative w-full max-w-2xl !rounded-t-3xl sm:!rounded-xl flex flex-col max-h-[92dvh] z-10 overflow-hidden">
+            <div className="flex items-center justify-between px-5 py-3.5 border-b border-[#ebebeb] bg-[#f1f1f1]">
+              <h2 className="font-display font-semibold text-[#333333]">{compose.inReplyTo ? "Reply" : "New email"}</h2>
               <button type="button" onClick={() => setCompose(null)} disabled={sending} aria-label="Close" className="sa-3d-btn sa-3d-light !p-2 !rounded-xl min-h-[40px] min-w-[40px]">
                 <X className="w-5 h-5" />
               </button>
@@ -468,10 +465,10 @@ export default function InboxClient({ composeTo, composeSubject }: { composeTo?:
               }}
             >
               <div className="px-4 pt-3 space-y-2">
-                {sendError && <div role="alert" className="p-2.5 rounded-xl bg-rose-50 border-2 border-rose-200 text-rose-700 text-xs font-semibold">{sendError}</div>}
+                {sendError && <div role="alert" className="p-2.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold">{sendError}</div>}
                 {(["to", "cc", "subject"] as const).map((k) => (
-                  <label key={k} className="flex items-center gap-3 border-b border-[#dbe8f4] pb-2">
-                    <span className="w-14 text-xs font-bold text-[#062c4a] capitalize">{k}</span>
+                  <label key={k} className="flex items-center gap-3 border-b border-[#ebebeb] pb-2">
+                    <span className="w-14 text-xs font-bold text-[#333333] capitalize">{k}</span>
                     <input
                       value={compose[k]}
                       onChange={(e) => setCompose({ ...compose, [k]: e.target.value })}
@@ -494,7 +491,7 @@ export default function InboxClient({ composeTo, composeSubject }: { composeTo?:
                 className="flex-1 min-h-[200px] px-4 py-3 text-base sm:text-sm leading-relaxed focus:outline-none resize-none"
                 data-lenis-prevent
               />
-              <div className="px-4 py-3 border-t-2 border-[#dbe8f4] bg-[#eef5fb]/50 flex items-center justify-between gap-3">
+              <div className="px-4 py-3 border-t border-[#ebebeb] bg-[#f1f1f1]/50 flex items-center justify-between gap-3">
                 <span className="text-[11px] text-slate-500 truncate">Sends from {address}</span>
                 <button
                   type="submit"

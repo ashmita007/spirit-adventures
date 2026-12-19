@@ -265,7 +265,7 @@ export const EnquiryTable: React.FC<EnquiryTableProps> = ({
       <div className="p-3 sm:p-4 border-b border-slate-200 space-y-2.5 bg-white">
         <div className="flex flex-wrap items-center justify-between gap-2.5">
           <div className="flex items-center gap-2.5">
-            <h1 className="text-sm sm:text-base font-bold text-slate-900">Enquiry Ledger</h1>
+            <h1 className="text-sm sm:text-base font-bold text-slate-900">Leads</h1>
             <span className="px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 text-[11px] font-semibold tabular-nums">
               {totalCount}
             </span>

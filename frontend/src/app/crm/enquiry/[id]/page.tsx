@@ -126,7 +126,7 @@ export default function EnquiryFullProfilePage() {
 
   if (auth.isLoading || loading) {
     return (
-      <div className="min-h-dvh bg-[#f8fafc] flex items-center justify-center p-6">
+      <div className="min-h-dvh bg-[#fcfcfc] flex items-center justify-center p-6">
         <div className="flex items-center gap-2 text-xs font-semibold text-slate-600">
           <Loader2 className="h-4 w-4 animate-spin text-[#0A6FAE]" /> Loading profile…
         </div>
@@ -136,7 +136,7 @@ export default function EnquiryFullProfilePage() {
 
   if (error || !enquiry) {
     return (
-      <div className="min-h-dvh bg-[#f8fafc] p-6 flex items-center justify-center">
+      <div className="min-h-dvh bg-[#fcfcfc] p-6 flex items-center justify-center">
         <div className="crm-card p-6 max-w-md w-full text-center space-y-4">
           <p className="text-sm font-semibold text-rose-700">{error || 'Enquiry not found.'}</p>
           <Link href="/crm" className="crm-btn crm-btn-primary h-9 px-4 text-xs">
@@ -150,7 +150,7 @@ export default function EnquiryFullProfilePage() {
   const sm = statusMeta(enquiry.status);
 
   return (
-    <div className="min-h-dvh bg-[#f8fafc] py-5 px-4 sm:px-6">
+    <div className="min-h-dvh bg-[#fcfcfc] py-5 px-4 sm:px-6">
       {toast && (
         <div role="status" className="fixed bottom-5 right-5 z-50 bg-slate-900 text-white px-4 py-2.5 rounded-lg shadow-lg text-xs font-semibold">
           {toast}
@@ -197,7 +197,7 @@ export default function EnquiryFullProfilePage() {
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
           <div className="space-y-4">
             <form onSubmit={handleSaveStatusAndMeta} className="crm-card p-4 space-y-3 text-xs">
-              <h2 className="text-sm font-bold text-slate-900">Pipeline &amp; Assignment</h2>
+              <h2 className="text-sm font-bold text-slate-900">Stage and counsellor</h2>
               <label className="block">
                 <span className="block font-medium text-slate-600 mb-1">Status</span>
                 <Select value={statusVal} onChange={(e) => setStatusVal(e.target.value)} className="crm-input w-full px-3 py-1.5 text-xs">

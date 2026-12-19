@@ -15,6 +15,7 @@ import { Trip, TripItinerary } from "@/lib/types";
 import { formatCurrency, cn } from "@/lib/utils";
 import { TablePagination } from "@/components/ui/table-pagination";
 import { Select } from "@/components/ui/select";
+import { HeaderActions } from "@/components/owner/header-actions";
 
 const AVAILABLE_LOCAL_VIDEOS = [
   { label: "Dandeli Kali River Rafting", value: "https://res.cloudinary.com/xvxaicfe/video/upload/f_auto,q_auto/v1790341176/spirit_adventures/shorts/dandeli_rafting.mp4", poster: "https://res.cloudinary.com/xvxaicfe/image/upload/f_auto,q_auto/v1790341325/spirit_adventures/shorts/dandeli_rafting_poster.jpg", region: "Karnataka" },
@@ -283,26 +284,15 @@ export default function PackagesClientPage({ initialData }: { initialData: Owner
   };
 
   return (
-    <div className="p-4 sm:p-8 max-w-7xl mx-auto space-y-6">
+    <div className="p-3 sm:p-4 space-y-3">
       {/* Toast Notification */}
       {toastMessage && (
-        <div className="fixed top-6 right-6 z-50 bg-[#062c4a] text-white px-5 py-3 rounded-2xl border-2 border-[#ffd60a] shadow-[0_6px_0_#041d31,0_16px_32px_rgba(6,44,74,0.3)] flex items-center space-x-2.5 font-bold text-xs animate-fade-in">
-          <CheckCircle2 className="w-5 h-5 text-[#ffd60a]" />
+        <div className="fixed top-6 right-6 z-50 bg-[#333333] text-white px-5 py-3 rounded-lg border border-white/10 shadow-lg flex items-center space-x-2.5 font-bold text-xs animate-fade-in">
+          <CheckCircle2 className="w-5 h-5 text-white" />
           <span>{toastMessage}</span>
         </div>
       )}
-
-      {/* Clean Header with Create Package Button */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl sm:text-3xl font-display font-black text-[#062c4a]">
-            Trips
-          </h1>
-          <p className="text-xs text-slate-600 mt-0.5">
-            Prices, dates and the day-by-day plan for every trip on the website.
-          </p>
-        </div>
-
+      <HeaderActions>
         <button
           type="button"
           onClick={() => {
@@ -348,16 +338,16 @@ export default function PackagesClientPage({ initialData }: { initialData: Owner
             setEditingTrip(newTrip);
             setEditorTab("itinerary");
           }}
-          className="sa-3d-btn sa-3d-primary !px-5 !py-2.5 !text-xs !rounded-xl min-h-[44px] w-fit"
+          className="sa-3d-btn sa-3d-primary"
         >
           <Plus className="w-4 h-4" />
           <span>Add package</span>
         </button>
-      </div>
+      </HeaderActions>
 
       {/* MASTER PACKAGES INVENTORY TABLE */}
-      <div className="sa-3d-card !rounded-2xl overflow-hidden">
-        <div className="p-4 border-b-2 border-[#dbe8f4] flex flex-col sm:flex-row items-center justify-between gap-3 bg-[#eef5fb]/60">
+      <div className="sa-3d-card !rounded-lg overflow-hidden">
+        <div className="p-4 border-b border-[#ebebeb] flex flex-col sm:flex-row items-center justify-between gap-3 bg-[#f1f1f1]/60">
           <input
             type="text"
             placeholder="Search packages or destinations..."
@@ -365,14 +355,14 @@ export default function PackagesClientPage({ initialData }: { initialData: Owner
             onChange={(e) => handleSearchChange(e.target.value)}
             className="sa-3d-input w-full sm:w-80 px-4 py-2 text-base sm:text-xs text-slate-900 placeholder:text-slate-400 min-h-[42px]"
           />
-          <span className="sa-3d-badge !text-[#062c4a]">{filteredTrips.length} Active Packages</span>
+          <span className="sa-3d-badge !text-[#333333]">{filteredTrips.length} Active Packages</span>
         </div>
 
         {/* Phones: one card per package */}
-        <ul className="md:hidden divide-y-2 divide-[#dbe8f4]">
+        <ul className="md:hidden divide-y divide-[#ebebeb]">
           {paginatedTrips.map((trip) => (
             <li key={trip.id} className="flex gap-3.5 p-4">
-              <div className="relative h-20 w-24 shrink-0 overflow-hidden rounded-xl border-2 border-[#dbe8f4] bg-slate-100">
+              <div className="relative h-20 w-24 shrink-0 overflow-hidden rounded-xl border border-[#ebebeb] bg-slate-100">
                 <Image
                   src={trip.cover_image || "https://res.cloudinary.com/xvxaicfe/image/upload/f_auto,q_auto/v1790341325/spirit_adventures/shorts/dandeli_rafting_poster.jpg"}
                   alt={trip.title}
@@ -382,12 +372,12 @@ export default function PackagesClientPage({ initialData }: { initialData: Owner
                 />
               </div>
               <div className="min-w-0 flex-1">
-                <p className="font-display font-extrabold text-sm text-[#062c4a] leading-snug line-clamp-2">{trip.title}</p>
+                <p className="font-display font-semibold text-sm text-[#333333] leading-snug line-clamp-2">{trip.title}</p>
                 <p className="mt-0.5 text-[11px] text-slate-500">
                   {trip.destination_name} · {trip.duration_days}D / {trip.duration_nights}N
                 </p>
                 <div className="mt-2.5 flex items-center justify-between gap-2">
-                  <span className="font-display font-black text-[#0b71b3]">{formatCurrency(trip.price)}</span>
+                  <span className="font-display font-semibold text-[#0A6FAE]">{formatCurrency(trip.price)}</span>
                   <div className="flex items-center gap-2">
                     <Link
                       href={`/trips/${trip.slug}`}
@@ -395,13 +385,13 @@ export default function PackagesClientPage({ initialData }: { initialData: Owner
                       aria-label={`View ${trip.title} on the website`}
                       className="sa-3d-btn sa-3d-light !p-2 !rounded-xl min-h-[42px] min-w-[42px]"
                     >
-                      <Eye className="h-4 w-4 text-[#0b71b3]" />
+                      <Eye className="h-4 w-4 text-[#0A6FAE]" />
                     </Link>
                     <button
                       type="button"
                       onClick={() => handleOpenEditTrip(trip)}
                       disabled={loadingTripId === trip.id}
-                      className="sa-3d-btn sa-3d-primary !px-3.5 !py-2 !rounded-xl text-xs font-extrabold min-h-[42px] disabled:opacity-60"
+                      className="sa-3d-btn sa-3d-primary !px-3.5 !py-2 !rounded-xl text-xs font-semibold min-h-[42px] disabled:opacity-60"
                     >
                       <Edit3 className="h-3.5 w-3.5" />
                       {loadingTripId === trip.id ? "Loading…" : "Edit"}
@@ -415,7 +405,7 @@ export default function PackagesClientPage({ initialData }: { initialData: Owner
 
         <div className="hidden md:block overflow-x-auto">
           <table className="w-full text-left text-xs text-slate-700">
-            <thead className="bg-[#eef5fb] border-b-2 border-[#dbe8f4] text-[10px] font-black text-[#062c4a]">
+            <thead className="bg-[#fcfcfc] border-b border-[#ebebeb] text-[10px] font-semibold text-[#333333]">
               <tr>
                 <th className="py-4 px-4">Preview</th>
                 <th className="py-4 px-4">Package Name</th>
@@ -471,7 +461,7 @@ export default function PackagesClientPage({ initialData }: { initialData: Owner
                     </span>
                   </td>
 
-                  <td className="py-3 px-4 font-display font-black text-brand-ocean text-sm whitespace-nowrap">
+                  <td className="py-3 px-4 font-display font-semibold text-brand-ocean text-sm whitespace-nowrap">
                     {formatCurrency(trip.price)}
                   </td>
 
@@ -489,7 +479,7 @@ export default function PackagesClientPage({ initialData }: { initialData: Owner
                         }
                       }}
                       className={cn(
-                        "sa-3d-btn whitespace-nowrap !px-3 !py-1.5 !rounded-full text-[10px] font-black uppercase min-h-[34px]",
+                        "sa-3d-btn whitespace-nowrap !px-3 !py-1.5 !rounded-full text-[10px] font-semibold uppercase min-h-[34px]",
                         trip.is_featured
                           ? "sa-3d-gold"
                           : "sa-3d-light"
@@ -509,7 +499,7 @@ export default function PackagesClientPage({ initialData }: { initialData: Owner
                         type="button"
                         onClick={() => handleOpenEditTrip(trip)}
                         disabled={loadingTripId === trip.id}
-                        className="sa-3d-btn sa-3d-primary !px-3.5 !py-1.5 !rounded-xl text-xs font-extrabold min-h-[38px] disabled:opacity-60"
+                        className="sa-3d-btn sa-3d-primary !px-3.5 !py-1.5 !rounded-xl text-xs font-semibold min-h-[38px] disabled:opacity-60"
                       >
                         <Edit3 className="w-3.5 h-3.5" />
                         <span>{loadingTripId === trip.id ? "Loading…" : "Edit plan"}</span>
@@ -522,7 +512,7 @@ export default function PackagesClientPage({ initialData }: { initialData: Owner
                         title="View Live Trip Page"
                         aria-label={`View ${trip.title} live`}
                       >
-                        <Eye className="w-4 h-4 text-[#0b71b3]" />
+                        <Eye className="w-4 h-4 text-[#0A6FAE]" />
                       </Link>
                     </div>
                   </td>
@@ -545,15 +535,15 @@ export default function PackagesClientPage({ initialData }: { initialData: Owner
 
       {/* DAY-WISE ITINERARY EDITOR MODAL */}
       {editingTrip && (
-        <div className="fixed inset-0 z-50 bg-[#062c4a]/60 backdrop-blur-xs flex items-end sm:items-center justify-center sm:p-6 animate-fade-in overflow-y-auto">
-          <div className="sa-3d-card w-full max-w-4xl max-h-[92dvh] !rounded-t-3xl sm:!rounded-3xl flex flex-col overflow-hidden text-slate-800">
+        <div className="fixed inset-0 z-50 bg-black/30 flex items-end sm:items-center justify-center sm:p-6 animate-fade-in overflow-y-auto">
+          <div className="sa-3d-card w-full max-w-4xl max-h-[92dvh] !rounded-t-3xl sm:!rounded-xl flex flex-col overflow-hidden text-slate-800">
             {/* Modal Header */}
-            <div className="p-5 sm:p-6 border-b-2 border-[#083D68] flex items-center justify-between bg-[#062c4a] text-white">
+            <div className="px-5 py-4 sm:px-6 border-b border-[#ebebeb] flex items-center justify-between bg-white">
               <div className="min-w-0 pr-3">
-                <span className="text-[10px] font-extrabold text-[#ffd60a] uppercase tracking-wide">
-                  Day-Wise Route Architect
+                <span className="text-xs font-medium text-[#999999]">
+                  Day-wise itinerary
                 </span>
-                <h3 className="text-lg sm:text-xl font-display font-black text-white mt-0.5 truncate">
+                <h3 className="text-[15px] font-semibold text-[#333333] mt-0.5 truncate">
                   {editingTrip.title}
                 </h3>
               </div>
@@ -562,21 +552,21 @@ export default function PackagesClientPage({ initialData }: { initialData: Owner
                 type="button"
                 onClick={() => setEditingTrip(null)}
                 aria-label="Close"
-                className="sa-3d-btn sa-3d-glass !p-2 !rounded-xl min-h-[40px] min-w-[40px] shrink-0"
+                className="sa-3d-btn sa-3d-light !p-2 !rounded-xl min-h-[40px] min-w-[40px] shrink-0"
               >
                 <X className="w-5 h-5" />
               </button>
             </div>
 
             {/* Modal Navigation Tabs */}
-            <div className="flex items-center gap-2 px-4 sm:px-6 pt-3 pb-3.5 border-b-2 border-[#dbe8f4] bg-[#eef5fb] overflow-x-auto">
+            <div className="flex items-center gap-2 px-4 sm:px-6 pt-3 pb-3.5 border-b border-[#ebebeb] bg-[#f1f1f1] overflow-x-auto">
               <button
                 type="button"
                 onClick={() => setEditorTab("itinerary")}
                 className={cn(
-                  "sa-3d-btn !px-4 !py-2 !rounded-xl text-xs font-extrabold whitespace-nowrap min-h-[38px]",
+                  "sa-3d-btn !px-4 !py-2 !rounded-xl text-xs font-semibold whitespace-nowrap min-h-[38px]",
                   editorTab === "itinerary"
-                    ? "sa-3d-navy !text-[#ffd60a]"
+                    ? "sa-3d-navy !text-white"
                     : "sa-3d-light"
                 )}
               >
@@ -587,9 +577,9 @@ export default function PackagesClientPage({ initialData }: { initialData: Owner
                 type="button"
                 onClick={() => setEditorTab("general")}
                 className={cn(
-                  "sa-3d-btn !px-4 !py-2 !rounded-xl text-xs font-extrabold whitespace-nowrap min-h-[38px]",
+                  "sa-3d-btn !px-4 !py-2 !rounded-xl text-xs font-semibold whitespace-nowrap min-h-[38px]",
                   editorTab === "general"
-                    ? "sa-3d-navy !text-[#ffd60a]"
+                    ? "sa-3d-navy !text-white"
                     : "sa-3d-light"
                 )}
               >
@@ -600,9 +590,9 @@ export default function PackagesClientPage({ initialData }: { initialData: Owner
                 type="button"
                 onClick={() => setEditorTab("media")}
                 className={cn(
-                  "sa-3d-btn !px-4 !py-2 !rounded-xl text-xs font-extrabold whitespace-nowrap min-h-[38px]",
+                  "sa-3d-btn !px-4 !py-2 !rounded-xl text-xs font-semibold whitespace-nowrap min-h-[38px]",
                   editorTab === "media"
-                    ? "sa-3d-navy !text-[#ffd60a]"
+                    ? "sa-3d-navy !text-white"
                     : "sa-3d-light"
                 )}
               >
@@ -613,9 +603,9 @@ export default function PackagesClientPage({ initialData }: { initialData: Owner
                 type="button"
                 onClick={() => setEditorTab("inclusions")}
                 className={cn(
-                  "sa-3d-btn !px-4 !py-2 !rounded-xl text-xs font-extrabold whitespace-nowrap min-h-[38px]",
+                  "sa-3d-btn !px-4 !py-2 !rounded-xl text-xs font-semibold whitespace-nowrap min-h-[38px]",
                   editorTab === "inclusions"
-                    ? "sa-3d-navy !text-[#ffd60a]"
+                    ? "sa-3d-navy !text-white"
                     : "sa-3d-light"
                 )}
               >
@@ -630,7 +620,7 @@ export default function PackagesClientPage({ initialData }: { initialData: Owner
                 <div className="space-y-4">
                   <div className="flex flex-wrap items-center justify-between gap-3">
                     <div>
-                      <h4 className="font-display text-base font-extrabold text-[#062c4a]">Daily Trail Milestones & Activities</h4>
+                      <h4 className="font-display text-base font-semibold text-[#333333]">Day-by-day plan</h4>
                       <p className="text-xs text-slate-600 mt-0.5">
                         Configure hiking distance, altitude reached, meals, and overnight accommodation for each day.
                       </p>
@@ -639,7 +629,7 @@ export default function PackagesClientPage({ initialData }: { initialData: Owner
                     <button
                       type="button"
                       onClick={handleAddItineraryDay}
-                      className="sa-3d-btn sa-3d-primary !px-4 !py-2 !rounded-xl text-xs font-extrabold min-h-[40px]"
+                      className="sa-3d-btn sa-3d-primary !px-4 !py-2 !rounded-xl text-xs font-semibold min-h-[40px]"
                     >
                       <Plus className="w-4 h-4" />
                       <span>Add Day {(editingTrip.itinerary_days || []).length + 1}</span>
@@ -651,10 +641,10 @@ export default function PackagesClientPage({ initialData }: { initialData: Owner
                     {(editingTrip.itinerary_days || []).map((day, idx) => (
                       <div
                         key={day.id || idx}
-                        className="p-4 rounded-2xl bg-[#eef5fb]/60 border-2 border-[#dbe8f4] space-y-3"
+                        className="p-4 rounded-lg bg-[#f1f1f1]/60 border border-[#ebebeb] space-y-3"
                       >
                         <div className="flex items-center justify-between">
-                          <span className="sa-3d-badge !text-[#062c4a] font-mono">
+                          <span className="sa-3d-badge !text-[#333333] font-mono">
                             Day {day.day_number} Milestone
                           </span>
 
@@ -670,7 +660,7 @@ export default function PackagesClientPage({ initialData }: { initialData: Owner
                         </div>
 
                         <div>
-                          <label className="block text-[11px] font-bold text-[#062c4a] mb-1">
+                          <label className="block text-[11px] font-bold text-[#333333] mb-1">
                             Trail Activity Goal
                           </label>
                           <input
@@ -682,7 +672,7 @@ export default function PackagesClientPage({ initialData }: { initialData: Owner
                         </div>
 
                         <div>
-                          <label className="block text-[11px] font-bold text-[#062c4a] mb-1">
+                          <label className="block text-[11px] font-bold text-[#333333] mb-1">
                             Trail Description
                           </label>
                           <textarea
@@ -695,7 +685,7 @@ export default function PackagesClientPage({ initialData }: { initialData: Owner
 
                         <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-1 text-xs">
                           <div>
-                            <label className="block text-[10px] font-bold text-[#062c4a] mb-1">Max Altitude</label>
+                            <label className="block text-[10px] font-bold text-[#333333] mb-1">Max Altitude</label>
                             <input
                               type="text"
                               value={day.altitude || ""}
@@ -706,7 +696,7 @@ export default function PackagesClientPage({ initialData }: { initialData: Owner
                           </div>
 
                           <div>
-                            <label className="block text-[10px] font-bold text-[#062c4a] mb-1">Trek Distance</label>
+                            <label className="block text-[10px] font-bold text-[#333333] mb-1">Trek Distance</label>
                             <input
                               type="text"
                               value={day.distance || ""}
@@ -717,7 +707,7 @@ export default function PackagesClientPage({ initialData }: { initialData: Owner
                           </div>
 
                           <div>
-                            <label className="block text-[10px] font-bold text-[#062c4a] mb-1">Meals Provided</label>
+                            <label className="block text-[10px] font-bold text-[#333333] mb-1">Meals Provided</label>
                             <input
                               type="text"
                               value={day.meals || ""}
@@ -728,7 +718,7 @@ export default function PackagesClientPage({ initialData }: { initialData: Owner
                           </div>
 
                           <div>
-                            <label className="block text-[10px] font-bold text-[#062c4a] mb-1">Stay Type</label>
+                            <label className="block text-[10px] font-bold text-[#333333] mb-1">Stay Type</label>
                             <input
                               type="text"
                               value={day.stay_type || ""}
@@ -748,7 +738,7 @@ export default function PackagesClientPage({ initialData }: { initialData: Owner
               {editorTab === "general" && (
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
                   <div className="sm:col-span-2">
-                    <label className="block text-xs font-bold text-[#062c4a] mb-1">
+                    <label className="block text-xs font-bold text-[#333333] mb-1">
                       Package Title
                     </label>
                     <input
@@ -760,7 +750,7 @@ export default function PackagesClientPage({ initialData }: { initialData: Owner
                   </div>
 
                   <div>
-                    <label className="block text-xs font-bold text-[#062c4a] mb-1">
+                    <label className="block text-xs font-bold text-[#333333] mb-1">
                       Destination Region
                     </label>
                     <input
@@ -776,7 +766,7 @@ export default function PackagesClientPage({ initialData }: { initialData: Owner
                     <p className="mt-1 text-[10px] text-slate-500">Pick an existing destination so trips group together. A new name creates a new destination.</p>
                   </div>
                   <div>
-                    <label className="block text-xs font-bold text-[#062c4a] mb-1">
+                    <label className="block text-xs font-bold text-[#333333] mb-1">
                       Category
                     </label>
                     <input
@@ -792,13 +782,13 @@ export default function PackagesClientPage({ initialData }: { initialData: Owner
                   </div>
 
                   <div>
-                    <label className="block text-xs font-bold text-[#062c4a] mb-1">
+                    <label className="block text-xs font-bold text-[#333333] mb-1">
                       Difficulty Level
                     </label>
                     <Select
                       value={editingTrip.difficulty}
                       onChange={(e) => setEditingTrip({ ...editingTrip, difficulty: e.target.value as any })}
-                      className="sa-3d-input w-full px-4 py-2.5 text-base sm:text-sm font-bold text-[#062c4a] min-h-[44px]"
+                      className="sa-3d-input w-full px-4 py-2.5 text-base sm:text-sm font-bold text-[#333333] min-h-[44px]"
                     >
                       <option value="EASY">EASY</option>
                       <option value="MODERATE">MODERATE</option>
@@ -808,19 +798,19 @@ export default function PackagesClientPage({ initialData }: { initialData: Owner
                   </div>
 
                   <div>
-                    <label className="block text-xs font-bold text-[#062c4a] mb-1">
+                    <label className="block text-xs font-bold text-[#333333] mb-1">
                       Price per Person (₹ INR)
                     </label>
                     <input
                       type="number"
                       value={editingTrip.price}
                       onChange={(e) => setEditingTrip({ ...editingTrip, price: Number(e.target.value) })}
-                      className="sa-3d-input w-full px-4 py-2.5 text-base sm:text-sm font-black text-[#0b71b3] min-h-[44px]"
+                      className="sa-3d-input w-full px-4 py-2.5 text-base sm:text-sm font-semibold text-[#0A6FAE] min-h-[44px]"
                     />
                   </div>
 
                   <div>
-                    <label className="block text-xs font-bold text-[#062c4a] mb-1">
+                    <label className="block text-xs font-bold text-[#333333] mb-1">
                       Duration (Days & Nights)
                     </label>
                     <div className="grid grid-cols-2 gap-2">
@@ -846,7 +836,7 @@ export default function PackagesClientPage({ initialData }: { initialData: Owner
                   </div>
 
                   <div className="sm:col-span-2">
-                    <label className="block text-xs font-bold text-[#062c4a] mb-1">
+                    <label className="block text-xs font-bold text-[#333333] mb-1">
                       Short Overview Summary
                     </label>
                     <textarea
@@ -863,7 +853,7 @@ export default function PackagesClientPage({ initialData }: { initialData: Owner
               {editorTab === "media" && (
                 <div className="space-y-6">
                   <div>
-                    <label htmlFor="owner-cover-image" className="block text-xs font-bold text-[#062c4a] mb-1.5">
+                    <label htmlFor="owner-cover-image" className="block text-xs font-bold text-[#333333] mb-1.5">
                       Cover Image URL (card & share image)
                     </label>
                     <input
@@ -883,13 +873,13 @@ export default function PackagesClientPage({ initialData }: { initialData: Owner
                       />
                       {editingTrip.cover_image && (
                         // eslint-disable-next-line @next/next/no-img-element
-                        <img src={editingTrip.cover_image} alt="Cover preview" className="h-12 w-20 rounded-xl object-cover border-2 border-[#dbe8f4]" />
+                        <img src={editingTrip.cover_image} alt="Cover preview" className="h-12 w-20 rounded-xl object-cover border border-[#ebebeb]" />
                       )}
                     </div>
                     <p className="mt-1.5 text-[10px] text-slate-500">Upload goes straight to Cloudinary, or paste any https link. Landscape, at least 1200px wide.</p>
                   </div>
                   <div>
-                    <label className="block text-xs font-bold text-[#0b71b3] mb-1.5">
+                    <label className="block text-xs font-bold text-[#0A6FAE] mb-1.5">
                       Select Local Looping Video (Card & Banner Background)
                     </label>
                     <Select
@@ -902,7 +892,7 @@ export default function PackagesClientPage({ initialData }: { initialData: Owner
                           cover_image: selected ? selected.poster : editingTrip.cover_image
                         });
                       }}
-                      className="sa-3d-input w-full px-4 py-2.5 text-base sm:text-sm font-bold text-[#062c4a] min-h-[44px]"
+                      className="sa-3d-input w-full px-4 py-2.5 text-base sm:text-sm font-bold text-[#333333] min-h-[44px]"
                     >
                       <option value="">No video (photo only)</option>
                       {editingTrip.hero_video_url && !AVAILABLE_LOCAL_VIDEOS.some((v) => v.value === editingTrip.hero_video_url) && (
@@ -932,10 +922,10 @@ export default function PackagesClientPage({ initialData }: { initialData: Owner
                   </div>
 
                   {/* Trip photo gallery */}
-                  <div className="rounded-2xl border-2 border-[#dbe8f4] bg-[#eef5fb]/40 p-4 space-y-3">
+                  <div className="rounded-lg border border-[#ebebeb] bg-[#f1f1f1]/40 p-4 space-y-3">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <div>
-                        <span className="block text-xs font-bold text-[#062c4a]">Trip photos</span>
+                        <span className="block text-xs font-bold text-[#333333]">Trip photos</span>
                         <span className="text-[10px] text-slate-500">Shown in &ldquo;View Photos&rdquo; on the trip page. Save the package after adding.</span>
                       </div>
                       <MediaUploadButton
@@ -961,7 +951,7 @@ export default function PackagesClientPage({ initialData }: { initialData: Owner
                     {(editingTrip.gallery_images || []).length > 0 ? (
                       <div className="grid grid-cols-3 sm:grid-cols-5 gap-2.5">
                         {(editingTrip.gallery_images || []).map((g, i) => (
-                          <div key={`${g.id}-${i}`} className="relative aspect-square overflow-hidden rounded-xl border-2 border-[#dbe8f4] bg-slate-100">
+                          <div key={`${g.id}-${i}`} className="relative aspect-square overflow-hidden rounded-xl border border-[#ebebeb] bg-slate-100">
                             {/* eslint-disable-next-line @next/next/no-img-element */}
                             <img src={g.image_url} alt="" className="h-full w-full object-cover" />
                             <button
@@ -985,9 +975,9 @@ export default function PackagesClientPage({ initialData }: { initialData: Owner
                   </div>
 
                   {editingTrip.hero_video_url && (
-                    <div className="p-4 rounded-2xl bg-[#eef5fb]/60 border-2 border-[#dbe8f4] space-y-2">
-                      <span className="text-xs font-bold text-[#062c4a]">Live Video Preview:</span>
-                      <div className="relative aspect-[16/9] w-full max-w-md rounded-xl overflow-hidden border-2 border-[#083D68] shadow-sm">
+                    <div className="p-4 rounded-lg bg-[#f1f1f1]/60 border border-[#ebebeb] space-y-2">
+                      <span className="text-xs font-bold text-[#333333]">Live Video Preview:</span>
+                      <div className="relative aspect-[16/9] w-full max-w-md rounded-xl overflow-hidden border border-[#d6d6d6] shadow-sm">
                         <video
                           src={editingTrip.hero_video_url}
                           poster={editingTrip.cover_image}
@@ -1031,7 +1021,7 @@ export default function PackagesClientPage({ initialData }: { initialData: Owner
                   </div>
 
                   <div>
-                    <label className="block text-xs font-bold text-[#0b71b3] mb-1.5">
+                    <label className="block text-xs font-bold text-[#0A6FAE] mb-1.5">
                       Things to Carry Checklist
                     </label>
                     <textarea
@@ -1046,7 +1036,7 @@ export default function PackagesClientPage({ initialData }: { initialData: Owner
             </div>
 
             {/* Modal Footer Controls */}
-            <div className="p-4 sm:p-5 border-t-2 border-[#dbe8f4] bg-[#eef5fb] flex items-center justify-between gap-3">
+            <div className="p-4 sm:p-5 border-t border-[#ebebeb] bg-[#f1f1f1] flex items-center justify-between gap-3">
               <button
                 type="button"
                 onClick={() => setEditingTrip(null)}
@@ -1058,10 +1048,10 @@ export default function PackagesClientPage({ initialData }: { initialData: Owner
               <button
                 type="button"
                 onClick={handleSaveTripForm}
-                className="sa-3d-btn sa-3d-primary !px-7 !py-2.5 !rounded-xl text-xs font-extrabold min-h-[44px]"
+                className="sa-3d-btn sa-3d-primary !px-7 !py-2.5 !rounded-xl text-xs font-semibold min-h-[44px]"
               >
                 <Save className="w-4 h-4" />
-                <span>Save Day-wise Itinerary</span>
+                <span>Save itinerary</span>
               </button>
             </div>
           </div>

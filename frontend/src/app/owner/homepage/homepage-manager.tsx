@@ -11,6 +11,7 @@ import { ownerFetch } from "@/lib/owner-fetch";
 import { cn } from "@/lib/utils";
 import MediaUploadButton from "@/components/owner/media-upload-button";
 import { HOME_SECTIONS, type HeroVideo, type HomeSectionKey, type SiteContent } from "@/lib/types";
+import { HeaderActions } from "@/components/owner/header-actions";
 
 interface TripLite {
   id: number;
@@ -34,7 +35,7 @@ const card = "sa-3d-card p-4 sm:p-6";
 function Section({ title, hint, children }: { title: string; hint: string; children: React.ReactNode }) {
   return (
     <section className={card}>
-      <h2 className="font-display text-base font-extrabold text-[#062c4a]">{title}</h2>
+      <h2 className="font-display text-base font-semibold text-[#333333]">{title}</h2>
       <p className="mt-0.5 text-xs text-slate-600">{hint}</p>
       <div className="mt-4">{children}</div>
     </section>
@@ -47,9 +48,9 @@ function PhotoField({ label, value, onChange, onError }: {
 }) {
   return (
     <div>
-      <p className="mb-1.5 text-xs font-bold text-[#062c4a]">{label}</p>
+      <p className="mb-1.5 text-xs font-bold text-[#333333]">{label}</p>
       <div className="flex flex-col sm:flex-row sm:items-start gap-3">
-        <div className="relative grid h-20 w-32 flex-shrink-0 place-items-center overflow-hidden rounded-xl border-2 border-[#dbe8f4] bg-slate-100 text-slate-400">
+        <div className="relative grid h-20 w-32 flex-shrink-0 place-items-center overflow-hidden rounded-xl border border-[#ebebeb] bg-slate-100 text-slate-400">
           {value ? <Image src={value} alt="" fill sizes="128px" className="object-cover" /> : <ImageIcon className="h-5 w-5" aria-hidden="true" />}
         </div>
         <div className="min-w-0 flex-1 space-y-2">
@@ -164,20 +165,12 @@ export default function HomepageManager() {
   }
 
   return (
-    <div className="mx-auto max-w-4xl p-4 sm:p-8 space-y-5 pb-28">
-      <header className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h1 className="font-display text-2xl font-black text-[#062c4a] sm:text-3xl">Landing page</h1>
-          <p className="mt-1 text-sm text-slate-600">
-            Change what visitors see on the home page. Photos for the gallery live in{" "}
-            <Link href="/owner/gallery" className="font-semibold text-[#0b71b3] hover:underline">Gallery</Link>, trips in{" "}
-            <Link href="/owner/packages" className="font-semibold text-[#0b71b3] hover:underline">Trips</Link>.
-          </p>
-        </div>
-        <a href="/" target="_blank" rel="noopener noreferrer" className="sa-3d-btn sa-3d-light min-h-[42px] !rounded-xl !px-3.5 text-sm font-bold">
-          View site <ExternalLink className="h-4 w-4 text-[#0b71b3]" aria-hidden="true" />
+    <div className="mx-auto max-w-4xl p-3 sm:p-6 space-y-5 pb-28">
+      <HeaderActions>
+        <a href="/" target="_blank" rel="noopener noreferrer" className="sa-3d-btn sa-3d-light text-sm font-bold">
+          <span>View site</span> <ExternalLink className="h-4 w-4 text-[#0A6FAE]" aria-hidden="true" />
         </a>
-      </header>
+      </HeaderActions>
 
       <Section title="Social links" hint="Shown in the footer, the Contact page and the Follow the trail section.">
         <div className="grid gap-4 sm:grid-cols-2">
@@ -221,8 +214,8 @@ export default function HomepageManager() {
             ) : (
               <ul className="space-y-2.5">
                 {content.hero_videos.map((v, i) => (
-                  <li key={`${v.video_url}-${i}`} className="flex flex-wrap sm:flex-nowrap items-center gap-3 rounded-xl border-2 border-[#dbe8f4] bg-[#eef5fb]/40 p-2.5">
-                    <div className="relative h-12 w-20 flex-shrink-0 overflow-hidden rounded-lg border border-[#dbe8f4] bg-slate-100">
+                  <li key={`${v.video_url}-${i}`} className="flex flex-wrap sm:flex-nowrap items-center gap-3 rounded-xl border border-[#ebebeb] bg-[#f1f1f1]/40 p-2.5">
+                    <div className="relative h-12 w-20 flex-shrink-0 overflow-hidden rounded-lg border border-[#ebebeb] bg-slate-100">
                       {v.poster_url && <Image src={v.poster_url} alt="" fill sizes="80px" className="object-cover" />}
                     </div>
                     <input className={cn(field, "min-w-0 flex-1")} value={v.video_url} onChange={(e) => setVideo(i, { video_url: e.target.value })} aria-label={`Film ${i + 1} link`} />
@@ -245,9 +238,9 @@ export default function HomepageManager() {
             {picked.map((id, i) => {
               const t = tripById.get(id);
               return (
-                <li key={id} className="flex flex-wrap sm:flex-nowrap items-center gap-3 rounded-xl border-2 border-[#083D68]/25 bg-[#eef5fb] p-2.5">
-                  <span className="grid h-7 w-7 flex-shrink-0 place-items-center rounded-full bg-[#062c4a] text-xs font-extrabold text-[#ffd60a]">{i + 1}</span>
-                  <span className="min-w-0 flex-1 truncate text-sm font-bold text-[#062c4a]">{t?.title ?? `Trip #${id}`}</span>
+                <li key={id} className="flex flex-wrap sm:flex-nowrap items-center gap-3 rounded-xl border border-[#d6d6d6]/25 bg-[#f1f1f1] p-2.5">
+                  <span className="grid h-7 w-7 flex-shrink-0 place-items-center rounded-full bg-[#333333] text-xs font-semibold text-white">{i + 1}</span>
+                  <span className="min-w-0 flex-1 truncate text-sm font-bold text-[#333333]">{t?.title ?? `Trip #${id}`}</span>
                   <div className="flex w-full sm:w-auto justify-end gap-1.5">
                     <button type="button" aria-label="Move up" onClick={() => set("home_trip_ids", moveIn(picked, i, -1))} className="sa-3d-btn sa-3d-light !p-2 !rounded-xl min-h-[40px] min-w-[40px]"><ArrowUp className="h-4 w-4" /></button>
                     <button type="button" aria-label="Move down" onClick={() => set("home_trip_ids", moveIn(picked, i, 1))} className="sa-3d-btn sa-3d-light !p-2 !rounded-xl min-h-[40px] min-w-[40px]"><ArrowDown className="h-4 w-4" /></button>
@@ -267,9 +260,9 @@ export default function HomepageManager() {
                 disabled={picked.length >= MAX_TRIPS}
                 className="sa-3d-btn sa-3d-light !justify-start !w-full !rounded-xl !p-3 text-left disabled:opacity-50"
               >
-                <Plus className="h-4 w-4 flex-shrink-0 text-[#0b71b3]" aria-hidden="true" />
+                <Plus className="h-4 w-4 flex-shrink-0 text-[#0A6FAE]" aria-hidden="true" />
                 <span className="min-w-0 flex-1">
-                  <span className="block truncate text-sm font-bold text-[#062c4a]">{t.title}</span>
+                  <span className="block truncate text-sm font-bold text-[#333333]">{t.title}</span>
                   {t.destination_name && <span className="block text-xs font-medium text-slate-500">{t.destination_name}</span>}
                 </span>
               </button>
@@ -298,7 +291,7 @@ export default function HomepageManager() {
                   onClick={() => toggleSection(s.key)}
                   className={cn(
                     "sa-3d-btn !justify-between !w-full !rounded-xl !p-3.5 text-left text-sm font-bold min-h-[46px]",
-                    hidden ? "sa-3d-light !text-slate-500" : "sa-3d-light !border-emerald-700 !bg-emerald-50 !text-[#062c4a]"
+                    hidden ? "sa-3d-light !text-slate-500" : "sa-3d-light !border-emerald-700 !bg-emerald-50 !text-[#333333]"
                   )}
                 >
                   {s.label}
@@ -311,14 +304,14 @@ export default function HomepageManager() {
       </Section>
 
       {/* Save bar */}
-      <div className="fixed inset-x-0 bottom-0 z-40 border-t-2 border-[#dbe8f4] bg-white/95 backdrop-blur lg:left-64">
+      <div className="fixed inset-x-0 bottom-0 z-40 border-t border-[#ebebeb] bg-white/95 backdrop-blur lg:left-64">
         <div className="mx-auto flex max-w-4xl items-center justify-between gap-3 px-4 py-3">
           <p className="text-xs font-semibold text-slate-600" aria-live="polite">{dirty ? "You have unsaved changes." : "All changes saved."}</p>
           <button
             type="button"
             onClick={save}
             disabled={!dirty || saving}
-            className="sa-3d-btn sa-3d-primary min-h-[44px] !rounded-xl !px-5 text-sm font-extrabold disabled:opacity-50"
+            className="sa-3d-btn sa-3d-primary min-h-[44px] !rounded-xl !px-5 text-sm font-semibold disabled:opacity-50"
           >
             {saving ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : <Check className="h-4 w-4" aria-hidden="true" />}
             Save landing page

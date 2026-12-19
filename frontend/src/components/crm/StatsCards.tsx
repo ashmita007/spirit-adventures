@@ -75,7 +75,7 @@ export const StatsCards: React.FC<StatsCardsProps> = ({ stats }) => {
             Due: <span className="text-rose-600 font-semibold">₹{Number(s.total_balance_pending).toLocaleString('en-IN')}</span>
           </p>
         </div>
-        <div className="w-9 h-9 rounded-lg bg-slate-100 text-[#062B49] flex items-center justify-center shrink-0">
+        <div className="w-9 h-9 rounded-lg bg-slate-100 text-[#333333] flex items-center justify-center shrink-0">
           <Wallet className="h-4 w-4" aria-hidden />
         </div>
       </div>

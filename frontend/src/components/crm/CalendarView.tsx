@@ -18,7 +18,7 @@ export const CalendarView: React.FC<CalendarViewProps> = ({ departures, onSelect
           <Layers className="h-4 w-4" />
         </div>
         <div>
-          <h2 className="text-sm sm:text-base font-bold text-slate-900">Expedition Batches &amp; Departure Calendar</h2>
+          <h2 className="text-sm sm:text-base font-bold text-slate-900">Departures</h2>
           <p className="text-xs text-slate-500">Departures grouped by date with boys, girls &amp; couples headcount</p>
         </div>
       </div>

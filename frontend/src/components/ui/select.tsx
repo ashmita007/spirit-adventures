@@ -92,6 +92,8 @@ export function Select({
   const [active, setActive] = useState(0);
   const [pos, setPos] = useState<{ left: number; width: number; top?: number; bottom?: number; maxHeight: number } | null>(null);
   const [heading, setHeading] = useState("");
+  // Inside the team workspace (/owner, /crm) the picker uses the flat CRM style.
+  const [flat, setFlat] = useState(false);
   const buttonRef = useRef<HTMLButtonElement>(null);
   const listRef = useRef<HTMLUListElement>(null);
   const typed = useRef({ text: "", at: 0 });
@@ -103,6 +105,7 @@ export function Select({
     if (!button) return;
     const isPhone = window.matchMedia(PHONE).matches;
     setPhone(isPhone);
+    setFlat(!!button.closest(".sa-workspace"));
     if (!isPhone) {
       const r = button.getBoundingClientRect();
       const below = window.innerHeight - r.bottom - 12;
@@ -224,10 +227,11 @@ export function Select({
           onClick={() => choose(o)}
           onMouseMove={() => !o.disabled && active !== i && setActive(i)}
           className={cn(
-            "flex cursor-pointer items-center justify-between gap-3 rounded-xl px-3.5 text-left transition-colors text-slate-800",
-            phone ? "min-h-12 py-3 text-base" : "min-h-10 py-2 text-sm",
-            i === active && "bg-[#eef5fb] text-[#062c4a]",
-            isSelected && "bg-[#eef5fb] border border-[#0b71b3]/30 font-bold text-[#0b71b3]",
+            "flex cursor-pointer items-center justify-between gap-3 text-left transition-colors",
+            flat ? "rounded-md px-2.5 text-[#333333]" : "rounded-xl px-3.5 text-slate-800",
+            phone ? "min-h-12 py-3 text-base" : flat ? "min-h-8 py-1.5 text-[13px]" : "min-h-10 py-2 text-sm",
+            i === active && (flat ? "bg-[#f1f1f1]" : "bg-[#eef5fb] text-[#062c4a]"),
+            isSelected && (flat ? "font-medium text-[#0A6FAE]" : "bg-[#eef5fb] border border-[#0b71b3]/30 font-bold text-[#0b71b3]"),
             o.disabled && "cursor-not-allowed opacity-45",
           )}
         >
@@ -248,7 +252,7 @@ export function Select({
       id={listId}
       role="listbox"
       aria-label={heading || undefined}
-      className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-1.5"
+      className={cn("min-h-0 flex-1 overflow-y-auto overscroll-contain", flat ? "p-1" : "p-1.5")}
     >
       {rows}
     </ul>
@@ -287,10 +291,22 @@ export function Select({
           <div className="sa-overlay fixed inset-0 z-[1000]" onClick={(e) => e.stopPropagation()} onMouseDown={(e) => e.stopPropagation()}>
             {phone ? (
               <>
-                <div className="absolute inset-0 bg-[#062c4a]/55 backdrop-blur-[2px] sa-fade" onClick={() => close()} />
-                <div className="sa-sheet absolute inset-x-0 bottom-0 flex max-h-[75dvh] flex-col rounded-t-[24px] border-t-2 border-x-2 border-[#083D68] bg-white pb-[env(safe-area-inset-bottom)] shadow-[0_-10px_32px_rgba(6,44,74,0.28)]">
-                  <div className="flex shrink-0 items-center justify-between gap-3 border-b-2 border-[#dbe8f4] bg-[#eef5fb] rounded-t-[22px] px-4 py-3">
-                    <p className="min-w-0 truncate font-display text-base font-extrabold text-[#062c4a]">{heading || "Choose one"}</p>
+                <div className={cn("absolute inset-0 sa-fade", flat ? "bg-black/30" : "bg-[#062c4a]/55 backdrop-blur-[2px]")} onClick={() => close()} />
+                <div
+                  className={cn(
+                    "sa-sheet absolute inset-x-0 bottom-0 flex max-h-[75dvh] flex-col bg-white pb-[env(safe-area-inset-bottom)]",
+                    flat
+                      ? "sa-workspace rounded-t-xl border-t border-[#ebebeb] shadow-[0_-4px_16px_rgba(0,0,0,0.08)]"
+                      : "rounded-t-[24px] border-t-2 border-x-2 border-[#083D68] shadow-[0_-10px_32px_rgba(6,44,74,0.28)]",
+                  )}
+                >
+                  <div
+                    className={cn(
+                      "flex shrink-0 items-center justify-between gap-3 px-4 py-3",
+                      flat ? "border-b border-[#ebebeb] rounded-t-xl" : "border-b-2 border-[#dbe8f4] bg-[#eef5fb] rounded-t-[22px]",
+                    )}
+                  >
+                    <p className={cn("min-w-0 truncate", flat ? "text-[15px] font-semibold text-[#333333]" : "font-display text-base font-extrabold text-[#062c4a]")}>{heading || "Choose one"}</p>
                     <button type="button" onClick={() => close()} className="sa-3d-btn sa-3d-light !px-3.5 !py-2 !text-xs !rounded-xl min-h-[44px]">
                       Close
                     </button>
@@ -303,7 +319,12 @@ export function Select({
                 <div className="absolute inset-0" onClick={() => close()} />
                 {pos && (
                   <div
-                    className="sa-pop absolute flex flex-col rounded-2xl border-2 border-[#083D68] bg-white shadow-[0_6px_0_#083D68,0_16px_32px_rgba(6,44,74,0.22)]"
+                    className={cn(
+                      "sa-pop absolute flex flex-col bg-white",
+                      flat
+                        ? "rounded-lg border border-[#ebebeb] shadow-[0_2px_4px_rgba(0,0,0,0.04),0_0_4px_rgba(0,0,0,0.08)]"
+                        : "rounded-2xl border-2 border-[#083D68] shadow-[0_6px_0_#083D68,0_16px_32px_rgba(6,44,74,0.22)]",
+                    )}
                     style={{ left: pos.left, top: pos.top, bottom: pos.bottom, minWidth: pos.width, maxWidth: "min(420px, calc(100vw - 16px))", maxHeight: pos.maxHeight }}
                   >
                     {list}

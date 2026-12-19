@@ -1,7 +1,7 @@
 "use client";
 import { ownerFetch } from "@/lib/owner-fetch";
 
-import React, { useState, useMemo, useRef } from "react";
+import React, { useState, useRef } from "react";
 import { 
   Search, 
   ArrowRight,
@@ -13,6 +13,8 @@ import { OwnerOverviewData, OwnerEnquiry, updateEnquiryStatus } from "@/lib/api"
 import { formatCurrency, cn } from "@/lib/utils";
 import { TablePagination } from "@/components/ui/table-pagination";
 import { Select } from "@/components/ui/select";
+import { HeaderActions } from "@/components/owner/header-actions";
+import { downloadOwnerEnquiriesCsv, fetchOwnerMetrics, useOwnerEnquiries } from "@/lib/owner-enquiries";
 
 const PIPELINE_STAGES: Array<{
   key: OwnerEnquiry["status"];
@@ -60,7 +62,9 @@ export default function OwnerOverviewClient({ initialData }: { initialData: Owne
   const [stageFilter, setStageFilter] = useState<string>("ALL");
   const [leadsSearch, setLeadsSearch] = useState("");
   const [leadsPage, setLeadsPage] = useState(1);
-  const [leadsPageSize, setLeadsPageSize] = useState(8);
+  const [leadsPageSize, setLeadsPageSize] = useState(10);
+  const leadFilters = { q: leadsSearch, status: stageFilter };
+  const leads = useOwnerEnquiries(leadFilters, leadsPage, leadsPageSize);
 
   // Modals & Drawers
   const [selectedLead, setSelectedLead] = useState<OwnerEnquiry | null>(null);
@@ -88,11 +92,14 @@ export default function OwnerOverviewClient({ initialData }: { initialData: Owne
   };
 
   const handleStatusChange = async (enquiryId: number, nextStatus: OwnerEnquiry["status"]) => {
-    await updateEnquiryStatus(enquiryId, nextStatus);
-    setData(prev => ({
-      ...prev,
-      enquiries: prev.enquiries.map(enq => enq.id === enquiryId ? { ...enq, status: nextStatus } : enq)
-    }));
+    const current = leads.items.find(enq => enq.id === enquiryId);
+    if (!(await updateEnquiryStatus(enquiryId, nextStatus, current?.admin_notes))) {
+      showToast("Couldn't change the stage. Try again.");
+      return;
+    }
+    leads.patchItem(enquiryId, { status: nextStatus });
+    const metrics = await fetchOwnerMetrics();
+    if (metrics) setData(prev => ({ ...prev, metrics }));
     if (selectedLead && selectedLead.id === enquiryId) {
       setSelectedLead(prev => prev ? { ...prev, status: nextStatus } : null);
     }
@@ -105,7 +112,6 @@ export default function OwnerOverviewClient({ initialData }: { initialData: Owne
       showToast("Please add the customer's name and phone number");
       return;
     }
-    const matchedTrip = data.trips.find(t => t.title === newLeadForm.trip_title);
     const payload = {
       full_name: newLeadForm.full_name.trim(),
       phone: newLeadForm.phone.trim(),
@@ -138,28 +144,8 @@ export default function OwnerOverviewClient({ initialData }: { initialData: Owne
       return;
     }
 
-    const newEntry: OwnerEnquiry = {
-      id: createdId,
-      full_name: payload.full_name,
-      phone: payload.phone,
-      email: payload.email,
-      trip_title: payload.trip_title,
-      trip_slug: matchedTrip?.slug || "",
-      trip_price: matchedTrip?.price || 0,
-      travelers_count: payload.travelers_count,
-      travel_date: payload.travel_date,
-      departure_city: payload.departure_city,
-      status: "NEW",
-      priority: newLeadForm.priority,
-      follow_up_date: newLeadForm.follow_up_date,
-      admin_notes: newLeadForm.admin_notes,
-      message: newLeadForm.admin_notes,
-      created_at: "Just now"
-    };
-
     setData(prev => ({
       ...prev,
-      enquiries: [newEntry, ...prev.enquiries],
       metrics: {
         ...prev.metrics,
         total_leads: prev.metrics.total_leads + 1,
@@ -167,6 +153,8 @@ export default function OwnerOverviewClient({ initialData }: { initialData: Owne
       }
     }));
 
+    setLeadsPage(1);
+    leads.reload();
     setIsAddLeadOpen(false);
     showToast(`Inquiry for ${payload.full_name} saved and sent to the CRM.`);
   };
@@ -179,18 +167,9 @@ export default function OwnerOverviewClient({ initialData }: { initialData: Owne
     window.open(waUrl, "_blank");
   };
 
-  const handleExportCSV = () => {
-    const headers = "ID,Name,Phone,Email,Trip,Travelers,Price,TotalValue,Status,Priority,City,Date\n";
-    const rows = (data?.enquiries || []).map(e => 
-      `${e.id},"${e.full_name}","${e.phone}","${e.email || ""}","${e.trip_title}",${e.travelers_count || 1},${e.trip_price || 0},${(e.trip_price || 0) * (e.travelers_count || 1)},${e.status},${e.priority},"${e.departure_city || ""}","${e.created_iso || ""}"`
-    ).join("\n");
-    const blob = new Blob([headers + rows], { type: "text/csv" });
-    const url = window.URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = `spirit_adventures_crm_leads_${Date.now()}.csv`;
-    a.click();
-    showToast("Leads CSV exported successfully!");
+  // The server builds the file, so every matching lead is in it, not only this page.
+  const handleExportCSV = async () => {
+    if (!(await downloadOwnerEnquiriesCsv(leadFilters))) showToast("Couldn't export leads. Try again.");
   };
 
   const importInputRef = useRef<HTMLInputElement>(null);
@@ -206,7 +185,9 @@ export default function OwnerOverviewClient({ initialData }: { initialData: Owne
       showToast("This file needs Name and Phone columns.");
       return;
     }
-    const cell = (row: string[], name: string) => (col(name) >= 0 ? (row[col(name)] || "").trim() : "");
+    // Export prefixes ' to text that starts like a formula; take it off again.
+    const cell = (row: string[], name: string) =>
+      (col(name) >= 0 ? (row[col(name)] || "").trim() : "").replace(/^'(?=[=+\-@\t\r])/, "");
     const leads = rows
       .filter(row => cell(row, "demo_or_test").toLowerCase() !== "yes")
       .map(row => ({
@@ -247,26 +228,8 @@ export default function OwnerOverviewClient({ initialData }: { initialData: Owne
     }
   };
 
-  // Filtered Leads for Recent Activity
-  const filteredLeads = useMemo(() => {
-    return (data?.enquiries || []).filter((l) => {
-      const matchSearch = !leadsSearch || 
-        l.full_name?.toLowerCase().includes(leadsSearch.toLowerCase()) ||
-        l.phone?.toLowerCase().includes(leadsSearch.toLowerCase()) ||
-        l.trip_title?.toLowerCase().includes(leadsSearch.toLowerCase());
-      
-      const matchStage = stageFilter === "ALL" || l.status === stageFilter;
-      return matchSearch && matchStage;
-    });
-  }, [data?.enquiries, leadsSearch, stageFilter]);
-
-  const paginatedLeads = useMemo(() => {
-    const start = (leadsPage - 1) * leadsPageSize;
-    return filteredLeads.slice(start, start + leadsPageSize);
-  }, [filteredLeads, leadsPage, leadsPageSize]);
-
   return (
-    <div className="p-4 sm:p-6 max-w-7xl mx-auto space-y-4 selection:bg-brand-ocean selection:text-white">
+    <div className="p-3 sm:p-4 space-y-3">
       {/* Toast Notification */}
       {toastMessage && (
         <div className="fixed top-6 right-6 z-50 bg-slate-900 text-white px-5 py-3 rounded-xl shadow-lg flex items-center space-x-2.5 font-semibold text-xs border border-emerald-400/40 animate-fade-in">
@@ -274,27 +237,14 @@ export default function OwnerOverviewClient({ initialData }: { initialData: Owne
           <span>{toastMessage}</span>
         </div>
       )}
-
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div>
-          <h1 className="text-lg sm:text-xl font-display font-bold text-slate-900 tracking-tight">
-            {data.metrics.new_leads > 0
-              ? `${data.metrics.new_leads} new ${data.metrics.new_leads === 1 ? "lead" : "leads"} waiting for a reply`
-              : "Recent Leads"}
-          </h1>
-          <p className="text-xs text-slate-500 mt-0.5">
-            {new Date().toLocaleDateString("en-IN", { weekday: "long", day: "numeric", month: "long" })}
-          </p>
-        </div>
-
+      <HeaderActions>
         <div className="flex items-center gap-2">
           <button
             type="button"
             onClick={handleExportCSV}
             className="sa-3d-btn sa-3d-light"
           >
-            <Download className="w-3.5 h-3.5 text-[#0b71b3]" />
+            <Download className="w-3.5 h-3.5 text-[#0A6FAE]" />
             <span>Export CSV</span>
           </button>
           <button
@@ -303,7 +253,7 @@ export default function OwnerOverviewClient({ initialData }: { initialData: Owne
             disabled={isImporting}
             className="sa-3d-btn sa-3d-light disabled:opacity-60 disabled:cursor-wait"
           >
-            <Upload className="w-3.5 h-3.5 text-[#0b71b3]" />
+            <Upload className="w-3.5 h-3.5 text-[#0A6FAE]" />
             <span>{isImporting ? "Importing…" : "Import CSV"}</span>
           </button>
           <input
@@ -327,28 +277,26 @@ export default function OwnerOverviewClient({ initialData }: { initialData: Owne
             <span>Add lead</span>
           </button>
         </div>
-      </div>
+      
+      </HeaderActions>
 
       {/* 4. RECENT INQUIRIES & LEAD PIPELINE TABLE */}
-      <div className="sa-3d-card !rounded-3xl overflow-hidden">
+      <div className="sa-3d-card !rounded-xl overflow-hidden">
         {/* Table Header & Controls */}
-        <div className="p-5 sm:p-6 border-b-2 border-[#dbe8f4] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 bg-[#eef5fb]/50">
-          <div>
-            <h2 className="font-display text-lg font-extrabold text-[#062c4a] flex items-center space-x-2">
-              <span>Recent leads</span>
-              <span className="sa-3d-badge !text-[#062c4a] !text-[11px]">
-                {filteredLeads.length}
+        <div className="px-4 py-2.5 border-b border-[#ebebeb] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+          <p className="text-[13px] text-[#666666]">
+            <span className="font-medium text-[#333333]">{leads.total}</span> leads
+            {data.metrics.new_leads > 0 && (
+              <span className="ml-2 inline-flex items-center rounded bg-[#e8f1f8] px-1.5 py-0.5 text-[11px] font-medium text-[#0A6FAE]">
+                {data.metrics.new_leads} new
               </span>
-            </h2>
-            <p className="text-xs text-slate-600 mt-0.5">
-              Tap a lead to see details or send a quote on WhatsApp.
-            </p>
-          </div>
+            )}
+          </p>
 
           <div className="flex flex-wrap items-center gap-2.5 w-full sm:w-auto">
             {/* Search */}
             <div className="relative w-full sm:w-64">
-              <Search className="w-4 h-4 text-[#0b71b3] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <Search className="w-4 h-4 text-[#0A6FAE] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
               <input
                 type="text"
                 placeholder="Search name, phone, trip..."
@@ -368,7 +316,7 @@ export default function OwnerOverviewClient({ initialData }: { initialData: Owne
                 setStageFilter(e.target.value);
                 setLeadsPage(1);
               }}
-              aria-label="Filter by stage" className="sa-3d-input w-full sm:w-auto py-2 px-3.5 text-base sm:text-xs font-bold text-[#062c4a] min-h-[42px]"
+              aria-label="Filter by stage" className="sa-3d-input w-full sm:w-auto py-2 px-3.5 text-base sm:text-xs font-bold text-[#333333] min-h-[42px]"
             >
               <option value="ALL">All stages</option>
               <option value="NEW">Fresh leads</option>
@@ -383,7 +331,7 @@ export default function OwnerOverviewClient({ initialData }: { initialData: Owne
 
         {/* Phones: one row per lead */}
         <ul className="md:hidden divide-y divide-slate-100">
-          {paginatedLeads.map((lead) => (
+          {leads.items.map((lead) => (
             <li key={lead.id}>
               <button type="button" onClick={() => setSelectedLead(lead)} className="w-full text-left px-4 py-3.5 flex items-center gap-3 active:bg-slate-50">
                 <div className="min-w-0 flex-1">
@@ -403,12 +351,12 @@ export default function OwnerOverviewClient({ initialData }: { initialData: Owne
               </button>
             </li>
           ))}
-          {paginatedLeads.length === 0 && <li className="py-10 text-center text-sm text-slate-400">No leads match this filter.</li>}
+          {leads.items.length === 0 && <li className="py-10 text-center text-sm text-slate-400">{leads.loading ? "Loading leads…" : leads.error || "No leads match this filter."}</li>}
         </ul>
 
         <div className="hidden md:block overflow-x-auto">
           <table className="w-full text-left text-xs text-slate-700">
-            <thead className="bg-[#eef5fb] border-b-2 border-[#dbe8f4] text-[10px] font-black text-[#062c4a] whitespace-nowrap">
+            <thead className="bg-[#fcfcfc] border-b border-[#ebebeb] text-[10px] font-semibold text-[#333333] whitespace-nowrap">
               <tr>
                 <th className="py-3.5 px-5">Customer</th>
                 <th className="py-3.5 px-4">Received</th>
@@ -421,14 +369,14 @@ export default function OwnerOverviewClient({ initialData }: { initialData: Owne
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
-              {paginatedLeads.length === 0 ? (
+              {leads.items.length === 0 ? (
                 <tr>
                   <td colSpan={8} className="py-12 text-center text-slate-400 text-xs">
-                    No leads match this filter.
+                    {leads.loading ? "Loading leads…" : leads.error || "No leads match this filter."}
                   </td>
                 </tr>
               ) : (
-                paginatedLeads.map((lead) => (
+                leads.items.map((lead) => (
                   <tr
                     key={lead.id}
                     onClick={() => setSelectedLead(lead)}
@@ -459,7 +407,7 @@ export default function OwnerOverviewClient({ initialData }: { initialData: Owne
                       </span>
                     </td>
 
-                    <td className="py-4 px-4 font-display font-black text-brand-ocean text-sm whitespace-nowrap">
+                    <td className="py-4 px-4 font-display font-semibold text-brand-ocean text-sm whitespace-nowrap">
                       {lead.trip_price ? formatCurrency(lead.trip_price * (lead.travelers_count || 1)) : <span className="text-slate-400 font-medium">Not priced</span>}
                     </td>
 
@@ -488,7 +436,7 @@ export default function OwnerOverviewClient({ initialData }: { initialData: Owne
                     <td className="py-4 px-4 whitespace-nowrap">
                       <span className={cn(
                         "px-2.5 py-1 rounded-full text-[10px] font-bold border inline-block",
-                        lead.priority === "HIGH" ? "bg-rose-50 text-rose-700 border-rose-200 font-black" :
+                        lead.priority === "HIGH" ? "bg-rose-50 text-rose-700 border-rose-200 font-semibold" :
                         lead.priority === "MEDIUM" ? "bg-amber-50 text-amber-700 border-amber-200" : "bg-slate-100 text-slate-600 border-slate-200"
                       )}>
                         {lead.priority === "HIGH" ? "VIP" : (lead.priority === "MEDIUM" ? "Medium" : "Low")}
@@ -529,7 +477,7 @@ export default function OwnerOverviewClient({ initialData }: { initialData: Owne
         <TablePagination
           currentPage={leadsPage}
           pageSize={leadsPageSize}
-          totalItems={filteredLeads.length}
+          totalItems={leads.total}
           onPageChange={setLeadsPage}
           onPageSizeChange={setLeadsPageSize}
           pageSizeOptions={[5, 8, 15, 25]}
@@ -539,17 +487,17 @@ export default function OwnerOverviewClient({ initialData }: { initialData: Owne
 
       {/* MODAL 1: LEAD DETAILS & WHATSAPP ACTION DRAWER */}
       {selectedLead && (
-        <div className="fixed inset-0 z-50 bg-[#062c4a]/60 backdrop-blur-xs flex items-end sm:items-center justify-center sm:p-4 animate-fade-in">
-          <div className="sa-3d-card !rounded-t-3xl sm:!rounded-3xl max-w-xl w-full max-h-[90dvh] overflow-y-auto p-6 sm:p-7 space-y-6">
+        <div className="fixed inset-0 z-50 bg-black/30 flex items-end sm:items-center justify-center sm:p-4 animate-fade-in">
+          <div className="sa-3d-card !rounded-t-3xl sm:!rounded-xl max-w-xl w-full max-h-[90dvh] overflow-y-auto p-6 sm:p-7 space-y-6">
             {/* Modal Header */}
-            <div className="flex items-start justify-between border-b-2 border-[#dbe8f4] pb-4">
+            <div className="flex items-start justify-between border-b border-[#ebebeb] pb-4">
               <div>
                 <div className="flex items-center space-x-2">
-                  <h3 className="text-xl font-display font-black text-[#062c4a]">
+                  <h3 className="text-xl font-display font-semibold text-[#333333]">
                     {selectedLead.full_name}
                   </h3>
                   <span className={cn(
-                    "px-2.5 py-0.5 rounded-full text-[10px] font-black border",
+                    "px-2.5 py-0.5 rounded-full text-[10px] font-semibold border",
                     selectedLead.priority === "HIGH" ? "bg-rose-50 text-rose-700 border-rose-200" : "bg-slate-100 text-slate-700 border-slate-200"
                   )}>
                     {selectedLead.priority}
@@ -571,20 +519,20 @@ export default function OwnerOverviewClient({ initialData }: { initialData: Owne
             </div>
 
             {/* Travel Summary Card */}
-            <div className="p-4 rounded-2xl bg-[#eef5fb] border-2 border-[#dbe8f4] space-y-3">
-              <div className="text-xs font-bold text-[#0b71b3]">
+            <div className="p-4 rounded-lg bg-[#f1f1f1] border border-[#ebebeb] space-y-3">
+              <div className="text-xs font-bold text-[#0A6FAE]">
                 Expedition Package Summary
               </div>
               <div className="flex items-center justify-between gap-3">
                 <div>
-                  <div className="font-bold text-[#062c4a] text-sm">{selectedLead.trip_title}</div>
+                  <div className="font-bold text-[#333333] text-sm">{selectedLead.trip_title}</div>
                   <div className="text-xs text-slate-600 mt-0.5">
                     {selectedLead.travel_date || "Upcoming Weekend"}, {selectedLead.departure_city || "Hyderabad"} Departure
                   </div>
                 </div>
                 <div className="text-right shrink-0">
                   <div className="text-xs text-slate-500">Total Quote</div>
-                  <div className="text-base font-display font-black text-[#0b71b3]">
+                  <div className="text-base font-display font-semibold text-[#0A6FAE]">
                     {selectedLead.trip_price ? formatCurrency(selectedLead.trip_price * (selectedLead.travelers_count || 1)) : "Not priced yet"}
                   </div>
                 </div>
@@ -593,17 +541,17 @@ export default function OwnerOverviewClient({ initialData }: { initialData: Owne
 
             {/* Contact Details */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-              <div className="p-3 rounded-xl bg-[#eef5fb]/60 border-2 border-[#dbe8f4]">
+              <div className="p-3 rounded-xl bg-[#f1f1f1]/60 border border-[#ebebeb]">
                 <div className="text-slate-500 font-semibold mb-1">Phone Number</div>
-                <div className="font-bold text-[#062c4a] flex items-center space-x-1.5">
-                  <Phone className="w-3.5 h-3.5 text-[#0b71b3]" />
+                <div className="font-bold text-[#333333] flex items-center space-x-1.5">
+                  <Phone className="w-3.5 h-3.5 text-[#0A6FAE]" />
                   <span>{selectedLead.phone}</span>
                 </div>
               </div>
 
-              <div className="p-3 rounded-xl bg-[#eef5fb]/60 border-2 border-[#dbe8f4]">
+              <div className="p-3 rounded-xl bg-[#f1f1f1]/60 border border-[#ebebeb]">
                 <div className="text-slate-500 font-semibold mb-1">Email Address</div>
-                <div className="font-bold text-[#062c4a] truncate">
+                <div className="font-bold text-[#333333] truncate">
                   {selectedLead.email || "Not Provided"}
                 </div>
               </div>
@@ -611,7 +559,7 @@ export default function OwnerOverviewClient({ initialData }: { initialData: Owne
 
             {/* Pipeline Stage Transition */}
             <div>
-              <label className="block text-xs font-bold text-[#062c4a] mb-2">
+              <label className="block text-xs font-bold text-[#333333] mb-2">
                 Update Pipeline Status
               </label>
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
@@ -621,9 +569,9 @@ export default function OwnerOverviewClient({ initialData }: { initialData: Owne
                     key={st.key}
                     onClick={() => handleStatusChange(selectedLead.id, st.key)}
                     className={cn(
-                      "sa-3d-btn !px-3 !py-2 !rounded-xl text-xs font-extrabold min-h-[42px] text-center",
+                      "sa-3d-btn !px-3 !py-2 !rounded-xl text-xs font-semibold min-h-[42px] text-center",
                       selectedLead.status === st.key
-                        ? "sa-3d-navy !text-[#ffd60a]"
+                        ? "sa-3d-navy !text-white"
                         : "sa-3d-light"
                     )}
                   >
@@ -634,11 +582,11 @@ export default function OwnerOverviewClient({ initialData }: { initialData: Owne
             </div>
 
             {/* WhatsApp Quick Dispatcher */}
-            <div className="space-y-3 pt-2 border-t-2 border-[#dbe8f4]">
+            <div className="space-y-3 pt-2 border-t border-[#ebebeb]">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-bold text-[#062c4a] flex items-center space-x-1.5">
+                <span className="text-xs font-bold text-[#333333] flex items-center space-x-1.5">
                   <MessageCircle className="w-4 h-4 text-emerald-600" />
-                  <span>1-Click WhatsApp Dispatch</span>
+                  <span>Send on WhatsApp</span>
                 </span>
                 <span className="text-[10px] text-slate-500 font-semibold">Ready to Send</span>
               </div>
@@ -662,7 +610,7 @@ export default function OwnerOverviewClient({ initialData }: { initialData: Owne
             </div>
 
             {/* Modal Actions */}
-            <div className="flex items-center justify-end space-x-3 pt-3 border-t-2 border-[#dbe8f4]">
+            <div className="flex items-center justify-end space-x-3 pt-3 border-t border-[#ebebeb]">
               <button
                 type="button"
                 onClick={() => setSelectedLead(null)}
@@ -677,11 +625,11 @@ export default function OwnerOverviewClient({ initialData }: { initialData: Owne
 
       {/* MODAL 2: ADD NEW INQUIRY MODAL */}
       {isAddLeadOpen && (
-        <div className="fixed inset-0 z-50 bg-[#062c4a]/60 backdrop-blur-xs flex items-end sm:items-center justify-center sm:p-4 animate-fade-in">
-          <div className="sa-3d-card !rounded-t-3xl sm:!rounded-3xl max-w-lg w-full max-h-[90dvh] overflow-y-auto p-6 sm:p-7 space-y-5">
-            <div className="flex items-center justify-between border-b-2 border-[#dbe8f4] pb-4">
+        <div className="fixed inset-0 z-50 bg-black/30 flex items-end sm:items-center justify-center sm:p-4 animate-fade-in">
+          <div className="sa-3d-card !rounded-t-3xl sm:!rounded-xl max-w-lg w-full max-h-[90dvh] overflow-y-auto p-6 sm:p-7 space-y-5">
+            <div className="flex items-center justify-between border-b border-[#ebebeb] pb-4">
               <div>
-                <h3 className="text-xl font-display font-black text-[#062c4a]">
+                <h3 className="text-xl font-display font-semibold text-[#333333]">
                   Add Customer Inquiry
                 </h3>
                 <p className="text-xs text-slate-600 mt-0.5">
@@ -701,7 +649,7 @@ export default function OwnerOverviewClient({ initialData }: { initialData: Owne
             <form onSubmit={handleCreateLead} className="space-y-4">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                 <div>
-                  <label className="block text-xs font-bold text-[#062c4a] mb-1">Full Name *</label>
+                  <label className="block text-xs font-bold text-[#333333] mb-1">Full Name *</label>
                   <input
                     type="text"
                     required
@@ -713,7 +661,7 @@ export default function OwnerOverviewClient({ initialData }: { initialData: Owne
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-[#062c4a] mb-1">WhatsApp Phone *</label>
+                  <label className="block text-xs font-bold text-[#333333] mb-1">WhatsApp Phone *</label>
                   <input
                     type="text"
                     required
@@ -726,11 +674,11 @@ export default function OwnerOverviewClient({ initialData }: { initialData: Owne
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-[#062c4a] mb-1">Adventure Package *</label>
+                <label className="block text-xs font-bold text-[#333333] mb-1">Adventure Package *</label>
                 <Select
                   value={newLeadForm.trip_title}
                   onChange={(e) => setNewLeadForm({ ...newLeadForm, trip_title: e.target.value })}
-                  className="sa-3d-input w-full px-3.5 py-2.5 text-base sm:text-xs text-[#062c4a] font-bold min-h-[44px]"
+                  className="sa-3d-input w-full px-3.5 py-2.5 text-base sm:text-xs text-[#333333] font-bold min-h-[44px]"
                 >
                   {data.trips.map((t) => (
                     <option key={t.id} value={t.title}>
@@ -742,7 +690,7 @@ export default function OwnerOverviewClient({ initialData }: { initialData: Owne
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div>
-                  <label className="block text-xs font-bold text-[#062c4a] mb-1">Pax Count</label>
+                  <label className="block text-xs font-bold text-[#333333] mb-1">Pax Count</label>
                   <input
                     type="number"
                     min="1"
@@ -753,7 +701,7 @@ export default function OwnerOverviewClient({ initialData }: { initialData: Owne
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-[#062c4a] mb-1">Travel Date</label>
+                  <label className="block text-xs font-bold text-[#333333] mb-1">Travel Date</label>
                   <input
                     type="text"
                     placeholder="This Weekend"
@@ -764,11 +712,11 @@ export default function OwnerOverviewClient({ initialData }: { initialData: Owne
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-[#062c4a] mb-1">Priority</label>
+                  <label className="block text-xs font-bold text-[#333333] mb-1">Priority</label>
                   <Select
                     value={newLeadForm.priority}
                     onChange={(e) => setNewLeadForm({ ...newLeadForm, priority: e.target.value as any })}
-                    className="sa-3d-input w-full px-3.5 py-2.5 text-base sm:text-xs font-bold text-[#062c4a] min-h-[44px]"
+                    className="sa-3d-input w-full px-3.5 py-2.5 text-base sm:text-xs font-bold text-[#333333] min-h-[44px]"
                   >
                     <option value="HIGH">High (VIP)</option>
                     <option value="MEDIUM">Medium</option>
@@ -778,7 +726,7 @@ export default function OwnerOverviewClient({ initialData }: { initialData: Owne
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-[#062c4a] mb-1">Admin Notes / Requirements</label>
+                <label className="block text-xs font-bold text-[#333333] mb-1">Admin Notes / Requirements</label>
                 <textarea
                   rows={2}
                   placeholder="Special requests, tent requirements, pickup point..."
@@ -788,7 +736,7 @@ export default function OwnerOverviewClient({ initialData }: { initialData: Owne
                 />
               </div>
 
-              <div className="flex items-center justify-end space-x-3 pt-3 border-t-2 border-[#dbe8f4]">
+              <div className="flex items-center justify-end space-x-3 pt-3 border-t border-[#ebebeb]">
                 <button
                   type="button"
                   onClick={() => setIsAddLeadOpen(false)}
@@ -798,7 +746,7 @@ export default function OwnerOverviewClient({ initialData }: { initialData: Owne
                 </button>
                 <button
                   type="submit"
-                  className="sa-3d-btn sa-3d-primary !px-6 !py-2.5 !rounded-xl text-xs font-extrabold uppercase tracking-wide min-h-[44px]"
+                  className="sa-3d-btn sa-3d-primary !px-6 !py-2.5 !rounded-xl text-xs font-semibold uppercase tracking-wide min-h-[44px]"
                 >
                   Save Inquiry
                 </button>

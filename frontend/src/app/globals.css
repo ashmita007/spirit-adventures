@@ -926,66 +926,161 @@ input::-webkit-date-and-time-value {
       0 5px 12px rgba(6, 43, 73, 0.12);
   }
 
-  /* Lightweight SaaS workspace density for /owner so admin tables & panels feel crisp and fast */
-  .sa-workspace .sa-3d-card {
-    border-radius: 12px;
-    background: #ffffff;
-    border: 1px solid #e2e8f0;
-    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+  /* Team workspace (/owner and /crm): flat, dense CRM surface modelled on
+     Twenty CRM's light theme. Neutral grays, 1px borders, no lifted 3D lips;
+     brand Ocean #0A6FAE stays the single accent. */
+  .sa-workspace {
+    --ws-bg: #fcfcfc;
+    --ws-surface: #ffffff;
+    --ws-hover: #f1f1f1;
+    --ws-border: #ebebeb;
+    --ws-border-strong: #d6d6d6;
+    --ws-text: #333333;
+    --ws-text-2: #666666;
+    --ws-text-3: #737373;
+    --ws-accent: #0A6FAE;
+    --ws-accent-hover: #085c91;
+    font-family: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+    font-size: 13px;
+    color: var(--ws-text);
+    -webkit-font-smoothing: antialiased;
+  }
+  .sa-workspace .font-display {
+    font-family: inherit;
+    letter-spacing: -0.01em;
+  }
+  .sa-workspace .sa-3d-card,
+  .sa-workspace .sa-3d-card-dark {
+    border-radius: 8px;
+    background: var(--ws-surface);
+    border: 1px solid var(--ws-border);
+    box-shadow: none;
+    color: var(--ws-text);
+  }
+  .sa-workspace .sa-3d-card-interactive:hover {
+    transform: none;
+    border-color: var(--ws-border-strong);
   }
   .sa-workspace .sa-3d-btn {
-    border-radius: 8px;
-    border-width: 1px;
-    font-weight: 600;
+    min-height: 32px;
+    padding: 0 12px;
+    font-size: 13px;
+    border-radius: 6px;
+    border: 1px solid transparent;
+    font-weight: 500;
+    letter-spacing: 0;
+    text-shadow: none;
+    box-shadow: none;
+    background-image: none;
+    transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease;
+  }
+  .sa-workspace .sa-3d-btn:hover:not(:disabled),
+  .sa-workspace .sa-3d-btn:active:not(:disabled) {
+    transform: none;
+    filter: none;
+  }
+  .sa-workspace .sa-3d-btn:focus-visible {
+    outline: 2px solid var(--ws-accent);
+    outline-offset: 1px;
   }
   .sa-workspace .sa-3d-primary {
-    background: #0A6FAE;
-    border-color: #085c91;
+    background: var(--ws-accent);
+    border-color: var(--ws-accent);
     color: #ffffff;
-    text-shadow: none;
-    box-shadow: 0 1px 2px rgba(6, 43, 73, 0.14);
   }
   .sa-workspace .sa-3d-primary:hover:not(:disabled) {
-    background: #085c91;
+    background: var(--ws-accent-hover);
+    border-color: var(--ws-accent-hover);
     color: #ffffff;
-    box-shadow: 0 2px 4px rgba(6, 43, 73, 0.18);
-    transform: none;
+    box-shadow: none;
   }
-  .sa-workspace .sa-3d-light {
-    background: #ffffff;
-    border-color: #cbd5e1;
-    color: #334155;
-    text-shadow: none;
-    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+  .sa-workspace .sa-3d-light,
+  .sa-workspace .sa-3d-glass,
+  .sa-workspace .sa-3d-sky {
+    background: var(--ws-surface);
+    border-color: var(--ws-border-strong);
+    color: var(--ws-text);
   }
-  .sa-workspace .sa-3d-light:hover:not(:disabled) {
-    background: #f8fafc;
-    border-color: #94a3b8;
-    color: #0f172a;
-    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06);
-    transform: none;
+  .sa-workspace .sa-3d-light:hover:not(:disabled),
+  .sa-workspace .sa-3d-glass:hover:not(:disabled),
+  .sa-workspace .sa-3d-sky:hover:not(:disabled) {
+    background: var(--ws-hover);
+    border-color: var(--ws-border-strong);
+    color: var(--ws-text);
+    box-shadow: none;
   }
-  .sa-workspace .sa-3d-navy {
-    background: #062B49;
-    border-color: #062B49;
+  .sa-workspace .sa-3d-navy,
+  .sa-workspace .sa-3d-gold {
+    background: var(--ws-text);
+    border-color: var(--ws-text);
     color: #ffffff;
-    text-shadow: none;
-    box-shadow: 0 1px 2px rgba(6, 43, 73, 0.16);
   }
-  .sa-workspace .sa-3d-navy:hover:not(:disabled) {
-    transform: none;
+  .sa-workspace .sa-3d-navy:hover:not(:disabled),
+  .sa-workspace .sa-3d-gold:hover:not(:disabled) {
+    background: #1f1f1f;
+    color: #ffffff;
+  }
+  .sa-workspace .sa-3d-wa {
+    background: #16a34a;
+    border-color: #16a34a;
+    color: #ffffff;
+  }
+  .sa-workspace .sa-3d-wa:hover:not(:disabled) {
+    background: #15803d;
+    border-color: #15803d;
   }
   .sa-workspace .sa-3d-input {
-    border: 1px solid #cbd5e1;
-    border-radius: 8px;
-    background: #ffffff;
+    border: 1px solid var(--ws-border-strong);
+    border-radius: 6px;
+    background: var(--ws-surface);
+    box-shadow: none;
+    color: var(--ws-text);
+  }
+  .sa-workspace .sa-3d-input::placeholder {
+    color: var(--ws-text-3);
+  }
+  .sa-workspace .sa-3d-input:focus,
+  .sa-workspace .sa-3d-input:focus-visible {
+    border-color: var(--ws-accent);
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(10, 111, 174, 0.12);
+  }
+  .sa-workspace .sa-3d-badge {
+    border-radius: 4px;
+    border-width: 0;
     box-shadow: none;
   }
-  .sa-workspace .sa-3d-icon {
-    border-radius: 10px;
-    border: 1px solid #e2e8f0;
-    background: #f1f5f9;
+  .sa-workspace .sa-3d-icon,
+  .sa-workspace .sa-3d-icon-dark {
+    border-radius: 6px;
+    border: 1px solid var(--ws-border);
+    background: var(--ws-hover);
+    color: var(--ws-text-2);
     box-shadow: none;
+  }
+  /* Phones: top-bar actions shrink to icons; labels stay readable by screen readers. */
+  @media (max-width: 639px) {
+    #owner-header-actions .sa-3d-btn {
+      padding: 0 10px;
+    }
+    #owner-header-actions .sa-3d-btn > span {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0 0 0 0);
+      white-space: nowrap;
+    }
+  }
+  .sa-workspace table thead th {
+    font-weight: 500;
+    color: var(--ws-text-3);
+  }
+  .sa-workspace table tbody tr {
+    transition: background-color 100ms ease;
+  }
+  .sa-workspace table tbody tr:hover {
+    background: var(--ws-bg);
   }
 }
 

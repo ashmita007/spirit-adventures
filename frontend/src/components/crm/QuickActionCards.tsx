@@ -25,11 +25,11 @@ export const QuickActionCards: React.FC<QuickActionCardsProps> = ({
         onClick={onOpenNewModal}
         className="sa-3d-card sa-3d-card-interactive p-4 text-left flex items-center gap-3.5 cursor-pointer"
       >
-        <div className="sa-3d-icon w-11 h-11 rounded-2xl text-[#0A6FAE] flex items-center justify-center shrink-0">
+        <div className="sa-3d-icon w-11 h-11 rounded-lg text-[#0A6FAE] flex items-center justify-center shrink-0">
           <PlusCircle className="h-5 w-5" />
         </div>
         <div className="min-w-0 flex-1">
-          <h4 className="font-display font-extrabold text-[#062c4a] text-xs sm:text-sm truncate">
+          <h4 className="font-display font-semibold text-[#333333] text-xs sm:text-sm truncate">
             Add New Lead
           </h4>
           <p className="text-[11px] text-slate-500 truncate">Log &amp; auto-route</p>
@@ -42,14 +42,14 @@ export const QuickActionCards: React.FC<QuickActionCardsProps> = ({
         onClick={() => onNavigateTab('followups')}
         className="sa-3d-card sa-3d-card-interactive p-4 text-left flex items-center gap-3.5 cursor-pointer"
       >
-        <div className="sa-3d-icon w-11 h-11 rounded-2xl text-amber-600 flex items-center justify-center shrink-0 relative">
+        <div className="sa-3d-icon w-11 h-11 rounded-lg text-amber-600 flex items-center justify-center shrink-0 relative">
           <PhoneCall className="h-5 w-5" />
-          <span className="absolute -top-1.5 -right-1.5 bg-amber-500 text-white text-[10px] font-extrabold px-1.5 py-px rounded-full shadow">
+          <span className="absolute -top-1.5 -right-1.5 bg-amber-500 text-white text-[10px] font-semibold px-1.5 py-px rounded-full shadow">
             {followupsCount}
           </span>
         </div>
         <div className="min-w-0 flex-1">
-          <h4 className="font-display font-extrabold text-[#062c4a] text-xs sm:text-sm truncate">
+          <h4 className="font-display font-semibold text-[#333333] text-xs sm:text-sm truncate">
             Today&apos;s Follow-ups
           </h4>
           <p className="text-[11px] text-slate-500 truncate">Callback queue</p>
@@ -62,14 +62,14 @@ export const QuickActionCards: React.FC<QuickActionCardsProps> = ({
         onClick={() => onNavigateTab('dues')}
         className="sa-3d-card sa-3d-card-interactive p-4 text-left flex items-center gap-3.5 cursor-pointer"
       >
-        <div className="sa-3d-icon w-11 h-11 rounded-2xl text-rose-600 flex items-center justify-center shrink-0 relative">
+        <div className="sa-3d-icon w-11 h-11 rounded-lg text-rose-600 flex items-center justify-center shrink-0 relative">
           <Wallet className="h-5 w-5" />
-          <span className="absolute -top-1.5 -right-1.5 bg-rose-500 text-white text-[10px] font-extrabold px-1.5 py-px rounded-full shadow">
+          <span className="absolute -top-1.5 -right-1.5 bg-rose-500 text-white text-[10px] font-semibold px-1.5 py-px rounded-full shadow">
             {paymentDuesCount}
           </span>
         </div>
         <div className="min-w-0 flex-1">
-          <h4 className="font-display font-extrabold text-[#062c4a] text-xs sm:text-sm truncate">
+          <h4 className="font-display font-semibold text-[#333333] text-xs sm:text-sm truncate">
             Payment Dues
           </h4>
           <p className="text-[11px] text-slate-500 truncate">Collect balances</p>
@@ -82,14 +82,14 @@ export const QuickActionCards: React.FC<QuickActionCardsProps> = ({
         onClick={() => onNavigateTab('calendar')}
         className="sa-3d-card sa-3d-card-interactive p-4 text-left flex items-center gap-3.5 cursor-pointer"
       >
-        <div className="sa-3d-icon w-11 h-11 rounded-2xl text-[#0b71b3] flex items-center justify-center shrink-0 relative">
+        <div className="sa-3d-icon w-11 h-11 rounded-lg text-[#0A6FAE] flex items-center justify-center shrink-0 relative">
           <CalendarDays className="h-5 w-5" />
-          <span className="absolute -top-1.5 -right-1.5 bg-[#0A6FAE] text-white text-[10px] font-extrabold px-1.5 py-px rounded-full shadow">
+          <span className="absolute -top-1.5 -right-1.5 bg-[#0A6FAE] text-white text-[10px] font-semibold px-1.5 py-px rounded-full shadow">
             {departuresCount}
           </span>
         </div>
         <div className="min-w-0 flex-1">
-          <h4 className="font-display font-extrabold text-[#062c4a] text-xs sm:text-sm truncate">
+          <h4 className="font-display font-semibold text-[#333333] text-xs sm:text-sm truncate">
             Departures
           </h4>
           <p className="text-[11px] text-slate-500 truncate">Batch calendar</p>

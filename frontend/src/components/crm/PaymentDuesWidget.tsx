@@ -55,7 +55,7 @@ export const PaymentDuesWidget: React.FC<PaymentDuesWidgetProps> = ({
             <Wallet className="h-4 w-4" />
           </div>
           <div>
-            <h2 className="text-sm sm:text-base font-bold text-slate-900">Payment Dues &amp; Balances</h2>
+            <h2 className="text-sm sm:text-base font-bold text-slate-900">Payments due</h2>
             <p className="text-xs text-slate-500">Outstanding balances for active bookings</p>
           </div>
         </div>

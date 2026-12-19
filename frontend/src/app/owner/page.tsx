@@ -25,7 +25,6 @@ export default async function OwnerPage() {
       active_trips_count: 0,
       approved_reviews_count: 0,
     },
-    enquiries: [],
     trips: [],
     config: {
       whatsapp_number: "+91 98765 43210",

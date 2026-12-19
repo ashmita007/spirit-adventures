@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 export default function CrmLayout({ children }: { children: React.ReactNode }) {
   return (
     <AuthProvider>
-      <div className="min-h-dvh bg-[#f8fafc] text-slate-900 antialiased -mb-16 md:mb-0">
+      <div className="sa-workspace min-h-dvh bg-[#fcfcfc] text-[#333333] antialiased -mb-16 md:mb-0">
         {children}
       </div>
     </AuthProvider>

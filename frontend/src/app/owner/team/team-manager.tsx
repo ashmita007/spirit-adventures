@@ -11,6 +11,7 @@ import { cn } from "@/lib/utils";
 import MediaUploadButton from "@/components/owner/media-upload-button";
 import { CounsellorManagerPanel } from "@/components/crm/CounsellorManagerPanel";
 import { api as crmApi } from "@/lib/crm/api";
+import { HeaderActions } from "@/components/owner/header-actions";
 
 interface Member {
   id: number;
@@ -117,38 +118,31 @@ export default function TeamManager() {
   const live = items.filter((m) => m.is_published).length;
 
   return (
-    <div className="mx-auto max-w-5xl p-4 sm:p-8 space-y-6">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <h1 className="font-display text-2xl sm:text-3xl font-black text-[#062c4a]">Team &amp; Counsellors</h1>
-          <p className="mt-1 text-sm text-slate-600">
-            Create Sales CRM counsellor logins with auto-allocation, or manage the public About Us team cards.
-          </p>
-        </div>
-
+    <div className="mx-auto max-w-5xl p-3 sm:p-6 space-y-6">
+      <HeaderActions>
         <div className="flex items-center gap-2 shrink-0">
           <button
             type="button"
             onClick={() => setSection("crm")}
             className={cn(
-              "sa-3d-btn whitespace-nowrap !px-4 !py-2 !text-xs !rounded-xl min-h-[40px]",
+              "sa-3d-btn whitespace-nowrap",
               section === "crm" ? "sa-3d-primary" : "sa-3d-light"
             )}
           >
-            CRM Counsellors
+            Counsellors
           </button>
           <button
             type="button"
             onClick={() => setSection("public")}
             className={cn(
-              "sa-3d-btn whitespace-nowrap !px-4 !py-2 !text-xs !rounded-xl min-h-[40px]",
+              "sa-3d-btn whitespace-nowrap",
               section === "public" ? "sa-3d-primary" : "sa-3d-light"
             )}
           >
-            Public Website Team ({items.length})
+            About page ({items.length})
           </button>
         </div>
-      </div>
+      </HeaderActions>
 
       {section === "crm" ? (
         <CounsellorManagerPanel
@@ -162,7 +156,7 @@ export default function TeamManager() {
           <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
             <p className="text-sm text-slate-600">
               {items.length} people · {live} shown on{" "}
-              <Link href="/about" target="_blank" className="font-semibold text-[#0b71b3] hover:underline">
+              <Link href="/about" target="_blank" className="font-semibold text-[#0A6FAE] hover:underline">
                 About us <ExternalLink className="inline h-3 w-3" />
               </Link>
               . Changes show on the site within a minute.
@@ -178,7 +172,7 @@ export default function TeamManager() {
 
       {loading ? (
         <div className="flex justify-center py-16">
-          <Loader2 className="h-6 w-6 animate-spin text-[#0b71b3]" />
+          <Loader2 className="h-6 w-6 animate-spin text-[#0A6FAE]" />
         </div>
       ) : items.length === 0 ? (
         <div className="sa-3d-card border-dashed py-16 text-center text-sm text-slate-500">
@@ -195,7 +189,7 @@ export default function TeamManager() {
                 !m.is_published && "opacity-75"
               )}
             >
-              <div className="relative h-16 w-14 shrink-0 overflow-hidden rounded-xl border-2 border-[#dbe8f4] bg-slate-100">
+              <div className="relative h-16 w-14 shrink-0 overflow-hidden rounded-xl border border-[#ebebeb] bg-slate-100">
                 {m.photo_url ? (
                   <Image src={m.photo_url} alt="" fill sizes="56px" className="object-cover" />
                 ) : (
@@ -203,7 +197,7 @@ export default function TeamManager() {
                 )}
               </div>
               <div className="min-w-0 flex-1">
-                <p className="flex items-center gap-1.5 truncate font-display font-extrabold text-[#062c4a]">
+                <p className="flex items-center gap-1.5 truncate font-display font-semibold text-[#333333]">
                   {m.name}
                   {m.is_lead && <Crown className="h-3.5 w-3.5 shrink-0 text-amber-500" aria-label="Leadership card" />}
                 </p>
@@ -212,7 +206,7 @@ export default function TeamManager() {
                   {m.city ? ` · ${m.city}` : ""}
                 </p>
               </div>
-              <div className="flex w-full sm:w-auto shrink-0 items-center justify-end gap-1.5 pt-2 sm:pt-0 border-t sm:border-t-0 border-[#dbe8f4]">
+              <div className="flex w-full sm:w-auto shrink-0 items-center justify-end gap-1.5 pt-2 sm:pt-0 border-t sm:border-t-0 border-[#ebebeb]">
                 <button type="button" onClick={() => move(i, -1)} disabled={i === 0} aria-label="Move up" className="sa-3d-btn sa-3d-light !p-2 !rounded-xl min-h-[40px] min-w-[40px] disabled:opacity-35">
                   <ArrowUp className="h-4 w-4" />
                 </button>
@@ -226,7 +220,7 @@ export default function TeamManager() {
                   title={m.is_published ? "Hide from site" : "Show on site"}
                   className="sa-3d-btn sa-3d-light !p-2 !rounded-xl min-h-[40px] min-w-[40px]"
                 >
-                  {m.is_published ? <Eye className="h-4 w-4 text-[#0b71b3]" /> : <EyeOff className="h-4 w-4 text-slate-400" />}
+                  {m.is_published ? <Eye className="h-4 w-4 text-[#0A6FAE]" /> : <EyeOff className="h-4 w-4 text-slate-400" />}
                 </button>
                 <button type="button" onClick={() => setEditing({ ...m })} aria-label="Edit" className="sa-3d-btn sa-3d-light !p-2 !rounded-xl min-h-[40px] min-w-[40px]">
                   <Pencil className="h-4 w-4" />
@@ -243,10 +237,10 @@ export default function TeamManager() {
       )}
 
       {editing && (
-        <div className="fixed inset-0 z-50 flex items-end justify-center bg-[#062c4a]/55 backdrop-blur-[2px] sm:items-center sm:p-4" role="dialog" aria-modal="true" aria-label={editing.id ? "Edit team member" : "Add team member"}>
-          <form onSubmit={submit} className="sa-3d-card max-h-[92dvh] w-full max-w-lg overflow-y-auto !rounded-t-3xl p-5 sm:!rounded-3xl">
-            <div className="mb-4 flex items-center justify-between pb-3 border-b-2 border-[#dbe8f4]">
-              <h3 className="font-display text-lg font-extrabold text-[#062c4a]">{editing.id ? "Edit team member" : "Add team member"}</h3>
+        <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/30 sm:items-center sm:p-4" role="dialog" aria-modal="true" aria-label={editing.id ? "Edit team member" : "Add team member"}>
+          <form onSubmit={submit} className="sa-3d-card max-h-[92dvh] w-full max-w-lg overflow-y-auto !rounded-t-3xl p-5 sm:!rounded-xl">
+            <div className="mb-4 flex items-center justify-between pb-3 border-b border-[#ebebeb]">
+              <h3 className="font-display text-lg font-semibold text-[#333333]">{editing.id ? "Edit team member" : "Add team member"}</h3>
               <button type="button" onClick={() => setEditing(null)} aria-label="Close" className="sa-3d-btn sa-3d-light !p-2 !rounded-xl min-h-[44px] min-w-[44px]">
                 <X className="h-5 w-5" />
               </button>
@@ -317,7 +311,7 @@ export default function TeamManager() {
             <button
               type="submit"
               disabled={saving}
-              className="sa-3d-btn sa-3d-primary mt-5 flex w-full !py-3 text-sm font-extrabold min-h-[46px] disabled:opacity-70"
+              className="sa-3d-btn sa-3d-primary mt-5 flex w-full !py-3 text-sm font-semibold min-h-[46px] disabled:opacity-70"
             >
               {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Check className="h-4 w-4" />}
               {editing.id ? "Save changes" : "Add to team"}

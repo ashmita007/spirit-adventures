@@ -50,7 +50,7 @@ export const TodayFollowupsWidget: React.FC<TodayFollowupsWidgetProps> = ({
             <Phone className="h-4 w-4" />
           </div>
           <div>
-            <h2 className="text-sm sm:text-base font-bold text-slate-900">Today&apos;s Follow-Up Queue</h2>
+            <h2 className="text-sm sm:text-base font-bold text-slate-900">Follow-ups today</h2>
             <p className="text-xs text-slate-500">Scheduled callbacks &amp; overdue follow-ups</p>
           </div>
         </div>

@@ -12,6 +12,7 @@ import { cn } from "@/lib/utils";
 import MediaUploadButton from "@/components/owner/media-upload-button";
 import { Select } from "@/components/ui/select";
 import { FESTIVALS, FESTIVAL_KEYS, festivalLook, type FestiveTheme } from "@/lib/festivals";
+import { HeaderActions } from "@/components/owner/header-actions";
 
 type Festival = FestiveTheme;
 
@@ -196,46 +197,32 @@ export default function OffersManager() {
   const set = <K extends keyof Draft>(k: K, v: Draft[K]) => setEditing((d) => (d ? { ...d, [k]: v } : d));
 
   return (
-    <div className="mx-auto max-w-5xl p-4 sm:p-8 space-y-8">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <h1 className="font-display text-2xl sm:text-3xl font-black text-[#062c4a]">Events & Offers</h1>
-          <p className="mt-1 text-sm text-slate-600">
-            {items.length} created · {live} live on the{" "}
-            <Link href="/" target="_blank" className="font-semibold text-[#0b71b3] hover:underline">
-              home page <ExternalLink className="inline h-3 w-3" />
-            </Link>{" "}
-            and{" "}
-            <Link href="/offers" target="_blank" className="font-semibold text-[#0b71b3] hover:underline">
-              /offers <ExternalLink className="inline h-3 w-3" />
-            </Link>
-            .
-          </p>
-        </div>
+    <div className="mx-auto max-w-5xl p-3 sm:p-6 space-y-8">
+      <HeaderActions>
         <div className="flex flex-wrap gap-2.5">
           <button
             type="button"
             onClick={() => setEditing({ ...EMPTY, kind: "EVENT", cta_label: "Reserve my spot" })}
-            className="sa-3d-btn sa-3d-light !px-4 !py-2.5 !text-sm !rounded-xl min-h-[44px]"
+            className="sa-3d-btn sa-3d-light"
           >
-            <CalendarDays className="h-4 w-4 text-[#0b71b3]" /> New event
+            <CalendarDays className="h-4 w-4 text-[#0A6FAE]" /> <span>New event</span>
           </button>
           <button
             type="button"
             onClick={() => setEditing({ ...EMPTY })}
-            className="sa-3d-btn sa-3d-primary !px-4 !py-2.5 !text-sm !rounded-xl min-h-[44px]"
+            className="sa-3d-btn sa-3d-primary"
           >
-            <Plus className="h-4 w-4" /> New offer
+            <Plus className="h-4 w-4" /> <span>New offer</span>
           </button>
         </div>
-      </div>
+      </HeaderActions>
 
       {/* Festive theme */}
       {theme && (
         <section className="sa-3d-card p-5">
           <div className="mb-4 flex items-center justify-between gap-3">
             <div>
-              <h2 className="flex items-center gap-2 font-display font-extrabold text-[#062c4a]">
+              <h2 className="flex items-center gap-2 font-display font-semibold text-[#333333]">
                 <span className="sa-3d-icon flex h-7 w-7 items-center justify-center rounded-lg text-amber-500">
                   <Sparkles className="h-4 w-4" />
                 </span>
@@ -243,12 +230,12 @@ export default function OffersManager() {
               </h2>
               <p className="mt-0.5 text-xs text-slate-600">
                 Showing now:{" "}
-                <span className="font-bold text-[#062c4a]">
+                <span className="font-bold text-[#333333]">
                   {festivalLook(theme.active)?.name ?? "Normal look"}
                 </span>
               </p>
             </div>
-            {themeSaving && <Loader2 className="h-4 w-4 animate-spin text-[#0b71b3]" />}
+            {themeSaving && <Loader2 className="h-4 w-4 animate-spin text-[#0A6FAE]" />}
           </div>
           <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4 lg:grid-cols-7" role="radiogroup" aria-label="Website theme">
             {THEMES.map((t) => (
@@ -261,11 +248,11 @@ export default function OffersManager() {
                 className={cn(
                   "sa-3d-btn !flex-col !items-start !rounded-xl !p-3 text-left min-h-[68px]",
                   theme.theme === t.value
-                    ? "sa-3d-navy !text-[#ffd60a]"
+                    ? "sa-3d-navy !text-white"
                     : "sa-3d-light"
                 )}
               >
-                <span className={cn("block text-sm font-extrabold", theme.theme === t.value ? "text-[#ffd60a]" : "text-[#062c4a]")}>{t.label}</span>
+                <span className={cn("block text-sm font-semibold", theme.theme === t.value ? "text-white" : "text-[#333333]")}>{t.label}</span>
                 <span className={cn("mt-0.5 block text-[11px] leading-snug font-normal", theme.theme === t.value ? "text-sky-100" : "text-slate-500")}>{t.hint}</span>
               </button>
             ))}
@@ -279,11 +266,11 @@ export default function OffersManager() {
             }}
           >
             <label className="block">
-              <span className="mb-1 block text-[11px] font-bold text-[#062c4a]">Top banner text (empty = festive greeting)</span>
+              <span className="mb-1 block text-[11px] font-bold text-[#333333]">Top banner text (empty = festive greeting)</span>
               <input name="banner_text" maxLength={160} defaultValue={theme.custom_banner_text} placeholder="New Year sale: up to 20% off on Gokarna & Dandeli" className={field} />
             </label>
             <label className="block">
-              <span className="mb-1 block text-[11px] font-bold text-[#062c4a]">Banner opens</span>
+              <span className="mb-1 block text-[11px] font-bold text-[#333333]">Banner opens</span>
               <input name="banner_link" maxLength={300} defaultValue={theme.banner_link} placeholder="/offers" className={field} />
             </label>
             <div className="flex items-end gap-3">
@@ -291,7 +278,7 @@ export default function OffersManager() {
                 <input type="checkbox" checked={theme.snow} onChange={(e) => saveTheme({ snow: e.target.checked })} />
                 <Snowflake className="h-4 w-4 text-sky-500" /> Effects
               </label>
-              <button type="submit" className="sa-3d-btn sa-3d-navy min-h-[44px] !rounded-xl !px-5 text-sm font-extrabold !text-[#ffd60a]">Save</button>
+              <button type="submit" className="sa-3d-btn sa-3d-navy min-h-[44px] !rounded-xl !px-5 text-sm font-semibold !text-white">Save</button>
             </div>
           </form>
         </section>
@@ -299,7 +286,7 @@ export default function OffersManager() {
 
       {loading ? (
         <div className="flex justify-center py-16">
-          <Loader2 className="h-6 w-6 animate-spin text-[#0b71b3]" />
+          <Loader2 className="h-6 w-6 animate-spin text-[#0A6FAE]" />
         </div>
       ) : items.length === 0 ? (
         <div className="sa-3d-card border-dashed py-16 text-center text-sm text-slate-500">
@@ -318,7 +305,7 @@ export default function OffersManager() {
                   !p.is_published && "opacity-75"
                 )}
               >
-                <div className="relative h-16 w-24 shrink-0 overflow-hidden rounded-xl border-2 border-[#dbe8f4] bg-slate-100">
+                <div className="relative h-16 w-24 shrink-0 overflow-hidden rounded-xl border border-[#ebebeb] bg-slate-100">
                   {p.image_url ? (
                     <Image src={p.image_url} alt="" fill sizes="96px" className="object-cover" />
                   ) : (
@@ -338,14 +325,14 @@ export default function OffersManager() {
                     )}
                     {p.badge && <span className="text-[11px] font-bold text-amber-600">{p.badge}</span>}
                   </div>
-                  <p className="mt-1 truncate font-display font-extrabold text-[#062c4a]">{p.title}</p>
+                  <p className="mt-1 truncate font-display font-semibold text-[#333333]">{p.title}</p>
                   <p className="truncate text-xs text-slate-500">
                     {p.trip_title || "No trip linked (enquiry button)"}
                     {p.event_date ? ` · ${p.event_date}` : ""}
                     {p.ends_on ? ` · until ${p.ends_on}` : ""}
                   </p>
                 </div>
-                <div className="flex w-full sm:w-auto shrink-0 items-center justify-end gap-1.5 pt-2 sm:pt-0 border-t sm:border-t-0 border-[#dbe8f4]">
+                <div className="flex w-full sm:w-auto shrink-0 items-center justify-end gap-1.5 pt-2 sm:pt-0 border-t sm:border-t-0 border-[#ebebeb]">
                   <button type="button" onClick={() => move(i, -1)} disabled={i === 0} aria-label="Move up" className="sa-3d-btn sa-3d-light !p-2 !rounded-xl min-h-[40px] min-w-[40px] disabled:opacity-35">
                     <ArrowUp className="h-4 w-4" />
                   </button>
@@ -359,7 +346,7 @@ export default function OffersManager() {
                     title={p.is_published ? "Hide from site" : "Show on site"}
                     className="sa-3d-btn sa-3d-light !p-2 !rounded-xl min-h-[40px] min-w-[40px]"
                   >
-                    {p.is_published ? <Eye className="h-4 w-4 text-[#0b71b3]" /> : <EyeOff className="h-4 w-4 text-slate-400" />}
+                    {p.is_published ? <Eye className="h-4 w-4 text-[#0A6FAE]" /> : <EyeOff className="h-4 w-4 text-slate-400" />}
                   </button>
                   <button type="button" onClick={() => setEditing(toDraft(p))} aria-label="Edit" className="sa-3d-btn sa-3d-light !p-2 !rounded-xl min-h-[40px] min-w-[40px]">
                     <Pencil className="h-4 w-4" />
@@ -375,10 +362,10 @@ export default function OffersManager() {
       )}
 
       {editing && (
-        <div className="fixed inset-0 z-50 flex items-end justify-center bg-[#062c4a]/55 backdrop-blur-[2px] sm:items-center sm:p-4" role="dialog" aria-modal="true" aria-label={editing.id ? "Edit" : "Create"}>
-          <form onSubmit={submit} className="sa-3d-card max-h-[92dvh] w-full max-w-xl overflow-y-auto !rounded-t-3xl p-5 sm:!rounded-3xl">
-            <div className="mb-4 flex items-center justify-between pb-3 border-b-2 border-[#dbe8f4]">
-              <h3 className="font-display text-lg font-extrabold text-[#062c4a]">
+        <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/30 sm:items-center sm:p-4" role="dialog" aria-modal="true" aria-label={editing.id ? "Edit" : "Create"}>
+          <form onSubmit={submit} className="sa-3d-card max-h-[92dvh] w-full max-w-xl overflow-y-auto !rounded-t-3xl p-5 sm:!rounded-xl">
+            <div className="mb-4 flex items-center justify-between pb-3 border-b border-[#ebebeb]">
+              <h3 className="font-display text-lg font-semibold text-[#333333]">
                 {editing.id ? "Edit" : "New"} {editing.kind === "EVENT" ? "event" : "offer"}
               </h3>
               <button type="button" onClick={() => setEditing(null)} aria-label="Close" className="sa-3d-btn sa-3d-light !p-2 !rounded-xl min-h-[44px] min-w-[44px]">
@@ -395,8 +382,8 @@ export default function OffersManager() {
                   aria-checked={editing.kind === k}
                   onClick={() => set("kind", k)}
                   className={cn(
-                    "sa-3d-btn !rounded-xl !py-2.5 text-sm font-extrabold min-h-[44px]",
-                    editing.kind === k ? "sa-3d-navy !text-[#ffd60a]" : "sa-3d-light"
+                    "sa-3d-btn !rounded-xl !py-2.5 text-sm font-semibold min-h-[44px]",
+                    editing.kind === k ? "sa-3d-navy !text-white" : "sa-3d-light"
                   )}
                 >
                   {k === "OFFER" ? "Offer / discount" : "Event / group trip"}
@@ -405,7 +392,7 @@ export default function OffersManager() {
             </div>
 
             <div className="mb-4">
-              <span className="mb-1.5 block text-[11px] font-bold text-[#062c4a]">Festival theme</span>
+              <span className="mb-1.5 block text-[11px] font-bold text-[#333333]">Festival theme</span>
               <div className="grid grid-cols-2 gap-2 sm:grid-cols-3" role="radiogroup" aria-label="Festival">
                 {([["NONE", "None"], ...FESTIVAL_KEYS.map((k) => [k, `${FESTIVALS[k].emoji} ${FESTIVALS[k].name}`])] as [Festival, string][]).map(([v, l]) => (
                   <button
@@ -415,7 +402,7 @@ export default function OffersManager() {
                     aria-checked={editing.festival === v}
                     onClick={() => set("festival", v)}
                     className={cn(
-                      "sa-3d-btn !rounded-xl !py-2 !px-2.5 text-xs font-extrabold min-h-[40px]",
+                      "sa-3d-btn !rounded-xl !py-2 !px-2.5 text-xs font-semibold min-h-[40px]",
                       editing.festival === v ? "sa-3d-gold" : "sa-3d-light"
                     )}
                   >
@@ -460,7 +447,7 @@ export default function OffersManager() {
                   <input maxLength={40} value={editing.badge} onChange={(e) => set("badge", e.target.value)} placeholder="20% OFF · Early bird" className={field} />
                 </label>
                 <label className="block">
-                  <span className="mb-1 block text-[11px] font-bold text-[#062c4a]">Linked trip</span>
+                  <span className="mb-1 block text-[11px] font-bold text-[#333333]">Linked trip</span>
                   <Select value={editing.trip_id ?? ""} onChange={(e) => set("trip_id", e.target.value ? Number(e.target.value) : null)} className={field}>
                     <option value="">None (button opens enquiry)</option>
                     {trips.map((t) => (
@@ -510,7 +497,7 @@ export default function OffersManager() {
             <button
               type="submit"
               disabled={saving}
-              className="sa-3d-btn sa-3d-primary mt-5 flex w-full !py-3 text-sm font-extrabold min-h-[46px] disabled:opacity-70"
+              className="sa-3d-btn sa-3d-primary mt-5 flex w-full !py-3 text-sm font-semibold min-h-[46px] disabled:opacity-70"
             >
               {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Check className="h-4 w-4" />}
               {editing.id ? "Save changes" : `Create ${editing.kind === "EVENT" ? "event" : "offer"}`}

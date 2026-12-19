@@ -46,19 +46,19 @@ export default function LoginForm() {
   return (
     <form
       onSubmit={submit}
-      className="sa-3d-card w-full max-w-sm !rounded-3xl p-7 sm:p-8"
+      className="sa-3d-card w-full max-w-sm !rounded-xl p-7 sm:p-8"
       aria-labelledby="owner-login-title"
     >
-      <div className="mx-auto mb-5 flex w-fit items-center justify-center rounded-2xl border-2 border-[#083D68] bg-white px-4 py-2 shadow-[0_3px_0_#083D68]">
+      <div className="mx-auto mb-5 flex w-fit items-center justify-center rounded-lg border border-[#d6d6d6] bg-white px-4 py-2 shadow-sm">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src="/images/logo.png" alt="Spirit Adventures" className="h-9 w-auto" />
       </div>
-      <h1 id="owner-login-title" className="text-center font-display text-2xl font-black text-[#062c4a]">
+      <h1 id="owner-login-title" className="text-center font-display text-2xl font-semibold text-[#333333]">
         Team sign in
       </h1>
       <p className="mt-1 mb-6 text-center text-sm text-slate-600">Owner portal and sales CRM, one login.</p>
 
-      <label htmlFor="owner-username" className="block text-xs font-bold text-[#062c4a]">Email</label>
+      <label htmlFor="owner-username" className="block text-xs font-bold text-[#333333]">Email</label>
       <input
         id="owner-username"
         type="email"
@@ -70,7 +70,7 @@ export default function LoginForm() {
         className="sa-3d-input mt-1.5 mb-4 w-full px-3.5 py-2.5 text-base sm:text-sm min-h-[44px]"
       />
 
-      <label htmlFor="owner-password" className="block text-xs font-bold text-[#062c4a]">Password</label>
+      <label htmlFor="owner-password" className="block text-xs font-bold text-[#333333]">Password</label>
       <input
         id="owner-password"
         type="password"
@@ -82,7 +82,7 @@ export default function LoginForm() {
       />
 
       {error && (
-        <p role="alert" className="mt-4 rounded-xl border-2 border-rose-300 bg-rose-50 px-3 py-2 text-xs font-semibold text-rose-700">
+        <p role="alert" className="mt-4 rounded-xl border border-rose-300 bg-rose-50 px-3 py-2 text-xs font-semibold text-rose-700">
           {error}
         </p>
       )}
@@ -90,7 +90,7 @@ export default function LoginForm() {
       <button
         type="submit"
         disabled={loading}
-        className="sa-3d-btn sa-3d-primary mt-6 flex w-full !py-3 text-sm font-extrabold min-h-[46px] disabled:opacity-60"
+        className="sa-3d-btn sa-3d-primary mt-6 flex w-full !py-3 text-sm font-semibold min-h-[46px] disabled:opacity-60"
       >
         {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Lock className="h-4 w-4" />}
         {loading ? "Signing in…" : "Sign in"}

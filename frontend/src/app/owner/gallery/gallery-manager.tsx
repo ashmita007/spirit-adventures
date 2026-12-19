@@ -9,6 +9,7 @@ import {
 import { ownerFetch } from "@/lib/owner-fetch";
 import { cn } from "@/lib/utils";
 import MediaUploadButton from "@/components/owner/media-upload-button";
+import { HeaderActions } from "@/components/owner/header-actions";
 
 interface GalleryItem {
   id: number;
@@ -127,37 +128,26 @@ export default function GalleryManager() {
   const live = items.filter((g) => g.is_published).length;
 
   return (
-    <div className="mx-auto max-w-6xl p-4 sm:p-8 space-y-6">
-      {/* Header */}
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <h1 className="font-display text-2xl sm:text-3xl font-black text-[#062c4a]">Gallery</h1>
-          <p className="mt-1 text-sm text-slate-600">
-            {items.length} photos · {live} live on{" "}
-            <Link href="/gallery" target="_blank" className="font-semibold text-[#0b71b3] hover:underline">
-              /gallery <ExternalLink className="inline h-3 w-3" />
-            </Link>
-            . New photos show on the site within a minute.
-          </p>
-        </div>
+    <div className="p-3 sm:p-4 space-y-4">
+      <HeaderActions>
         {configured && (
           <button
             type="button"
             onClick={recoverUploads}
             disabled={recovering}
-            className="sa-3d-btn sa-3d-light !px-4 !py-2.5 !text-xs !rounded-xl min-h-[42px] w-fit disabled:opacity-60"
+            className="sa-3d-btn sa-3d-light disabled:opacity-60"
             title="Puts back gallery photos that are on Cloudinary but missing here"
           >
-            {recovering ? <Loader2 className="h-4 w-4 animate-spin" /> : <LifeBuoy className="h-4 w-4 text-[#0b71b3]" />}
-            Recover uploads
+            {recovering ? <Loader2 className="h-4 w-4 animate-spin" /> : <LifeBuoy className="h-4 w-4 text-[#0A6FAE]" />}
+            <span>Recover uploads</span>
           </button>
         )}
-      </div>
+      </HeaderActions>
 
       {others && (
         <section className="sa-3d-card p-5">
           <div className="flex items-center justify-between gap-3">
-            <h2 className="font-display font-extrabold text-[#062c4a]">Other uploads found on Cloudinary ({others.length})</h2>
+            <h2 className="font-display font-semibold text-[#333333]">Other uploads found on Cloudinary ({others.length})</h2>
             <button type="button" onClick={() => setOthers(null)} aria-label="Close" className="sa-3d-btn sa-3d-light !p-2 !rounded-xl min-h-[40px] min-w-[40px]">
               <X className="h-4 w-4" />
             </button>
@@ -170,7 +160,7 @@ export default function GalleryManager() {
           ) : (
             <ul className="mt-4 grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
               {others.map((o) => (
-                <li key={o.url} className="flex items-center gap-3 rounded-xl border-2 border-[#dbe8f4] bg-[#eef5fb]/40 p-2.5">
+                <li key={o.url} className="flex items-center gap-3 rounded-xl border border-[#ebebeb] bg-[#f1f1f1]/40 p-2.5">
                   <div className="relative h-12 w-16 shrink-0 overflow-hidden rounded-lg bg-slate-100">
                     {o.type === "image" ? (
                       <Image src={o.url} alt="" fill sizes="64px" className="object-cover" />
@@ -179,7 +169,7 @@ export default function GalleryManager() {
                     )}
                   </div>
                   <div className="min-w-0 flex-1">
-                    <p className="truncate text-xs font-bold text-[#062c4a]">{o.name}</p>
+                    <p className="truncate text-xs font-bold text-[#333333]">{o.name}</p>
                     <p className="text-[10px] font-bold uppercase text-slate-500">{o.folder} · {o.type}</p>
                   </div>
                   <button
@@ -201,7 +191,7 @@ export default function GalleryManager() {
       )}
 
       {configured === false && (
-        <div className="flex gap-3 rounded-2xl border-2 border-amber-400 bg-amber-50 p-4 text-sm text-amber-950 shadow-[0_4px_0_rgba(217,119,6,0.2)]">
+        <div className="flex gap-3 rounded-lg border border-amber-400 bg-amber-50 p-4 text-sm text-amber-950 shadow-sm">
           <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-amber-600" />
           <div>
             <p className="font-bold">Cloudinary is not connected yet, so uploads are off.</p>
@@ -216,14 +206,14 @@ export default function GalleryManager() {
       {/* Add photos */}
       <section className="sa-3d-card p-5">
         <div className="flex items-center gap-2.5">
-          <span className="sa-3d-icon flex h-8 w-8 items-center justify-center rounded-xl text-[#0b71b3]">
+          <span className="sa-3d-icon flex h-8 w-8 items-center justify-center rounded-xl text-[#0A6FAE]">
             <ImagePlus className="h-4 w-4" />
           </span>
-          <h2 className="font-display font-extrabold text-[#062c4a]">Add gallery photos</h2>
+          <h2 className="font-display font-semibold text-[#333333]">Add gallery photos</h2>
         </div>
         <div className="mt-4 grid gap-3 sm:grid-cols-[1fr_1fr_auto] sm:items-end">
           <label className="block">
-            <span className="mb-1.5 block text-[11px] font-bold text-[#062c4a]">Category</span>
+            <span className="mb-1.5 block text-[11px] font-bold text-[#333333]">Category</span>
             <input list="gallery-cats" value={newCategory} onChange={(e) => setNewCategory(e.target.value)} className={field} />
             <datalist id="gallery-cats">
               {categories.map((c) => (
@@ -232,7 +222,7 @@ export default function GalleryManager() {
             </datalist>
           </label>
           <label className="block">
-            <span className="mb-1.5 block text-[11px] font-bold text-[#062c4a]">Location (optional)</span>
+            <span className="mb-1.5 block text-[11px] font-bold text-[#333333]">Location (optional)</span>
             <input value={newLocation} onChange={(e) => setNewLocation(e.target.value)} placeholder="e.g. Coorg, Karnataka" className={field} />
           </label>
           <div className="flex flex-wrap gap-2">
@@ -254,7 +244,7 @@ export default function GalleryManager() {
               onClick={() => setShowLink((v) => !v)}
               className="sa-3d-btn sa-3d-light !px-4 !py-2.5 !text-xs !rounded-xl min-h-[42px]"
             >
-              <Link2 className="h-4 w-4 text-[#0b71b3]" /> Paste link
+              <Link2 className="h-4 w-4 text-[#0A6FAE]" /> Paste link
             </button>
           </div>
         </div>
@@ -275,7 +265,7 @@ export default function GalleryManager() {
               placeholder="https://res.cloudinary.com/.../photo.jpg"
               className={field}
             />
-            <button type="submit" className="sa-3d-btn sa-3d-navy !px-5 !py-2.5 !text-xs !rounded-xl !text-[#ffd60a] min-h-[42px]">Add</button>
+            <button type="submit" className="sa-3d-btn sa-3d-navy !px-5 !py-2.5 !text-xs !rounded-xl !text-white min-h-[42px]">Add</button>
           </form>
         )}
         <p className="mt-3 text-[11px] text-slate-500">
@@ -291,8 +281,8 @@ export default function GalleryManager() {
             key={c}
             onClick={() => setFilter(c)}
             className={cn(
-              "sa-3d-btn whitespace-nowrap !rounded-full !px-4 !py-2 !text-xs font-extrabold min-h-[38px]",
-              filter === c ? "sa-3d-navy !text-[#ffd60a]" : "sa-3d-light"
+              "sa-3d-btn whitespace-nowrap !rounded-full !px-4 !py-2 !text-xs font-semibold min-h-[38px]",
+              filter === c ? "sa-3d-navy !text-white" : "sa-3d-light"
             )}
           >
             {c}
@@ -303,7 +293,7 @@ export default function GalleryManager() {
       {/* Grid */}
       {loading ? (
         <div className="flex justify-center py-16">
-          <Loader2 className="h-6 w-6 animate-spin text-[#0b71b3]" />
+          <Loader2 className="h-6 w-6 animate-spin text-[#0A6FAE]" />
         </div>
       ) : shown.length === 0 ? (
         <div className="sa-3d-card border-dashed py-16 text-center text-sm text-slate-500">
@@ -323,7 +313,7 @@ export default function GalleryManager() {
                 <Image src={g.image_url} alt={g.title} fill sizes="(min-width:1024px) 25vw, 50vw" className="object-cover" />
                 <span className="absolute left-2.5 top-2.5 rounded-full border border-white/25 bg-[#062c4a]/85 px-2.5 py-0.5 text-[10px] font-bold text-white backdrop-blur-xs">{g.category}</span>
                 {g.is_featured && (
-                  <span className="absolute right-2.5 top-2.5 rounded-full border border-[#062c4a] bg-[#ffd60a] p-1 text-[#062c4a]" title="Featured on home page">
+                  <span className="absolute right-2.5 top-2.5 rounded-full border border-[#d6d6d6] bg-amber-300 p-1 text-[#333333]" title="Featured on home page">
                     <Star className="h-3 w-3 fill-[#062c4a]" />
                   </span>
                 )}
@@ -331,8 +321,8 @@ export default function GalleryManager() {
                   <span className="absolute inset-x-0 bottom-0 bg-[#062c4a]/80 py-1 text-center text-[10px] font-bold text-white">Hidden</span>
                 )}
               </button>
-              <figcaption className="flex items-center justify-between gap-2 p-3 border-t-2 border-[#dbe8f4]">
-                <span className="min-w-0 truncate text-xs font-bold text-[#062c4a]" title={g.title}>{g.title}</span>
+              <figcaption className="flex items-center justify-between gap-2 p-3 border-t border-[#ebebeb]">
+                <span className="min-w-0 truncate text-xs font-bold text-[#333333]" title={g.title}>{g.title}</span>
                 <span className="flex shrink-0 items-center gap-1.5">
                   <button
                     type="button"
@@ -341,7 +331,7 @@ export default function GalleryManager() {
                     title={g.is_published ? "Hide from site" : "Show on site"}
                     className="sa-3d-btn sa-3d-light !p-2 !rounded-xl min-h-[38px] min-w-[38px]"
                   >
-                    {g.is_published ? <Eye className="h-4 w-4 text-[#0b71b3]" /> : <EyeOff className="h-4 w-4 text-slate-400" />}
+                    {g.is_published ? <Eye className="h-4 w-4 text-[#0A6FAE]" /> : <EyeOff className="h-4 w-4 text-slate-400" />}
                   </button>
                   <button
                     type="button"
@@ -361,9 +351,9 @@ export default function GalleryManager() {
 
       {/* Edit drawer */}
       {editing && (
-        <div className="fixed inset-0 z-50 flex items-end justify-center bg-[#062c4a]/55 backdrop-blur-[2px] p-0 sm:items-center sm:p-4" role="dialog" aria-modal="true" aria-label="Edit photo">
+        <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/30 p-0 sm:items-center sm:p-4" role="dialog" aria-modal="true" aria-label="Edit photo">
           <form
-            className="sa-3d-card max-h-[92dvh] w-full max-w-lg overflow-y-auto !rounded-t-3xl p-5 sm:!rounded-3xl"
+            className="sa-3d-card max-h-[92dvh] w-full max-w-lg overflow-y-auto !rounded-t-3xl p-5 sm:!rounded-xl"
             onSubmit={async (e) => {
               e.preventDefault();
               const { id, title, category, caption, location, is_featured, is_published } = editing;
@@ -373,32 +363,32 @@ export default function GalleryManager() {
               }
             }}
           >
-            <div className="mb-4 flex items-center justify-between pb-3 border-b-2 border-[#dbe8f4]">
-              <h3 className="font-display text-lg font-extrabold text-[#062c4a]">Edit photo</h3>
+            <div className="mb-4 flex items-center justify-between pb-3 border-b border-[#ebebeb]">
+              <h3 className="font-display text-lg font-semibold text-[#333333]">Edit photo</h3>
               <button type="button" onClick={() => setEditing(null)} aria-label="Close" className="sa-3d-btn sa-3d-light !p-2 !rounded-xl min-h-[44px] min-w-[44px]">
                 <X className="h-5 w-5" />
               </button>
             </div>
-            <div className="relative mb-4 aspect-[16/9] overflow-hidden rounded-xl border-2 border-[#dbe8f4] bg-slate-100">
+            <div className="relative mb-4 aspect-[16/9] overflow-hidden rounded-xl border border-[#ebebeb] bg-slate-100">
               <Image src={editing.image_url} alt="" fill sizes="512px" className="object-cover" />
             </div>
             <div className="space-y-3">
               <label className="block">
-                <span className="mb-1 block text-[11px] font-bold text-[#062c4a]">Title</span>
+                <span className="mb-1 block text-[11px] font-bold text-[#333333]">Title</span>
                 <input value={editing.title} onChange={(e) => setEditing({ ...editing, title: e.target.value })} className={field} />
               </label>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <label className="block">
-                  <span className="mb-1 block text-[11px] font-bold text-[#062c4a]">Category</span>
+                  <span className="mb-1 block text-[11px] font-bold text-[#333333]">Category</span>
                   <input list="gallery-cats" value={editing.category} onChange={(e) => setEditing({ ...editing, category: e.target.value })} className={field} />
                 </label>
                 <label className="block">
-                  <span className="mb-1 block text-[11px] font-bold text-[#062c4a]">Location</span>
+                  <span className="mb-1 block text-[11px] font-bold text-[#333333]">Location</span>
                   <input value={editing.location} onChange={(e) => setEditing({ ...editing, location: e.target.value })} className={field} />
                 </label>
               </div>
               <label className="block">
-                <span className="mb-1 block text-[11px] font-bold text-[#062c4a]">Caption</span>
+                <span className="mb-1 block text-[11px] font-bold text-[#333333]">Caption</span>
                 <textarea rows={2} value={editing.caption} onChange={(e) => setEditing({ ...editing, caption: e.target.value })} className={field} />
               </label>
               <label className="flex items-center gap-2 text-sm text-slate-700 min-h-[36px]">
@@ -410,7 +400,7 @@ export default function GalleryManager() {
                 Show on the website
               </label>
             </div>
-            <button type="submit" className="sa-3d-btn sa-3d-primary mt-5 flex w-full !py-3 text-sm font-extrabold min-h-[46px]">
+            <button type="submit" className="sa-3d-btn sa-3d-primary mt-5 flex w-full !py-3 text-sm font-semibold min-h-[46px]">
               <Check className="h-4 w-4" /> Save photo
             </button>
           </form>

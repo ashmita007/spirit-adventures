@@ -1,10 +1,13 @@
+import csv
 import datetime
+import io
 import re
 from ninja import NinjaAPI, Router, Schema
 from ninja.security import SessionAuth, SessionAuthIsStaff
 from django.contrib.auth import authenticate, login, logout
 from django.middleware.csrf import get_token
 from typing import List, Optional, Union
+from django.http import HttpResponse
 from django.shortcuts import get_object_or_404
 from django.db.models import Q, Count, Avg
 from django.core.validators import validate_email
@@ -688,49 +691,71 @@ class UpdateTripConfigIn(Schema):
     is_featured: Optional[bool] = None
     is_bestseller: Optional[bool] = None
 
+def _owner_enquiry_row(e):
+    """One lead as the owner portal shows it."""
+    return {
+        "id": e.id,
+        "full_name": e.full_name,
+        "email": e.email,
+        "phone": e.phone,
+        "travel_date": e.travel_date,
+        "travelers_count": e.travelers_count,
+        "message": e.message,
+        "status": e.status,
+        "priority": e.priority,
+        "departure_city": e.departure_city,
+        "follow_up_date": e.follow_up_date,
+        "admin_notes": e.admin_notes,
+        "trip_title": e.trip.title if e.trip else "General Consultation",
+        "trip_slug": e.trip.slug if e.trip else "",
+        "trip_price": float(e.trip.price) if e.trip else 0,
+        # Shown in India time; created_iso is the exact moment, kept in CSV exports.
+        "created_at": timezone.localtime(e.created_at).strftime("%b %d, %Y - %I:%M %p"),
+        "created_iso": timezone.localtime(e.created_at).isoformat(),
+        # Brought back from a CSV: created_at is then the latest it can have come in.
+        "restored": (e.admin_notes or "").startswith(IMPORT_NOTE),
+    }
+
+
+def _owner_enquiries(q: str = "", status: str = "", priority: str = "", destination: str = ""):
+    """Leads matching the owner portal's search and filters, newest first."""
+    qs = Enquiry.objects.select_related('trip').order_by('-created_at', '-id')
+    if status:
+        qs = qs.filter(status=status)
+    if priority:
+        qs = qs.filter(priority=priority)
+    if destination:
+        qs = qs.filter(trip__destination__name=destination)
+    q = (q or "").strip()
+    if q:
+        qs = qs.filter(
+            Q(full_name__icontains=q) | Q(phone__icontains=q) | Q(email__icontains=q)
+            | Q(trip__title__icontains=q) | Q(departure_city__icontains=q)
+        )
+    return qs
+
+
 @api.get("/owner/overview/", auth=owner_auth, response=ApiResponse, tags=["Owner"])
 def get_owner_overview(request):
-    # One query per table: leads (with their trip), trips (with lead counts), one review count.
-    # Every number below is worked out from these rows instead of asking the database again.
-    enquiries = list(Enquiry.objects.select_related('trip').order_by('-created_at'))
+    # Totals are counted in the database; the lead rows themselves come from /owner/enquiries/.
+    counts = Enquiry.objects.aggregate(
+        total=Count('id'),
+        converted=Count('id', filter=Q(status='CONVERTED')),
+        new=Count('id', filter=Q(status='NEW')),
+        in_pipeline=Count('id', filter=Q(status__in=('CONTACTED', 'FOLLOW_UP'))),
+    )
     trips = list(Trip.objects.select_related('destination').annotate(leads_count=Count('enquiries')))
     approved_reviews_count = Review.objects.filter(is_approved=True).count()
 
-    total_leads = len(enquiries)
-    converted = [e for e in enquiries if e.status == 'CONVERTED']
-    converted_leads = len(converted)
-    new_leads = sum(1 for e in enquiries if e.status == 'NEW')
-    in_pipeline = sum(1 for e in enquiries if e.status in ('CONTACTED', 'FOLLOW_UP'))
-
+    total_leads = counts['total']
+    converted_leads = counts['converted']
     conversion_rate = round((converted_leads / total_leads * 100), 1) if total_leads > 0 else 0
 
     # Booked value: trip price x people for paid leads (leads without a trip have no price yet)
-    est_revenue = sum(float(e.trip.price) * (e.travelers_count or 1) for e in converted if e.trip)
-
-    enquiry_list = []
-    for e in enquiries:
-        enquiry_list.append({
-            "id": e.id,
-            "full_name": e.full_name,
-            "email": e.email,
-            "phone": e.phone,
-            "travel_date": e.travel_date,
-            "travelers_count": e.travelers_count,
-            "message": e.message,
-            "status": e.status,
-            "priority": e.priority,
-            "departure_city": e.departure_city,
-            "follow_up_date": e.follow_up_date,
-            "admin_notes": e.admin_notes,
-            "trip_title": e.trip.title if e.trip else "General Consultation",
-            "trip_slug": e.trip.slug if e.trip else "",
-            "trip_price": float(e.trip.price) if e.trip else 0,
-            # Shown in India time; created_iso is the exact moment, kept in CSV exports.
-            "created_at": timezone.localtime(e.created_at).strftime("%b %d, %Y - %I:%M %p"),
-            "created_iso": timezone.localtime(e.created_at).isoformat(),
-            # Brought back from a CSV: created_at is then the latest it can have come in.
-            "restored": (e.admin_notes or "").startswith(IMPORT_NOTE),
-        })
+    est_revenue = sum(
+        float(e.trip.price) * (e.travelers_count or 1)
+        for e in Enquiry.objects.filter(status='CONVERTED', trip__isnull=False).select_related('trip')
+    )
 
     trip_list = []
     for t in trips:
@@ -756,14 +781,13 @@ def get_owner_overview(request):
         "metrics": {
             "total_leads": total_leads,
             "converted_leads": converted_leads,
-            "new_leads": new_leads,
-            "in_pipeline": in_pipeline,
+            "new_leads": counts['new'],
+            "in_pipeline": counts['in_pipeline'],
             "conversion_rate": conversion_rate,
             "est_revenue": est_revenue,
             "active_trips_count": sum(1 for t in trips if t.is_published),
             "approved_reviews_count": approved_reviews_count
         },
-        "enquiries": enquiry_list,
         "trips": trip_list,
         "config": {
             "whatsapp_number": "+91 98765 43210",
@@ -774,6 +798,92 @@ def get_owner_overview(request):
     }
 
     return {"success": True, "data": data, "message": "Owner dashboard data retrieved"}
+
+
+@api.get("/owner/enquiries/", auth=owner_auth, response=ApiResponse, tags=["Owner"])
+def list_owner_enquiries(
+    request,
+    page: int = 1,
+    page_size: int = 10,
+    q: str = "",
+    status: str = "",
+    priority: str = "",
+    destination: str = "",
+):
+    """One page of leads; search and filters run in the database."""
+    rows, pagination = paginate(_owner_enquiries(q, status, priority, destination), page, page_size)
+    return {
+        "success": True,
+        "data": {"items": [_owner_enquiry_row(e) for e in rows], "pagination": pagination},
+        "message": "Leads retrieved",
+    }
+
+
+_FORMULA_START = ('=', '+', '-', '@', '\t', '\r')
+_PHONE = re.compile(r'^\+?[\d\s()-]*$')
+
+
+def _csv_safe(value):
+    """Stop spreadsheet apps running visitor-typed text as a formula (CSV injection)."""
+    text = str(value or "")
+    return "'" + text if text.startswith(_FORMULA_START) else text
+
+
+@api.get("/owner/enquiries/export/", auth=owner_auth, tags=["Owner"])
+def export_owner_enquiries(
+    request, q: str = "", status: str = "", priority: str = "", destination: str = "",
+):
+    """Every lead matching the filters as CSV; the columns are the ones Import CSV reads back."""
+    buf = io.StringIO()
+    writer = csv.writer(buf)
+    writer.writerow(["ID", "Name", "Phone", "Email", "Trip", "Travelers", "Price", "TotalValue",
+                     "Status", "Priority", "City", "Date"])
+    for e in _owner_enquiries(q, status, priority, destination).iterator():
+        price = float(e.trip.price) if e.trip else 0
+        people = e.travelers_count or 1
+        writer.writerow([
+            e.id, _csv_safe(e.full_name),
+            e.phone if _PHONE.match(e.phone or "") else _csv_safe(e.phone),
+            _csv_safe(e.email), _csv_safe(e.trip.title if e.trip else "General Consultation"),
+            people, price, price * people, e.status, e.priority, _csv_safe(e.departure_city),
+            timezone.localtime(e.created_at).isoformat(),
+        ])
+    resp = HttpResponse(buf.getvalue(), content_type="text/csv; charset=utf-8")
+    stamp = timezone.localtime().strftime("%Y%m%d-%H%M")
+    resp["Content-Disposition"] = f'attachment; filename="spirit-leads-{stamp}.csv"'
+    return resp
+
+
+@api.get("/owner/analytics/destinations/", auth=owner_auth, response=ApiResponse, tags=["Owner"])
+def owner_destination_analytics(request, page: int = 1, page_size: int = 10, q: str = ""):
+    """Leads, bookings and booked value per destination, busiest first."""
+    qs = Destination.objects.annotate(
+        leads=Count('trips__enquiries', distinct=True),
+        converted=Count('trips__enquiries', filter=Q(trips__enquiries__status='CONVERTED'), distinct=True),
+        trips_count=Count('trips', distinct=True),
+    ).order_by('-leads', 'name')
+    if q.strip():
+        qs = qs.filter(name__icontains=q.strip())
+    rows, pagination = paginate(qs, page, page_size)
+    rows = list(rows)
+    booked = {}
+    for e in Enquiry.objects.filter(
+        status='CONVERTED', trip__destination__in=rows,
+    ).select_related('trip'):
+        key = e.trip.destination_id
+        booked[key] = booked.get(key, 0) + float(e.trip.price) * (e.travelers_count or 1)
+    items = [{
+        "name": d.name,
+        "slug": d.slug,
+        "subtitle": d.subtitle,
+        "trips": d.trips_count,
+        "leads": d.leads,
+        "converted": d.converted,
+        "win_rate": round(d.converted / d.leads * 100) if d.leads else 0,
+        "booked_value": booked.get(d.id, 0),
+    } for d in rows]
+    return {"success": True, "data": {"items": items, "pagination": pagination},
+            "message": "Destination analytics retrieved"}
 
 class CreateLeadIn(Schema):
     full_name: str
@@ -955,8 +1065,11 @@ def import_owner_leads(request, payload: ImportLeadsIn):
 @api.post("/owner/enquiries/{enquiry_id}/status/", auth=owner_auth, response=ApiResponse, tags=["Owner"])
 def update_owner_enquiry_status(request, enquiry_id: int, payload: UpdateEnquiryStatusIn):
     enquiry = get_object_or_404(Enquiry, id=enquiry_id)
-    if payload.status:
-        enquiry.status = payload.status
+    if payload.status not in dict(Enquiry.STATUS_CHOICES):
+        return api.create_response(
+            request, {"success": False, "data": None, "message": "Unknown stage."}, status=400,
+        )
+    enquiry.status = payload.status
     if payload.admin_notes is not None:
         enquiry.admin_notes = payload.admin_notes
     enquiry.save()

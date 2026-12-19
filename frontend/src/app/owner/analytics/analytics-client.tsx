@@ -1,186 +1,128 @@
 "use client";
 
-import React, { useState, useMemo } from "react";
-import Link from "next/link";
-import { formatCurrency, cn } from "@/lib/utils";
-import { ArrowRight, Search, TrendingUp, DollarSign, Users, Award, MapPin } from "lucide-react";
+import React, { useEffect, useState } from "react";
+import { Search } from "lucide-react";
+import { formatCurrency } from "@/lib/utils";
+import { ownerFetch } from "@/lib/owner-fetch";
 import { TablePagination } from "@/components/ui/table-pagination";
 
-interface DestinationAnalyticsItem {
+interface DestinationStats {
   name: string;
-  region: string;
-  state: string;
-  highlight: string;
+  slug: string;
+  subtitle: string;
+  trips: number;
+  leads: number;
+  converted: number;
+  win_rate: number;
+  booked_value: number;
 }
 
-const ALL_DESTINATIONS: DestinationAnalyticsItem[] = [
-  { name: "Hampi & Gokarna", region: "Karnataka", state: "Heritage & Arabian Sea", highlight: "Temple Ruins, Boulder Hikes & 5-Beach Cliff Trek" },
-  { name: "Dandeli", region: "Karnataka", state: "Western Ghats", highlight: "Kali River Grade 3 White Water Rafting" },
-  { name: "Coorg", region: "Karnataka", state: "Western Ghats", highlight: "Misty Coffee Highlands & Tadiandamol Peak" },
-  { name: "Goa", region: "Goa", state: "Coastal Arabian Sea", highlight: "Water Sports Combo, Scuba & Portuguese Forts" },
-  { name: "Chikmagalur", region: "Karnataka", state: "Western Ghats", highlight: "Mullayanagiri Peak & Sea of Morning Clouds" },
-  { name: "Ooty & Kodaikanal", region: "Tamil Nadu", state: "Nilgiri Highlands", highlight: "Pine Sanctuaries & UNESCO Heritage Mountain Train" },
-  { name: "Wayanad", region: "Kerala", state: "Western Ghats", highlight: "Chembra Heart Lake & Rainforest Treehouse Stays" },
-  { name: "Ladakh", region: "Himalayas", state: "Trans-Himalayas", highlight: "Khardung La Pass & Royal Enfield Motorcycle Odyssey" },
-  { name: "Kedarkantha", region: "Uttarakhand", state: "Garhwal Himalayas", highlight: "Winter Snow Summit & Frozen Juda Ka Talab" },
-];
-
-export function AnalyticsClient({ data }: { data: any }) {
-  const [searchTerm, setSearchTerm] = useState("");
-  const [currentPage, setCurrentPage] = useState(1);
+/** Leads, bookings and booked value per destination, counted by the server. */
+export function AnalyticsClient() {
+  const [search, setSearch] = useState("");
+  const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
+  const [rows, setRows] = useState<DestinationStats[]>([]);
+  const [total, setTotal] = useState(0);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
 
-  const handleSearchChange = (val: string) => {
-    setSearchTerm(val);
-    setCurrentPage(1);
-  };
-
-  const filteredDestinations = useMemo(() => {
-    if (!searchTerm) return ALL_DESTINATIONS;
-    const s = searchTerm.toLowerCase();
-    return ALL_DESTINATIONS.filter(
-      (d) =>
-        d.name.toLowerCase().includes(s) ||
-        d.region.toLowerCase().includes(s) ||
-        d.state.toLowerCase().includes(s) ||
-        d.highlight.toLowerCase().includes(s)
-    );
-  }, [searchTerm]);
-
-  const paginatedDestinations = useMemo(() => {
-    const start = (currentPage - 1) * pageSize;
-    return filteredDestinations.slice(start, start + pageSize);
-  }, [filteredDestinations, currentPage, pageSize]);
+  useEffect(() => {
+    const controller = new AbortController();
+    setLoading(true);
+    const params = new URLSearchParams({ page: String(page), page_size: String(pageSize) });
+    if (search.trim()) params.set("q", search.trim());
+    const timer = setTimeout(async () => {
+      try {
+        const res = await ownerFetch(`/api/v1/owner/analytics/destinations/?${params}`, { signal: controller.signal });
+        const json = await res.json().catch(() => ({}));
+        if (!res.ok || !json.success) throw new Error(json.message || "Couldn't load analytics.");
+        setRows(json.data.items);
+        setTotal(json.data.pagination.total);
+        setError("");
+      } catch (e) {
+        if (controller.signal.aborted) return;
+        setError(e instanceof Error && e.message ? e.message : "Couldn't load analytics.");
+      } finally {
+        if (!controller.signal.aborted) setLoading(false);
+      }
+    }, search ? 300 : 0);
+    return () => {
+      clearTimeout(timer);
+      controller.abort();
+    };
+  }, [search, page, pageSize]);
 
   return (
-    <div className="p-4 sm:p-8 max-w-7xl mx-auto space-y-6">
-      {/* Clean Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl sm:text-3xl font-display font-black text-[#062c4a]">
-            Analytics
-          </h1>
-          <p className="text-xs text-slate-600 mt-0.5">
-            Leads, bookings and booked value for each destination.
-          </p>
-        </div>
-
-        <Link
-          href="/owner/leads"
-          className="sa-3d-btn sa-3d-primary !px-5 !py-2.5 !text-xs !rounded-xl min-h-[42px] w-fit"
-        >
-          <span>Open leads</span>
-          <ArrowRight className="w-4 h-4" />
-        </Link>
-      </div>
-
-      {/* Search Bar */}
-      <div className="sa-3d-card p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div className="relative w-full sm:w-96">
-          <Search className="w-4 h-4 text-[#0b71b3] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-          <input
-            type="text"
-            placeholder="Search region, destination or state..."
-            value={searchTerm}
-            onChange={(e) => handleSearchChange(e.target.value)}
-            className="sa-3d-input w-full !pl-10 pr-4 py-2.5 text-sm sm:text-xs text-slate-900 placeholder:text-slate-400 min-h-[42px]"
-          />
-        </div>
-        <span className="sa-3d-badge !text-[#062c4a] w-fit">{filteredDestinations.length} Destinations</span>
-      </div>
-
-      {/* MASTER DESTINATIONS ANALYTICS SPREADSHEET */}
+    <div className="p-3 sm:p-4">
       <div className="sa-3d-card overflow-hidden">
+        <div className="px-4 py-2.5 border-b border-[#ebebeb] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <p className="text-[13px] text-[#666666]">
+            <span className="font-medium text-[#333333]">{total}</span> destinations, busiest first
+          </p>
+          <div className="relative w-full sm:w-72">
+            <Search className="w-4 h-4 text-[#737373] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <input
+              type="search"
+              aria-label="Search destinations"
+              placeholder="Search destinations"
+              value={search}
+              onChange={(e) => {
+                setSearch(e.target.value);
+                setPage(1);
+              }}
+              className="sa-3d-input w-full !pl-9 pr-3 py-1.5 text-base sm:text-[13px] min-h-[34px]"
+            />
+          </div>
+        </div>
+
         <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs text-slate-700">
-            <thead className="bg-[#eef5fb] border-b-2 border-[#dbe8f4] text-[10px] font-black text-[#062c4a]">
+          <table className="w-full text-left text-[13px] text-[#333333]">
+            <thead className="border-b border-[#ebebeb] text-xs">
               <tr>
-                <th className="py-4 px-4">#</th>
-                <th className="py-4 px-4">Destination</th>
-                <th className="py-4 px-4">State & Region</th>
-                <th className="py-4 px-4">Primary Attraction</th>
-                <th className="py-4 px-4">Inquiries</th>
-                <th className="py-4 px-4">Confirmed</th>
-                <th className="py-4 px-4">Conversion Win Rate</th>
-                <th className="py-4 px-4">Pipeline Deal Value</th>
-                <th className="py-4 px-4 text-right">Trend Status</th>
+                <th className="py-2.5 px-4">Destination</th>
+                <th className="py-2.5 px-4 text-right">Trips</th>
+                <th className="py-2.5 px-4 text-right">Leads</th>
+                <th className="py-2.5 px-4 text-right">Booked</th>
+                <th className="py-2.5 px-4 text-right">Win rate</th>
+                <th className="py-2.5 px-4 text-right">Booked value</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100">
-              {paginatedDestinations.map((dest, idx) => {
-                const matchingLeads = (data.enquiries || []).filter((e: any) =>
-                  e.trip_title.toLowerCase().includes(dest.name.toLowerCase())
-                );
-                const destRevenue = matchingLeads.reduce(
-                  (acc: number, curr: any) => acc + curr.trip_price * (curr.travelers_count || 1),
-                  0
-                );
-                const convertedCount = matchingLeads.filter((e: any) => e.status === "CONVERTED").length;
-                const conversionRate =
-                  matchingLeads.length > 0 ? ((convertedCount / matchingLeads.length) * 100).toFixed(0) : "0";
-
-                return (
-                  <tr key={dest.name} className="hover:bg-slate-50/80 transition group">
-                    <td className="py-3.5 px-4 font-mono text-slate-400 text-[11px]">
-                      {(currentPage - 1) * pageSize + idx + 1}
+            <tbody className="divide-y divide-[#f1f1f1]">
+              {rows.length === 0 ? (
+                <tr>
+                  <td colSpan={6} className="py-12 text-center text-xs text-[#737373]">
+                    {loading ? "Loading…" : error || "No destinations match."}
+                  </td>
+                </tr>
+              ) : (
+                rows.map((d) => (
+                  <tr key={d.slug || d.name}>
+                    <td className="py-2.5 px-4">
+                      <div className="font-medium">{d.name}</div>
+                      {d.subtitle && <div className="text-xs text-[#737373] truncate max-w-[320px]">{d.subtitle}</div>}
                     </td>
-
-                    <td className="py-3.5 px-4">
-                      <div className="font-bold text-brand-navy text-sm group-hover:text-brand-ocean transition">
-                        {dest.name}
-                      </div>
-                    </td>
-
-                    <td className="py-3.5 px-4 font-semibold text-slate-700">
-                      {dest.region}, {dest.state}
-                    </td>
-
-                    <td className="py-3.5 px-4 text-slate-500 truncate max-w-[220px]">
-                      {dest.highlight}
-                    </td>
-
-                    <td className="py-3.5 px-4 font-bold text-brand-ocean text-sm">
-                      {matchingLeads.length} Inquiries
-                    </td>
-
-                    <td className="py-3.5 px-4 font-bold text-emerald-600">
-                      {convertedCount} Groups
-                    </td>
-
-                    <td className="py-3.5 px-4 font-bold text-purple-600">
-                      {conversionRate}%
-                    </td>
-
-                    <td className="py-3.5 px-4 font-display font-bold text-slate-900 text-sm">
-                      {formatCurrency(destRevenue)}
-                    </td>
-
-                    <td className="py-3.5 px-4 text-right">
-                      <span
-                        className={cn(
-                          "px-2.5 py-1 rounded-full text-[10px] font-bold border inline-block",
-                          matchingLeads.length > 2
-                            ? "bg-emerald-50 text-emerald-700 border-emerald-200 font-black"
-                            : "bg-slate-100 text-slate-600 border-slate-200"
-                        )}
-                      >
-                        {matchingLeads.length > 2 ? "High Demand" : "Active"}
-                      </span>
-                    </td>
+                    <td className="py-2.5 px-4 text-right tabular-nums">{d.trips}</td>
+                    <td className="py-2.5 px-4 text-right tabular-nums">{d.leads}</td>
+                    <td className="py-2.5 px-4 text-right tabular-nums">{d.converted}</td>
+                    <td className="py-2.5 px-4 text-right tabular-nums">{d.leads ? `${d.win_rate}%` : "–"}</td>
+                    <td className="py-2.5 px-4 text-right tabular-nums font-medium">{formatCurrency(d.booked_value)}</td>
                   </tr>
-                );
-              })}
+                ))
+              )}
             </tbody>
           </table>
         </div>
 
-        {/* Table Pagination Component */}
         <TablePagination
-          currentPage={currentPage}
+          currentPage={page}
           pageSize={pageSize}
-          totalItems={filteredDestinations.length}
-          onPageChange={setCurrentPage}
-          onPageSizeChange={setPageSize}
+          totalItems={total}
+          onPageChange={setPage}
+          onPageSizeChange={(size) => {
+            setPageSize(size);
+            setPage(1);
+          }}
           itemLabel="destinations"
         />
       </div>
